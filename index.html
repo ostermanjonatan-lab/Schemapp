@@ -913,7 +913,9 @@ main { position: relative; z-index: 1; }
 :root { --g-tile: rgba(255, 255, 255, 0.62); }
 .sheet.in, .sheet.moving-sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--surface) !important; }
 .bg-move { contain: strict; }
-.circle-wipe { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none; background: var(--g-page); will-change: transform, opacity; }
+.circle-wipe { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none; background: #f3f1ec; will-change: transform, opacity; }
+:root[data-theme="dark"] .circle-wipe { background: #1a0f20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .circle-wipe { background: #1a0f20; } }
 
 /* Performance, step 2: no live blur anywhere. The shapes are soft by their own gradients instead of a
    blur filter, and the menu and sheets are nearly opaque instead of frosted. */
@@ -928,6 +930,19 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
 .sheet.glass-report .rp-bar { background: #faf8f4 !important; }
 :root[data-theme="dark"] nav.tabs { background: rgba(35, 21, 43, 0.92); } :root[data-theme="dark"] .glass-sheet, :root[data-theme="dark"] .sheet.glass-report, :root[data-theme="dark"] .sheet.glass-report .rp-bar { background: #23152b !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabs { background: rgba(35, 21, 43, 0.92); } :root:not([data-theme="light"]) .glass-sheet, :root:not([data-theme="light"]) .sheet.glass-report, :root:not([data-theme="light"]) .sheet.glass-report .rp-bar { background: #23152b !important; } }
+
+/* The background repeats: one 1200 px tile of soft colour spots, drawn as gradients and moved by whole tiles. */
+.bg-move { transform: translateY(calc(var(--py, 0) * -1px)) !important; height: calc(100% + 1200px) !important; bottom: auto !important;
+  background:
+    radial-gradient(circle 190px at calc(100% + 10px) 60px, #f3c74f 0, #f3c74f 30%, rgba(243, 199, 79, 0) 100%),
+    radial-gradient(circle 170px at -10px 500px, #c9b6e4 0, #c9b6e4 30%, rgba(201, 182, 228, 0) 100%),
+    radial-gradient(circle 160px at calc(100% + 10px) 760px, #acc7b4 0, #acc7b4 30%, rgba(172, 199, 180, 0) 100%),
+    radial-gradient(circle 140px at 110px 1010px, #f2a48a 0, #f2a48a 30%, rgba(242, 164, 138, 0) 100%);
+  background-size: 100% 1200px; background-repeat: repeat-y; }
+.bg-move span { display: none !important; }
+/* No lines between people in the lists. */
+.h2-team .fav-day li, .kol2 .plist, .kol2 .plist li, .pick2 .plist, .pick2 .plist li { border-top: 0 !important; border-bottom: 0 !important; }
+.kol2 .pgroup { gap: 4px; }
 /* Small and short screens (flip phone cover screen) */
 @media (max-width: 360px) {
   body { font-size: 14px; }
@@ -1422,7 +1437,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // a small popup with the choices. Picking one saves it and closes the popup.
   function planSelect(p) {
     var cur = PLAN_OF[keyOf(p)], g = planOf(p), ok = dbState === "ready";
-    var val = cur != null ? numText(cur) + "\u00a0h" : g.auto ? "Auto " + hours(g.h * 60) : "Ingen";
+    var val = cur != null ? numText(cur) + "\u00a0h" : g.auto ? "Ca " + hours(g.h * 60) : "Ingen";
     return '<button class="plan-btn" data-act="planopen" data-name="' + esc(p.name) + '" aria-haspopup="dialog" aria-label="Planeringstid för ' + esc(p.name) + ", " + val + '"' + (ok ? "" : " disabled") + ">" + val + ICON.down + "</button>";
   }
   function renderDeptPop() {
@@ -1860,7 +1875,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // Coloured shapes behind Mitt schema. They move at a fraction of the scroll speed, for depth.
   var BG_SHAPES = '<div class="bg-shapes" aria-hidden="true"><div class="bg-move"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span></div></div>';
   window.addEventListener("resize", function () { steadyOc(); placeTabInd(false); });
-  function moveShapes() { document.documentElement.style.setProperty("--py", String(lockedAt != null ? lockedAt : window.scrollY)); }
+  // The shapes repeat every 1200 px, so however far you scroll there is always colour behind.
+  function moveShapes() { var y = (lockedAt != null ? lockedAt : window.scrollY) * 0.4; document.documentElement.style.setProperty("--py", (y % 1200).toFixed(1)); }
   window.addEventListener("scroll", function () { if (!reduceMotion) requestAnimationFrame(moveShapes); }, { passive: true });
 
   function render() {
@@ -2008,12 +2024,16 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
       };
     } else {
-      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: "forwards" }).onfinish = function () {
-        if (mid) mid();
-        var nb = document.querySelector(".home2 .h2-me"); if (nb) { var r2 = nb.getBoundingClientRect(); cx = r2.left + r2.width / 2; cy = r2.top + r2.height / 2; }
-        c.style.left = cx - R + "px"; c.style.top = cy - R + "px";
-        c.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(" + k + ")", opacity: 0.6 }], { duration: 320, easing: ease, fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
-      };
+      // Cover the list at once, draw Mitt schema underneath, let the phone finish that work for two
+      // frames, and only then shrink the circle, so the movement itself has nothing heavy to wait for.
+      c.style.opacity = "1";
+      if (mid) mid();
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var nb = document.querySelector(".home2 .h2-me"), tx = 0, ty = 0;
+        if (nb) { var r2 = nb.getBoundingClientRect(); tx = r2.left + r2.width / 2 - cx; ty = r2.top + r2.height / 2 - cy; }
+        c.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + k + ")", opacity: 0 }],
+          { duration: 340, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
+      }); });
     }
   }
   function pickerIn() {
@@ -2638,9 +2658,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     [["auto", "Automatiskt", ICON.auto], ["light", "Ljust", ICON.sun], ["dark", "Mörkt", ICON.moon]].forEach(function (o) { out += '<button class="theme-btn" data-act="settheme" data-t="' + o[0] + '" aria-pressed="' + (themePref() === o[0]) + '">' + o[2] + "<span>" + o[1] + "</span></button>"; });
     out += "</div></div>";
     if (me) {
-      out += '<div class="set-item"><span class="si-t">Kalender</span><p class="hint">Dina pass 8 veckor framåt, som fil för Google Kalender.</p>' +
+      out += '<div class="set-item"><span class="si-t">Kalender</span><p class="hint">Dina pass de kommande 8 veckorna, som en fil du kan lägga in i Google Kalender.</p>' +
         (state.homeMsg ? '<div class="msg ' + (state.homeMsg.ok ? "ok" : "err") + '" role="status">' + esc(state.homeMsg.text) + "</div>" : "") +
-        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara pass för kalendern</button></div></div>';
+        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara kalenderfil</button></div></div>';
     }
     out += "</section>";
 
@@ -2648,15 +2668,15 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var chosen = Object.keys(PLAN_OF).length, dl = deptList(), up = new Date(DATA.updated);
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
       setRow("sub", "file", "Schemafil", isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
-      setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Automatisk") +
-      (dl ? setRow("sub", "depts", "Avdelningar", dl.length + " st") : "") +
+      setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
+      (dl ? setRow("sub", "depts", "Avdelningar", dl.length + " avdelningar") : "") +
       setRow("sub", "extras", "Förstärkning", Object.keys(DEPT_EDIT.extra).length ? Object.keys(DEPT_EDIT.extra).length + " valda" : "Inga valda") + "</ul>" +
-      '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka</span><span class="si-s">Vecka ' + isoWeek(t) + " just nu</span></div>" +
+      '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka nu</span><span class="si-s">Vilken av schemats veckor v.\u00a0' + isoWeek(t) + " är</span></div>" +
       '<div class="mini-seg" role="group" aria-label="Schemavecka nu">';
     for (var w = 0; w < DATA.weeks; w++) out += '<button data-act="setweek" data-w="' + w + '" aria-pressed="' + (w === curW) + '">' + (w + 1) + "</button>";
-    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Stänger</span><span class="si-s">Antal som räknas som stängare</span></div><div class="mini-seg" role="group" aria-label="Antal som stänger">';
+    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Stängning</span><span class="si-s">Hur många som stänger varje dag</span></div><div class="mini-seg" role="group" aria-label="Antal som stänger">';
     [1, 2, 3].forEach(function (n) { out += '<button data-act="setclosers" data-n="' + n + '" aria-pressed="' + (n === closersN()) + '"' + ' aria-label="' + n + (n === 1 ? " person" : " personer") + '">' + n + "</button>"; });
-    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Rast</span><span class="si-s">Minuter per pass</span></div><div class="mini-seg" role="group" aria-label="Rast i minuter">';
+    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Rast</span><span class="si-s">Minuter som dras av per pass</span></div><div class="mini-seg" role="group" aria-label="Rast i minuter">';
     [0, 30, 45, 60].forEach(function (m) { out += '<button data-act="setbreak" data-m="' + m + '" aria-pressed="' + (m === breakMin()) + '"' + (m ? ' aria-label="' + m + ' minuter"' : "") + ">" + (m ? m : "Ingen") + "</button>"; });
     out += "</div></div></section>";
 
@@ -2677,8 +2697,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       out += '<section class="panel">';
       // The first time: what the app is for and the three steps, before the button.
       if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj Excel-filen med schemat.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
-      else if (DATA.people.length) out += '<dl class="kv"><dt>Källa</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
-        "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Var " + DATA.weeks + ":e vecka") + "</dd></dl>";
+      else if (DATA.people.length) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
+        "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Efter " + DATA.weeks + " veckor") + "</dd></dl>";
       if (usingLocal && EMBEDDED.people.length) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
       if (state.pending) {
         var p = state.pending;
@@ -2706,9 +2726,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       }
       out += "</section>";
     } else if (sub === "plan") {
-      out += '<section class="panel"><p class="hint">Timmar per vecka utanför schemat. Räknas in i procenten. Utan val gissar appen utifrån schemat.</p>' +
+      out += '<section class="panel"><p class="hint">Planeringstid som inte står i schemat, i timmar per vecka. Den räknas in i tjänstgöringsgraden. Om inget är valt uppskattar appen tiden utifrån schemat.</p>' +
         (state.planErr ? '<div class="msg err" role="alert">' + esc(state.planErr) + "</div>" : "") +
-        (dbState === "ready" ? "" : '<p class="hint">Planeringstid kan bara ändras när appen är öppen via claude.ai.</p>') +
+        (dbState === "ready" ? "" : '<p class="hint">Planeringstid går bara att ändra i den delade versionen av appen, den som öppnas via claude.ai.</p>') +
         '<input id="plan-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.planQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="role-list" id="plan-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><span class="rl-n">' + esc(x.name) + "<small>" + employment(x).pct + "\u00a0%</small></span>" + planSelect(x) + "</li>";
@@ -2720,21 +2740,21 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         (loose.length ? '<p class="hint">Utan avdelning: ' + loose.map(function (x) { return esc(x.name); }).join(", ") + ".</p>" : "") + "</section>";
     } else if (sub === "favs") {
       var auto = !state.favs.length, mine = me ? deptOf(me) : null;
-      out += '<section class="panel"><p class="hint">Visas under din vecka på startsidan och på yttre skärmen.</p>' +
+      out += '<section class="panel"><p class="hint">Kollegorna du väljer visas på Mitt schema och på telefonens yttre skärm.</p>' +
         (mine != null && dl3 ? '<ul class="check-list"><li><button data-act="favauto" aria-pressed="' + auto + '"><span>Din avdelning (' + esc(dl3[mine].name) + ")</span>" + ICON.check + "</button></li></ul>" : "") +
         '<input id="fav-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.favQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="check-list" id="fav-list">' + DATA.people.filter(function (x) { return !(me && x.name === me.name); }).sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="fav" data-name="' + esc(x.name) + '" aria-pressed="' + isFav(x.name) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
         }).join("") + '</ul><p class="hint" id="fav-none" hidden>Inget namn matchar.</p></section>';
     } else if (sub === "extras") {
-      out += '<section class="panel"><p class="hint">Personer i schemat som är extra förstärkning. De markeras som förstärkning i dagsrapporten och i Kollegor.</p>' +
+      out += '<section class="panel"><p class="hint">Välj vilka i schemat som är förstärkning. De märks som förstärkning i Kollegor och i dagsrapporten.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
         '<ul class="check-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li><button data-act="extra" data-name="' + esc(x.name) + '" aria-pressed="' + isExtra(x) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
         }).join("") + "</ul></section>";
     } else if (sub === "dept") {
       var members = DATA.people.filter(function (x) { return deptOf(x) === state.deptIdx; }).sort(byPersonName);
-      out += '<section class="panel"><p class="hint">Tryck på ett namn för att flytta personen till en annan avdelning.</p>' +
+      out += '<section class="panel"><p class="hint">Tryck på Flytta för att flytta en person till en annan avdelning.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
         (members.length ? '<ul class="set-list">' + members.map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">Ingen här.</p>') + "</section>";
     } else if (sub === "help") {
