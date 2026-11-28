@@ -11,7 +11,7 @@
 <body>
 <title>Schemapp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style id="app-style">
 /* Layout: one narrow column (max 34rem), plum header band, bottom tab bar; works down to the ~300px cover screen of a flip phone */
 /* Palette: plum #331B3F (ink, header, actions), sage #ACC7B4 (highlights), ochre #E3A33B (accent: now, today, live) */
@@ -94,7 +94,7 @@ button { font: inherit; color: inherit; }
 @keyframes sk-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
 
-main { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: calc(var(--nav-h) + 24px); overflow-x: clip; }
+main { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: calc(var(--nav-h) + 44px); overflow-x: clip; }
 main .wrap { display: flex; flex-direction: column; gap: var(--space-section); padding-block: 4px 8px; }
 .view, .slide-body { display: flex; flex-direction: column; gap: var(--space-section); }
 .week-sec { display: flex; flex-direction: column; gap: var(--space-inner); }
@@ -386,7 +386,7 @@ html.lock { overflow: hidden; }
 .day-nav { position: relative; display: flex; align-items: center; gap: 4px; margin-top: calc(var(--space-inner) - var(--space-section)); }
 /* The date slides with a swipe and fades out before it reaches the arrows. */
 .day-nav .dn-mid { flex: 1; min-width: 0; overflow: hidden; }
-.day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+.day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 .day-nav .dn-label { display: block; text-align: center; white-space: nowrap; font-weight: 600; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
 .day-nav .dn-arrow { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--accent-soft); cursor: pointer; }
 .day-nav .dn-arrow svg { width: 16px; height: 16px; stroke: var(--ink); }
@@ -459,7 +459,8 @@ html.lock { overflow: hidden; }
 .other-in { font: inherit; font-size: 1rem; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
 .other-hints { gap: 6px; }
 /* Daily report */
-.sheet.report { max-height: 92%; }
+.sheet.report { max-height: 92%; background: var(--bg); }
+.sheet.report .rp-bar { background: var(--bg); }
 .rp-sec { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .rp-sec h4 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
 .rp-list { list-style: none; margin: 0; padding: 0; }
@@ -489,10 +490,10 @@ html.lock { overflow: hidden; }
 .rp-same { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .rp-scope { align-self: flex-start; height: 40px; }
 .rp-note { width: 100%; font: inherit; font-size: 1rem; line-height: 1.4; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
-.rp-preview { font-size: var(--fs-sm); line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.rp-preview { font-size: var(--fs-sm); line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
 .rp-preview b { font-weight: 700; }
 .rp-copy { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.rp-text { width: 100%; font: inherit; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+.rp-text { width: 100%; font: inherit; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
 .abs-pop { max-height: 80vh; }
 .abs-why { height: 40px; }
 .mini-seg.abs-why { height: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -625,6 +626,308 @@ button, [data-act] { -webkit-tap-highlight-color: transparent; }
 
 button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
+
+/* ---------- Mitt schema: glass tiles over coloured shapes ---------- */
+:root { --g-tile: rgba(255, 255, 255, 0.55); --g-edge: rgba(255, 255, 255, 0.8); --g-sun: linear-gradient(160deg, rgba(250, 216, 110, 0.7), rgba(243, 186, 79, 0.58)); --g-sage: linear-gradient(160deg, rgba(190, 216, 197, 0.68), rgba(150, 186, 162, 0.58));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.86), rgba(51, 27, 63, 0.84) 60%, rgba(38, 20, 48, 0.86)); --g-team: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
+  --g-page: linear-gradient(180deg, #f7f2e9 0%, #eef3ef 55%, #efeaf4 100%); --g-shape: 1; --g-ink: #331b3f; --g-sheet: rgba(250, 248, 244, 0.86); --font-fun: "Bricolage Grotesque", var(--font-display); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(232, 176, 77, 0.34), rgba(200, 140, 50, 0.26)); --g-sage: linear-gradient(160deg, rgba(172, 199, 180, 0.3), rgba(120, 160, 135, 0.22));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.8), rgba(45, 24, 56, 0.8)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); } }
+:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(232, 176, 77, 0.34), rgba(200, 140, 50, 0.26)); --g-sage: linear-gradient(160deg, rgba(172, 199, 180, 0.3), rgba(120, 160, 135, 0.22));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.8), rgba(45, 24, 56, 0.8)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); }
+.bg-shapes { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--g-page); pointer-events: none; }
+.bg-move { position: absolute; inset: 0; transform: translateY(calc(var(--py, 0) * -0.4px)); will-change: transform; opacity: var(--g-shape); }
+.bg-move span { position: absolute; display: block; filter: blur(44px); }
+.bg-move .s1 { right: -70px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: #f3c74f; }
+.bg-move .s2 { left: -60px; top: 380px; width: 220px; height: 220px; border-radius: 48px; transform: rotate(18deg); background: #c9b6e4; }
+.bg-move .s3 { right: -50px; top: 640px; width: 200px; height: 200px; border-radius: 50%; background: #acc7b4; }
+.bg-move .s4 { left: 40px; top: 900px; width: 160px; height: 160px; border-radius: 40px; transform: rotate(-12deg); background: #f2a48a; }
+@media (prefers-reduced-motion: reduce) { .bg-move { transform: none; } }
+.home2 { display: flex; flex-direction: column; gap: 12px; color: var(--g-ink); }
+.home2 svg { stroke: currentColor; flex: none; }
+.glass, .h2-tile, .h2-hero { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); }
+.glass { background: var(--g-tile); }
+.h2-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 4px 2px; }
+.h2-title { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.h2-head h1 { margin: 0; font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.h2-sub { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
+.h2-sub svg { width: 16px; height: 16px; }
+.h2-me { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-size: 1.25rem; font-weight: 800; color: var(--g-ink); background: var(--g-tile); border: 1px solid var(--g-edge); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer; }
+.h2-hero { background: var(--g-hero); color: #fff; border-radius: 26px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; border-color: rgba(255, 255, 255, 0.14); }
+.h2-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.h2-label { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #acc7b4; }
+.h2-label svg { width: 28px; height: 28px; }
+.h2-side { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+.h2-big { font-family: var(--font-fun); font-size: clamp(2.4rem, 13vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; white-space: nowrap; }
+.h2-big.multi { font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; }
+.h2-big.off { white-space: normal; }
+.h2-info { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); margin-top: 4px; }
+.h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
+.h2-seg span { display: block; height: 100%; background: #acc7b4; }
+.h2-now { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #f3c74f; }
+.h2-axis { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 600; color: rgba(255, 255, 255, 0.8); margin-top: -6px; }
+.h2-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.h2-tile { min-height: 172px; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; color: var(--g-ink); text-align: left; font: inherit; overflow: hidden; min-width: 0; }
+.h2-tile.wide { grid-column: span 2; min-height: 0; }
+.h2-th { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 700; min-width: 0; }
+.h2-th svg { width: 28px; height: 28px; }
+.h2-th > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A day name that slides when swiping stays inside its own space: it never passes over the icon or the bars. */
+.h2-clip { display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.h2-clip.moving { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); }
+/* Let the day name travel out to the tile's edge (into its padding), fading on the way. */
+.h2-oc .h2-clip { margin-right: -14px; padding-right: 14px; margin-left: -44px; padding-left: 44px; position: relative; z-index: 0; text-align: right; }
+.h2-oc .h2-clip.moving { -webkit-mask-image: linear-gradient(90deg, transparent 6px, #000 46px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(90deg, transparent 6px, #000 46px, #000 calc(100% - 20px), transparent 100%); }
+/* The door sits on a small solid tile, so the day name can slide in under it and fade there. */
+.h2-icbg { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -4px; border-radius: 12px; background: #c3d9ca; }
+:root[data-theme="dark"] .h2-icbg { background: #37343a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .h2-icbg { background: #37343a; } }
+.h2-day .h2-clip { margin-left: -16px; padding-left: 16px; }
+.h2-clip > span { display: inline-block; }
+.h2-day > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.h2-next { background: var(--g-sun); cursor: pointer; }
+.h2-times { display: flex; flex-direction: column; font-family: var(--font-fun); font-size: 2.1rem; font-weight: 800; line-height: 1; }
+.h2-times .end { padding-left: 16px; }
+.h2-when { font-size: var(--fs-md); font-weight: 600; margin-top: -4px; }
+.h2-none { font-weight: 600; }
+.h2-more { display: flex; align-items: center; gap: 4px; margin-top: auto; font-size: var(--fs-sm); font-weight: 700; }
+.h2-more svg { width: 16px; height: 16px; }
+.h2-oc { background: var(--g-sage); }
+.h2-oc .oc-body { display: flex; flex-direction: column; gap: 8px; }
+.h2-ocrow { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.h2-ocrow .k { font-size: var(--fs-sm); font-weight: 600; }
+.h2-ocrow .n { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.h2-bars { display: flex; gap: 5px; margin-top: auto; flex: none; }
+.h2-bars span { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.3; transition: width 0.2s; }
+.h2-bars span.on { width: 20px; opacity: 1; }
+.h2-link { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; font: inherit; font-weight: 700; color: var(--g-ink); cursor: pointer; }
+.h2-link span { flex: 1; text-align: left; }
+.h2-link svg { width: 22px; height: 22px; }
+.h2-link svg:last-child { width: 16px; height: 16px; }
+.h2-team { background: var(--g-team); border-radius: 22px; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.h2-team .h2-bars { margin-top: 0; }
+.h2-day { font-size: var(--fs-md); font-weight: 700; padding-top: 2px; }
+.h2-team .fav-day { list-style: none; margin: 0; padding: 0; }
+.h2-team .fav-day li { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; border-top: 1px solid var(--line); }
+.h2-team .fav-day li:first-child { border-top: 0; }
+.h2-team .fd-n { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h2-team .fd-you { font-weight: 500; color: var(--muted); }
+.h2-team .fd-t { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h2-team .fd-t.off, .h2-team .fd-t.note { color: var(--muted); font-weight: 500; }
+.fd-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-weight: 800; color: #331b3f; }
+.fd-i.c0 { background: #acc7b4; } .fd-i.c1 { background: #f3c74f; } .fd-i.c2 { background: #c9b6e4; } .fd-i.c3 { background: #f2a48a; }
+.fd-i.cme { background: #331b3f; color: #fff; }
+:root[data-theme="dark"] .fd-i.cme { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-i.cme { background: #acc7b4; color: #331b3f; } }
+.glass-sheet { background: var(--surface); }
+.glass-sheet .sheet-in { position: relative; }
+.glass-close { position: absolute; top: 0; right: max(16px, env(safe-area-inset-right, 0px)); z-index: 1; }
+.glass-sheet .week-sec .sec-head { padding-right: 52px; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-sheet { background: var(--g-sheet); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+}
+/* Bottom menu: frosted glass; icons only, the current tab also named. */
+nav.tabs { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-tile); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); padding: 6px; max-width: calc(34rem - 8px); margin: 0 auto; }
+nav.tabs .wrap { display: flex; gap: 6px; height: auto; padding: 0; max-width: none; position: relative; }
+nav.tabs .tab-ind { position: absolute; left: 0; top: 0; height: 52px; width: var(--tab-w, 0); transform: translateX(var(--tab-x, 0)); opacity: var(--tab-o, 0); border-radius: 16px; background: rgba(51, 27, 63, 0.82); }
+nav.tabs button { position: relative; z-index: 1; }
+nav.tabs button { flex: 1; flex-direction: row; gap: 8px; height: 52px; border-radius: 16px; color: var(--g-ink); }
+nav.tabs button[aria-current="page"] { flex: 1.7; color: #fff; font-size: var(--fs-md); font-weight: 700; }
+nav.tabs button[aria-current="page"]::before { content: none; }
+nav.tabs button[aria-current="page"] span { font-size: var(--fs-md); }
+nav.tabs svg { width: 28px; height: 28px; }
+:root[data-theme="dark"] nav.tabs button[aria-current="page"] { color: #331b3f; }
+:root[data-theme="dark"] nav.tabs .tab-ind { background: #acc7b4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabs button[aria-current="page"] { color: #331b3f; } :root:not([data-theme="light"]) nav.tabs .tab-ind { background: #acc7b4; } }
+@media (prefers-reduced-motion: no-preference) {
+  nav.tabs .tab-ind { transition: transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s; }
+  nav.tabs button { transition: flex-grow 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), color 0.2s; }
+  nav.tabs .still .tab-ind, nav.tabs .still button { transition: none; }
+  nav.tabs button[aria-current="page"] span { animation: tab-label 0.35s ease-out; }
+  @keyframes tab-label { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  nav.tabs button[aria-current="page"] svg { animation: tab-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes tab-pop { 0% { transform: scale(0.7); } 100% { transform: none; } }
+  .view.enter-r { animation: view-r 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .view.enter-l { animation: view-l 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes view-r { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+  @keyframes view-l { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tiles and rows give a little when pressed. */
+  .h2-tile, .h2-link, .h2-me, .h2-team .fav-day li, .week li, .wk-row { transition: transform 0.15s ease; }
+  .h2-next:active, .h2-link:active, .h2-me:active { transform: scale(0.96); }
+  .h2-team .fav-day li:active, .week li:active, .wk-row:active { transform: scale(0.98); }
+  /* The days of the week come in one after another when the week opens. */
+  .rows-in .wk-row { animation: row-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .rows-in .wk-row:nth-child(1) { animation-delay: 0.14s; } .rows-in .wk-row:nth-child(2) { animation-delay: 0.18s; }
+  .rows-in .wk-row:nth-child(3) { animation-delay: 0.22s; } .rows-in .wk-row:nth-child(4) { animation-delay: 0.26s; }
+  .rows-in .wk-row:nth-child(5) { animation-delay: 0.3s; } .rows-in .wk-row:nth-child(6) { animation-delay: 0.34s; }
+  .rows-in .wk-row:nth-child(7) { animation-delay: 0.38s; }
+  @keyframes row-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  /* Sheets that slide up: their content follows a moment later. */
+  .sheet.in .sheet-in > * { animation: row-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0.08s; }
+}
+
+/* The week sheet in the Mitt schema look */
+.wk-sheet { display: flex; flex-direction: column; gap: 10px; color: var(--g-ink); }
+.wk-head { padding-right: 52px; }
+.wk-head h2 { margin: 0; font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.wk-sub { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; }
+.wk-bars { margin-top: 0; }
+.wk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wk-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 20px; background: var(--g-tile); border: 1px solid var(--g-edge); cursor: pointer; }
+.wk-row.past > * { opacity: 0.6; }
+.wk-row.is-now { background: rgba(51, 27, 63, 0.84); color: #fff; border-color: transparent; }
+.wk-chip { flex: none; width: 52px; height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #331b3f; }
+.wk-chip span { font-size: var(--fs-xs); font-weight: 700; }
+.wk-chip b { font-family: var(--font-fun); font-size: 1.25rem; font-weight: 800; line-height: 1; }
+/* One colour per weekday: Mån grön, Tis blå, Ons vit, Tor brun, Fre gul (helg lila och korall). */
+.wk-chip.wd0 { background: #acc7b4; } .wk-chip.wd1 { background: #9fc6e0; } .wk-chip.wd2 { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(51, 27, 63, 0.14); } .wk-chip.wd3 { background: #c9a27e; } .wk-chip.wd4 { background: #f3c74f; } .wk-chip.wd5 { background: #c9b6e4; } .wk-chip.wd6 { background: #f2a48a; }
+.wk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wk-time { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-row.off .wk-time { font-weight: 600; opacity: 0.75; }
+.wk-hrs { font-size: var(--fs-sm); font-weight: 600; opacity: 0.8; white-space: nowrap; }
+.wk-track { position: relative; height: 8px; border-radius: 4px; background: rgba(51, 27, 63, 0.1); }
+.wk-track span { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #331b3f; }
+.wk-row.is-now .wk-track { background: rgba(255, 255, 255, 0.2); }
+.wk-row.is-now .wk-track span { background: #acc7b4; }
+.wk-line { font-size: var(--fs-sm); font-weight: 600; }
+.wk-sum { display: flex; align-items: center; gap: 8px; padding: 2px 4px; font-size: var(--fs-md); font-weight: 600; }
+.wk-sum svg { width: 20px; height: 20px; stroke: currentColor; }
+.wk-sum span:last-child { margin-left: auto; }
+.wk-back { align-self: flex-start; }
+:root[data-theme="dark"] .wk-track { background: rgba(255, 255, 255, 0.12); } :root[data-theme="dark"] .wk-track span { background: #efe9f1; }
+:root[data-theme="dark"] .wk-row.is-now { background: #acc7b4; color: #331b3f; } :root[data-theme="dark"] .wk-row.is-now .wk-track { background: rgba(51, 27, 63, 0.15); } :root[data-theme="dark"] .wk-row.is-now .wk-track span { background: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wk-track { background: rgba(255, 255, 255, 0.12); } :root:not([data-theme="light"]) .wk-track span { background: #efe9f1; }
+  :root:not([data-theme="light"]) .wk-row.is-now { background: #acc7b4; color: #331b3f; } :root:not([data-theme="light"]) .wk-row.is-now .wk-track { background: rgba(51, 27, 63, 0.15); } :root:not([data-theme="light"]) .wk-row.is-now .wk-track span { background: #331b3f; } }
+
+/* Vem är du? in the Mitt schema look */
+.pick2 { gap: 12px; color: var(--g-ink); }
+.freeze { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+main { position: relative; z-index: 1; }
+.pick2 .h2-head h1 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.pick2 .h2-sub { font-weight: 500; }
+.pick2 .h2-me svg { width: 18px; height: 18px; stroke: currentColor; }
+.pick2 .glass { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); background: var(--g-team); }
+.pick-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; }
+.pick-search svg { width: 20px; height: 20px; stroke: currentColor; flex: none; }
+.pick-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1rem; color: var(--g-ink); outline: none; min-height: 48px; }
+.pick-search:focus-within { box-shadow: 0 0 0 2px var(--g-ink); }
+.pick2 .plist { list-style: none; margin: 0; padding: 4px 12px; border-radius: 22px; }
+.pick2 .plist li + li { border-top: 1px solid var(--line); }
+.pick2 .prow { min-height: 56px; padding: 8px 0; border-radius: 0; color: var(--g-ink); font: inherit; }
+.pick2 .prow .pn { font-size: 1rem; font-weight: 600; }
+.pick2 .prow .cur-l { font-weight: 700; color: var(--g-ink); }
+.pick2 .prow:active { background: none; }
+
+/* Kollegor in the Mitt schema look */
+.kol2 { color: var(--g-ink); }
+.kol2 .kol-head h2 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.kol2 .view-seg, .kol2 .day-nav, .kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist, .kol2 .tools .search { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); }
+.kol2 .view-seg { background: var(--g-tile); border-radius: 18px; padding: 5px; gap: 5px; }
+.kol2 .view-seg button { border-radius: 14px; background: none; color: var(--g-ink); border: 0; }
+.kol2 .view-seg button[aria-pressed="true"] { background: rgba(51, 27, 63, 0.84); color: #fff; }
+.kol2 .day-nav { background: var(--g-sun); border-radius: 22px; padding: 8px; }
+.kol2 .dn-label { font-family: var(--font-fun); font-weight: 800; font-size: var(--fs-lg); color: var(--g-ink); }
+.kol2 .dn-time { color: var(--g-ink); font-weight: 600; }
+.kol2 .dn-arrow { background: rgba(255, 255, 255, 0.45); border: 0; color: var(--g-ink); border-radius: 14px; }
+.kol2 .dn-arrow svg { stroke: currentColor; }
+/* The date may travel all the way out under the arrows, fading as it passes them, instead of stopping at their edge. */
+.kol2 .day-nav .dn-arrow { position: relative; z-index: 1; background: #fbe9b0; }
+:root[data-theme="dark"] .kol2 .day-nav .dn-arrow { background: #3d2c33; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kol2 .day-nav .dn-arrow { background: #3d2c33; } }
+.kol2 .day-nav .dn-col { margin: 0 -44px; position: relative; z-index: 0; }
+.kol2 .day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 52px, #000 calc(100% - 52px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, transparent 4px, #000 52px, #000 calc(100% - 52px), transparent calc(100% - 4px)); }
+.kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist { background: var(--g-team); border-radius: 22px; padding: 12px 14px 4px; overflow: hidden; }
+.kol2 #people-list { display: flex; flex-direction: column; gap: 12px; }
+.kol2 .people-sec { margin-top: calc(var(--space-inner) - var(--space-section)); }
+.kol2 .pgroup .sec-head h2 { font-size: var(--fs-md); font-weight: 700; }
+.kol2 .pgroup .sec-head .sub { color: var(--g-ink); font-weight: 600; }
+.kol2 .plist li + li { border-top: 1px solid var(--line); }
+.kol2 .plist li .prow, .kol2 .plist li.me .prow, .kol2 .plist li.is-now .prow { background: none; box-shadow: none; border-radius: 0; color: var(--g-ink); min-height: 52px; padding: 6px 0; gap: 12px; }
+.kol2 .plist li.me .prow .pn small, .kol2 .plist li.me .prow .pt { color: inherit; }
+.kol2 .prow .pn { font-size: 1rem; font-weight: 600; }
+.kol2 .prow .pt { font-size: var(--fs-md); }
+.kol2 .prow .pt.now, .kol2 .prow .pt.work { color: var(--g-ink); font-weight: 600; }
+.kol2 .prow .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
+.kol2 .tools .search { background: var(--g-tile); border-radius: 18px; color: var(--g-ink); }
+:root[data-theme="dark"] .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root[data-theme="dark"] .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root:not([data-theme="light"]) .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); } }
+
+/* Dagsrapport in the Mitt schema look: glass sheet, each part a tile of its own */
+.glass-report { color: var(--g-ink); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sheet.glass-report { background: var(--g-sheet); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  .sheet.glass-report .rp-bar { background: var(--g-sheet); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-top-color: var(--g-edge); }
+}
+.glass-report .sheet-head h3 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.glass-report .sheet-head .sub { color: var(--g-ink); font-weight: 600; }
+.glass-report .rp-sec { border: 1px solid var(--g-edge); border-top: 1px solid var(--g-edge); border-radius: 20px; background: var(--g-team); padding: 12px 14px; }
+.glass-report .sheet-in { gap: 10px; }
+.glass-report .rp-sec:has(> .rp-fold) { padding: 4px 14px; }
+.glass-report .rp-fold { min-height: 52px; color: var(--g-ink); font-weight: 700; }
+.glass-report .rp-fold svg { stroke: currentColor; }
+.rp-ft { display: flex; align-items: center; gap: 10px; flex: none; }
+.rp-ft svg { width: 24px !important; height: 24px !important; stroke: currentColor; transform: none !important; }
+.glass-report .rp-sum { color: var(--g-ink); opacity: 0.75; font-weight: 500; }
+.glass-report .rp-sec h4 { font-size: var(--fs-md); font-weight: 700; }
+.glass-report .rp-form input, .glass-report .rp-note, .glass-report .rp-edit, .glass-report .other-in, .glass-report .rp-preview, .glass-report .time-btn, .glass-report .rp-dd-btn { border-radius: 14px; border-color: var(--g-edge); }
+.glass-report .rp-preview { background: var(--surface); }
+.glass-report .rp-list li + li { border-top: 1px solid var(--line); }
+.glass-report .btn { border-radius: 14px; }
+.glass-report .btn.primary { background: rgba(51, 27, 63, 0.86); border-color: transparent; color: #fff; }
+:root[data-theme="dark"] .glass-report .btn.primary { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glass-report .btn.primary { background: #acc7b4; color: #331b3f; } }
+
+/* Inställningar in the Mitt schema look */
+.settings { color: var(--g-ink); }
+.settings > .sec-head h2 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.settings .panel { border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-team); padding: 16px 16px 8px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.settings .panel + .panel { margin-top: 12px; }
+.view.settings > .sec-head { margin-bottom: 10px; }
+.settings .panel h3 { font-size: var(--fs-md); font-weight: 700; }
+.settings .set-row { color: var(--g-ink); }
+.settings .set-row .sr-t { font-weight: 600; }
+.settings .set-row .sr-v, .settings .si-s, .settings .panel .hint { color: var(--g-ink); opacity: 0.75; }
+.settings .set-row svg { stroke: currentColor; }
+.settings .set-row:active { background: none; }
+.settings .si-t { font-weight: 600 !important; }
+.settings .mini-seg { background: rgba(51, 27, 63, 0.08); border-radius: 14px; }
+.settings .mini-seg button { color: var(--g-ink); border-radius: 11px; }
+.settings .mini-seg button[aria-pressed="true"], .settings .seg-ctl button[aria-pressed="true"] { background: rgba(51, 27, 63, 0.86); border-color: transparent; color: #fff; }
+.settings .seg-ctl button { border-radius: 14px; border-color: var(--g-edge); background: var(--g-tile); color: var(--g-ink); }
+.settings .btn { border-radius: 14px; border-color: var(--g-edge); background: var(--g-tile); color: var(--g-ink); }
+.settings .btn.primary { background: rgba(51, 27, 63, 0.86); color: #fff; border-color: transparent; }
+.settings .back-btn { color: var(--g-ink); }
+:root[data-theme="dark"] .settings .mini-seg { background: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .settings .mini-seg button[aria-pressed="true"], :root[data-theme="dark"] .settings .seg-ctl button[aria-pressed="true"], :root[data-theme="dark"] .settings .btn.primary { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .settings .mini-seg { background: rgba(255, 255, 255, 0.08); }
+  :root:not([data-theme="light"]) .settings .mini-seg button[aria-pressed="true"], :root:not([data-theme="light"]) .settings .seg-ctl button[aria-pressed="true"], :root:not([data-theme="light"]) .settings .btn.primary { background: #acc7b4; color: #331b3f; } }
+
+/* Performance: the coloured shapes are blurred once; tiles over them do not blur again (that re-ran on
+   every scroll and animation frame). Sheets keep their frost, except while they move. */
+.h2-hero, .h2-tile, .glass, .h2-me, .h2-team, .wk-row, .kol2 .view-seg, .kol2 .day-nav, .kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist, .kol2 .tools .search, .settings .panel, .pick2 .glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root { --g-tile: rgba(255, 255, 255, 0.62); }
+.sheet.in, .sheet.moving-sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--surface) !important; }
+.bg-move { contain: strict; }
+.circle-wipe { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none; background: var(--g-page); will-change: transform, opacity; }
+
+/* Performance, step 2: no live blur anywhere. The shapes are soft by their own gradients instead of a
+   blur filter, and the menu and sheets are nearly opaque instead of frosted. */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bg-move span { filter: none !important; border-radius: 50% !important; transform: none !important; }
+.bg-move .s1 { background: radial-gradient(closest-side, #f3c74f 35%, rgba(243, 199, 79, 0) 100%) !important; width: 360px !important; height: 360px !important; right: -120px !important; top: -110px !important; }
+.bg-move .s2 { background: radial-gradient(closest-side, #c9b6e4 35%, rgba(201, 182, 228, 0) 100%) !important; width: 320px !important; height: 320px !important; left: -110px !important; top: 330px !important; }
+.bg-move .s3 { background: radial-gradient(closest-side, #acc7b4 35%, rgba(172, 199, 180, 0) 100%) !important; width: 300px !important; height: 300px !important; right: -100px !important; top: 590px !important; }
+.bg-move .s4 { background: radial-gradient(closest-side, #f2a48a 35%, rgba(242, 164, 138, 0) 100%) !important; width: 260px !important; height: 260px !important; left: -10px !important; top: 850px !important; }
+nav.tabs { background: rgba(255, 255, 255, 0.9); }
+.glass-sheet, .sheet.glass-report { background: #faf8f4 !important; }
+.sheet.glass-report .rp-bar { background: #faf8f4 !important; }
+:root[data-theme="dark"] nav.tabs { background: rgba(35, 21, 43, 0.92); } :root[data-theme="dark"] .glass-sheet, :root[data-theme="dark"] .sheet.glass-report, :root[data-theme="dark"] .sheet.glass-report .rp-bar { background: #23152b !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabs { background: rgba(35, 21, 43, 0.92); } :root:not([data-theme="light"]) .glass-sheet, :root:not([data-theme="light"]) .sheet.glass-report, :root:not([data-theme="light"]) .sheet.glass-report .rp-bar { background: #23152b !important; } }
 /* Small and short screens (flip phone cover screen) */
 @media (max-width: 360px) {
   body { font-size: 14px; }
@@ -667,7 +970,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   "use strict";
 
   // ---------- Page source (used when the page saves a new version of itself) ----------
-  var PAGE_TOP = '<title>Schemapp</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n';
+  var PAGE_TOP = '<title>Schemapp</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n';
   var XLSX_SRC = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
   var FALLBACK_RESET = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
 
@@ -756,6 +1059,8 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     profile: lsGet("skift.profile"),
     picking: false,
     weekOffset: 0,
+    weekOpen: false,
+    weekFresh: false,
     pending: null,
     msg: null,
     saving: false,
@@ -1256,12 +1561,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     })();
     var past = pastSubs(rec.subs.map(function (x) { return norm(x.name); }));
     var nAbs = Object.keys(rec.absent).length;
+    var RP_ICON = { head: ICON.pen, abs: ICON.moon, subs: ICON.team, note: ICON.report, custom: ICON.list };
     function fold(k, title, sum, body, first) {
       var open = !!state.rpOpen[k];
-      return '<section class="rp-sec' + (first ? " rp-first" : "") + '"><button class="rp-fold" data-act="rfold" data-k="' + k + '" aria-expanded="' + open + '"><span>' + title + '</span><span class="rp-sum">' + esc(sum) + "</span>" + ICON.down + "</button>" +
+      return '<section class="rp-sec' + (first ? " rp-first" : "") + '"><button class="rp-fold" data-act="rfold" data-k="' + k + '" aria-expanded="' + open + '"><span class="rp-ft">' + (RP_ICON[k] || "") + "<span>" + title + '</span></span><span class="rp-sum">' + esc(sum) + "</span>" + ICON.down + "</button>" +
         (open ? '<div class="rp-body">' + body + "</div>" : "") + "</section>";
     }
-    return '<div class="sheet-bg' + (state.reportFresh ? " in" : "") + '" data-act="reportclose"></div><div class="sheet report' + (state.reportFresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="report-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
+    return '<div class="sheet-bg' + (state.reportFresh ? " in" : "") + '" data-act="reportclose"></div><div class="sheet report glass-report' + (state.reportFresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="report-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
       '<div class="sheet-head"><div style="min-width:0"><h3 id="report-title">Dagsrapport</h3><div class="sub">' + DAYS[dow(d)] + " " + shortDate(d) + '</div></div><button class="icon-btn" data-act="reportclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
       (state.reportErr ? '<div class="msg err" role="alert">' + esc(state.reportErr) + "</div>" : "") +
       // Everything that can be changed sits in folds that open one at a time; only the finished text is always shown.
@@ -1429,12 +1735,19 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // Grey placeholders shaped like Mitt schema, shown until the app has drawn itself.
   var SKELETON = app.innerHTML;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // One of four colours per name, the same everywhere in the app.
+  function tint(n) { var h = 0; n = String(n); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return h % 4; }
+  function badge(n, isMe) { return '<span class="fd-i c' + (isMe ? "me" : tint(n)) + '" aria-hidden="true">' + initials(n).charAt(0) + "</span>"; }
   function initials(n) {
     var p = String(n).replace(/[^A-Za-zÀ-ɏ\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     return esc(((p[0] || "?")[0]) + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
   }
 
   var ICON = {
+    work: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    nextday: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M10 15.5h5M13 13.5l2 2-2 2"/></svg>',
+    door: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 21V4.5A1.5 1.5 0 0 1 5.5 3H14M14 3l6 2.5V21M14 3v18M17 12v1.5"/></svg>',
+    cycle: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg>',
     today: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.5H8"/></svg>',
     down: '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>',
     left: '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>',
@@ -1501,6 +1814,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (state.view !== "home") n++;
     if (state.view === "settings" && state.sub) n += state.sub === "dept" ? 2 : 1;
     if (state.report) n++;
+    if (state.weekOpen) n++;
     if (state.person) n++;
     if (state.edit) n++;
     ["planOpen", "deptPop", "timePop", "absPop", "otherPop", "subTimePop"].forEach(function (k) { if (state[k]) n++; });
@@ -1516,6 +1830,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     for (var i = 0; i < pops.length; i++) if (state[pops[i]]) { state[pops[i]] = pops[i] === "planOpen" || pops[i] === "deptPop" || pops[i] === "otherPop" ? null : false; return; }
     if (state.edit) { state.edit = null; return; }
     if (state.person) { state.person = null; return; }
+    if (state.weekOpen) { state.weekOpen = false; return; }
     if (state.report) { state.report = false; return; }
     if (state.view === "settings" && state.sub) { state.sub = state.sub === "dept" ? "depts" : null; state.msg = null; return; }
     if (state.view !== "home") { state.view = "home"; state.sub = null; lsSet("skift.view", "home"); }
@@ -1542,6 +1857,12 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       window.scrollTo(0, y);
     }
   }
+  // Coloured shapes behind Mitt schema. They move at a fraction of the scroll speed, for depth.
+  var BG_SHAPES = '<div class="bg-shapes" aria-hidden="true"><div class="bg-move"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span></div></div>';
+  window.addEventListener("resize", function () { steadyOc(); placeTabInd(false); });
+  function moveShapes() { document.documentElement.style.setProperty("--py", String(lockedAt != null ? lockedAt : window.scrollY)); }
+  window.addEventListener("scroll", function () { if (!reduceMotion) requestAnimationFrame(moveShapes); }, { passive: true });
+
   function render() {
     applyNames();
     var me = state.profile && personByName(state.profile);
@@ -1552,7 +1873,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var glance = glanceActive(me), html;
     if (glance) html = renderGlance(me);
     else {
-      html = '<main><div class="wrap">';
+      html = BG_SHAPES + '<main><div class="wrap">';
       if (needPick && state.view !== "settings") html += renderPicker(me);
       else if (state.view === "grid") html += renderPeople(me);
       else if (state.view === "settings") html += renderSettings(me);
@@ -1560,6 +1881,8 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       html += "</div></main>";
       if (!empty && (!needPick || state.view === "settings")) html += renderNav();
     }
+    if (state.weekOpen && state.view === "home" && !glance && !needPick) { html += renderWeekSheet(me); state.weekFresh = false; }
+    else state.weekOpen = false;
     if (state.edit) { html += renderEditor(me); state.edit.fresh = false; }
     else if (state.person) { html += renderPersonSheet(me); state.person.fresh = false; }
     if (state.planOpen && state.view === "settings") html += renderPlanPop();
@@ -1574,7 +1897,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var oldSheet = app.querySelector(".sheet"), sheetTop = oldSheet ? oldSheet.scrollTop : 0, sheetKind = state.edit ? "edit" : state.person ? "person" : "";
     morph(app, html);
     syncHistory();
-    lockPage(!!(state.report || state.person || state.edit || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop));
+    lockPage(!!(state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop));
     var newDeck = document.getElementById("deck");
     if (newDeck && oldDeck) newDeck.scrollTop = deckTop;
     // Keep the sheet where it was scrolled when the page redraws behind it.
@@ -1595,14 +1918,44 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (state.pickQ) filterPicker(state.pickQ);
       if (focusId === "pick-q") { var q = document.getElementById("pick-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     }
-    if (slideDir) { var sc = slideDir > 0 ? "from-r" : "from-l"; app.querySelectorAll(slideSel).forEach(function (el) { el.classList.add(sc); if (slideFar) el.classList.add("far"); }); slideDir = 0; }
+    if (slideDir) {
+      var sc = slideDir > 0 ? "from-r" : "from-l", sd = slideDir;
+      app.querySelectorAll(slideSel).forEach(function (el) {
+        // Lists on Mitt schema and in the week come in row by row, each a little after the one above,
+        // with a soft overshoot; other parts slide in whole.
+        var rows = !reduceMotion && el.animate && el.closest(".home2, .glass-sheet") && (el.tagName === "UL" || el.classList.contains("oc-body")) && el.children.length > 1 ? el.children : null;
+        if (rows) {
+          Array.prototype.forEach.call(rows, function (c, i) {
+            c.animate([{ transform: "translateX(" + sd * 48 + "px) scale(0.97)", opacity: 0 }, { transform: "none", opacity: 1 }],
+              { duration: 460, delay: i * 40, easing: "cubic-bezier(0.22, 1.25, 0.4, 1)", fill: "backwards" });
+          });
+          return;
+        }
+        if (!reduceMotion && el.animate && el.closest(".home2, .glass-sheet")) {
+          var clip = el.parentNode && el.parentNode.classList.contains("h2-clip") ? el.parentNode : null;
+          if (clip) { clip.classList.add("moving"); setTimeout(function () { clip.classList.remove("moving"); }, 400); }
+          el.animate([{ transform: "translateX(" + sd * 36 + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(0.22, 1.25, 0.4, 1)", fill: "backwards" });
+          return;
+        }
+        el.classList.add(sc); if (slideFar) el.classList.add("far");
+      });
+      // The tile that changed gives a small nudge, as if it was pushed.
+      if (!reduceMotion) app.querySelectorAll(".home2 .oc-card, .home2 .fav-sec, .glass-sheet .wk-sheet").forEach(function (t) {
+        if (t.querySelector(slideSel) && t.animate) t.animate([{ transform: "scale(1)" }, { transform: "scale(0.985)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+      });
+      slideDir = 0;
+    }
     slideFar = false; slideSel = "[data-slide]";
     steadyOc();
     placeWheels();
     if (document.getElementById("file-input")) loadXlsx(function () {});
     // Animate only when switching view, not on every redraw.
     var key = (needPick ? "pick" : state.view);
-    if (key !== lastViewKey) { var v = app.querySelector(".view"); if (v) v.classList.add("enter"); }
+    if (key !== lastViewKey) {
+      var v = app.querySelector(".view"), order = ["home", "grid", "settings"], from = order.indexOf(lastViewKey), to = order.indexOf(key);
+      if (v) v.classList.add(from >= 0 && to >= 0 && from !== to ? (to > from ? "enter-r" : "enter-l") : "enter");
+    }
+    placeTabInd(lastViewKey != null && key !== lastViewKey);
     lastViewKey = key;
   }
 
@@ -1611,24 +1964,77 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     return '<div class="example-note">Exempelschema. <button data-act="sub" data-s="file">Ladda upp er Excel-fil</button>.</div>';
   }
 
+  // The dark highlight in the bottom menu sits behind the current tab and slides to a new one.
+  // The tabs share the width 1 : 1 : 1.7 (the current one also shows its name), so the place is computed, not measured mid-change.
+  function placeTabInd(animate) {
+    var nav = app.querySelector("nav.tabs .wrap"), ind = nav && nav.querySelector(".tab-ind");
+    if (!ind) return;
+    var btns = nav.querySelectorAll("button"), cur = -1;
+    btns.forEach(function (b, i) { if (b.getAttribute("aria-current") === "page") cur = i; });
+    var root = document.documentElement.style;
+    if (cur < 0) { root.setProperty("--tab-o", "0"); return; }
+    var gap = 6, unit = (nav.clientWidth - gap * (btns.length - 1)) / (btns.length - 1 + 1.7);
+    var x = 0;
+    for (var i = 0; i < cur; i++) x += unit + gap;
+    root.setProperty("--tab-x", x.toFixed(1) + "px"); root.setProperty("--tab-w", (unit * 1.7).toFixed(1) + "px"); root.setProperty("--tab-o", "1");
+    nav.classList.toggle("still", !animate);
+  }
+
   function renderNav() {
     var tabs = [["home", "Mitt schema", ICON.home], ["grid", "Kollegor", ICON.team], ["settings", "Inställningar", ICON.gear]];
-    return '<nav class="tabs" aria-label="Huvudmeny"><div class="wrap">' + tabs.map(function (t) {
-      return '<button data-act="go" data-view="' + t[0] + '"' + (state.view === t[0] && !state.picking ? ' aria-current="page"' : "") + ">" + t[2] + "<span>" + t[1] + "</span></button>";
+    return '<nav class="tabs" aria-label="Huvudmeny"><div class="wrap"><span class="tab-ind" aria-hidden="true"></span>' + tabs.map(function (t) {
+      var cur = state.view === t[0] && !state.picking;
+      return '<button data-act="go" data-view="' + t[0] + '"' + (cur ? ' aria-current="page"' : ' aria-label="' + t[1] + '"') + ">" + t[2] + (cur ? "<span>" + t[1] + "</span>" : "") + "</button>";
     }).join("") + "</div></nav>";
   }
 
+  // Tapping your initial: the list grows out of the round button as a circle that fills the screen,
+  // the initial turns into the close button, and the names come in one after another.
+  // Closing runs it backwards, into the button again.
+  // A plain circle that grows from (or shrinks into) a point. Only transform and opacity change,
+  // which phones can animate smoothly.
+  function circleWipe(at, open, mid, done) {
+    if (reduceMotion || !document.body.animate) { if (mid) mid(); if (done) done(); return; }
+    var cx = at.left + at.width / 2, cy = at.top + at.height / 2;
+    var R = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) + 8, k = at.width / 2 / R;
+    var c = document.createElement("div");
+    c.className = "circle-wipe";
+    c.style.cssText = "left:" + (cx - R) + "px;top:" + (cy - R) + "px;width:" + 2 * R + "px;height:" + 2 * R + "px";
+    document.body.appendChild(c);
+    var ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+    if (open) {
+      c.animate([{ transform: "scale(" + k + ")" }, { transform: "scale(1)" }], { duration: 340, easing: ease, fill: "forwards" }).onfinish = function () {
+        if (mid) mid();
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
+      };
+    } else {
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: "forwards" }).onfinish = function () {
+        if (mid) mid();
+        var nb = document.querySelector(".home2 .h2-me"); if (nb) { var r2 = nb.getBoundingClientRect(); cx = r2.left + r2.width / 2; cy = r2.top + r2.height / 2; }
+        c.style.left = cx - R + "px"; c.style.top = cy - R + "px";
+        c.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(" + k + ")", opacity: 0.6 }], { duration: 320, easing: ease, fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
+      };
+    }
+  }
+  function pickerIn() {
+    var v = app.querySelector(".pick2"); if (!v || reduceMotion || !v.animate) return;
+    var x = v.querySelector(".h2-me");
+    if (x) x.animate([{ transform: "rotate(-90deg) scale(0.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(0.3, 1.4, 0.5, 1)", fill: "backwards" });
+    Array.prototype.slice.call(v.querySelectorAll(".h2-title, .pick-search, .plist li"), 0, 10).forEach(function (el, i) {
+      el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 25, easing: "ease-out", fill: "backwards" });
+    });
+  }
   function renderPicker(me) {
     var names = DATA.people.map(function (p) { return p.name; }).sort(function (a, b) { return a.localeCompare(b, "sv"); });
-    return '<section class="picker view">' + exampleNote() +
-      "<h1>Vem är du?</h1><p>Valet sparas på den här telefonen.</p>" +
-      '<input id="pick-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.pickQ) + '" autocomplete="off" enterkeyhint="go" aria-label="Sök namn">' +
-      '<ul class="plist">' + names.map(function (n) {
+    return '<section class="picker pick2 view">' + exampleNote() +
+      '<header class="h2-head"><div class="h2-title"><h1>Vem är du?</h1><div class="h2-sub"><span>Valet sparas på den här telefonen.</span></div></div>' +
+      (me ? '<button class="h2-me" data-act="unpick" aria-label="Avbryt">' + ICON.close + "</button>" : "") + "</header>" +
+      '<label class="pick-search glass">' + ICON.search + '<input id="pick-q" type="search" placeholder="Sök namn" value="' + esc(state.pickQ) + '" autocomplete="off" enterkeyhint="go" aria-label="Sök namn"></label>' +
+      '<ul class="plist glass">' + names.map(function (n, i) {
         var cur = me && me.name === n;
-        return '<li data-q="' + esc(norm(n)) + '"><button class="prow" data-act="choose" data-name="' + esc(n) + '"' + (cur ? ' aria-current="true"' : "") + '><span class="initials">' + initials(n) + '</span><span class="pn">' + esc(n) + "</span>" + (cur ? '<span class="cur-l">Vald</span>' : "") + "</button></li>";
+        return '<li data-q="' + esc(norm(n)) + '"><button class="prow" data-act="choose" data-name="' + esc(n) + '"' + (cur ? ' aria-current="true"' : "") + '>' + badge(n, cur) + '<span class="pn">' + esc(n) + "</span>" + (cur ? '<span class="cur-l">Du</span>' : "") + "</button></li>";
       }).join("") + "</ul>" +
       '<p class="hint" id="pick-none" hidden>Inget namn matchar.</p>' +
-      (me ? '<div class="btn-row"><button class="btn" data-act="unpick">Avbryt</button></div>' : "") +
       "</section>";
   }
   function filterPicker(q) { filterList(q, ".picker .plist", "pick-none"); }
@@ -1697,25 +2103,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (!body) return;
     var probe = document.createElement("div"), t = today(), html = "";
     probe.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + body.clientWidth + "px";
-    for (var i = -7; i < DATA.weeks * 7 + 7; i++) { var oc = openClose(addDays(t, i)); if (oc) html += "<div>" + ocGrid(oc, ocMe) + "</div>"; }
+    for (var i = -7; i < DATA.weeks * 7 + 7; i++) { var oc = openClose(addDays(t, i)); if (oc) html += '<div class="oc-body">' + ocBody(oc, ocMe) + "</div>"; }
     probe.innerHTML = html;
     body.parentNode.appendChild(probe);
     var h = 0;
-    for (var c = probe.firstChild; c; c = c.nextSibling) h = Math.max(h, c.offsetHeight);
+    for (var c = probe.firstChild; c; c = c.nextSibling) h = Math.max(h, Math.ceil(c.getBoundingClientRect().height));
     probe.remove();
     body.style.minHeight = h + "px";
-  }
-  function openCloseHtml(me) {
-    ocMe = me;
-    if (state.ocOffset == null) state.ocOffset = ocDayFrom(0, 1);
-    if (state.ocOffset == null) return "";
-    var t = today(), off = state.ocOffset, d = addDays(t, off), oc = openClose(d);
-    if (!oc) return "";
-    var rel = off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "";
-    var when = rel + (rel ? DAYS[dow(d)].toLowerCase() : DAYS[dow(d)]) + " " + shortDate(d);
-    return '<section class="oc oc-card" aria-label="Öppning och stängning"><div class="sec-head"><div><h2>Öppning och stängning</h2><div class="sub" data-ocslide>' + esc(when) + '</div></div><div class="stepper">' + todayBtn("oc0", off !== ocDayFrom(0, 1)) + "</div></div>" +
-      '<div class="oc-body" data-ocslide>' + ocGrid(oc, me) + "</div>" +
-      swipeHint("ocday", dow(d) > 4 ? 7 : 5, dow(d), "dag") + "</section>";
   }
   function ocGrid(oc, me) {
     return '<ul class="oc-list"><li class="' + (me && oc.open.names.indexOf(me.name) >= 0 ? "mine" : "") + '"><span class="oc-k">Öppnar</span><span class="oc-t">' + hhmm(oc.open.min) + '</span><span class="oc-n">' + esc(namesText(oc.open.names, me)) + "</span></li>" +
@@ -1786,22 +2180,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // Avdelningskollegor shows one day at a time, the same days as the open/close card.
   function favsHtml(me) {
     var fp = favPeople(me);
-    if (!fp.length) return '<section class="fav-sec" aria-label="Avdelningskollegor"><div class="sec-head"><h2>Avdelningskollegor</h2></div><p class="hint">Välj kollegor du vill se här.</p><div class="btn-row"><button class="text-btn" data-act="gofavs">Välj avdelningskollegor</button></div></section>';
+    if (!fp.length) return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor"><h2 class="h2-th">' + ICON.team + '<span>Avdelningskollegor</span></h2><p class="hint">Välj kollegor du vill se här.</p><div class="btn-row"><button class="text-btn" data-act="gofavs">Välj avdelningskollegor</button></div></section>';
     var first = ocDayFrom(0, 1);
     if (state.favOffset == null) state.favOffset = first == null ? 0 : first;
     var off = state.favOffset, t = today(), d = addDays(t, off);
-    var rel = off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "";
-    var when = rel + (rel ? DAYS[dow(d)].toLowerCase() : DAYS[dow(d)]) + " " + shortDate(d);
-    var rows = (me ? [me] : []).concat(fp).map(function (p) {
+    var rows = (me ? [me] : []).concat(fp).map(function (p, i) {
       var isMe = me && p.name === me.name, s = shiftOn(p, d), txt;
       if (s.kind === "work") txt = '<span class="fd-t">' + rangeText(s) + "</span>";
       else if (s.kind === "note") txt = '<span class="fd-t note">' + esc(s.label) + "</span>";
       else txt = '<span class="fd-t off">Ledig</span>';
-      return '<li class="' + (isMe ? "me" : "") + '" data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(p.name + ", " + baseText(s)) + '"><span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
+      return '<li class="' + (isMe ? "me" : "") + '" data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(p.name + ", " + baseText(s)) + '">' +
+        badge(p.name, isMe) + '<span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
     }).join("");
-    return '<section class="fav-sec" aria-label="Avdelningskollegor"><div class="sec-head"><div><h2>Avdelningskollegor</h2><div class="sub" data-favslide>' + when + "</div></div>" +
-      '<div class="stepper">' + todayBtn("fav0", off !== first) + "</div></div>" +
-      '<ul class="fav-day" data-favslide>' + rows + "</ul>" + swipeHint("favweek", dow(d) > 4 ? 7 : 5, dow(d), "dag") + "</section>";
+    return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor, ' + esc(relDay(off, d)) + '. Svep för att byta dag"><h2 class="h2-th">' + ICON.team + "<span>Avdelningskollegor</span></h2>" +
+      '<div class="h2-row h2-day"><span class="h2-clip"><span data-favslide>' + esc(relDay(off, d)) + "</span></span>" + dayBars(d) + "</div>" +
+      '<ul class="fav-day" data-favslide>' + rows + "</ul></section>";
   }
 
   // Saturday and Sunday are only shown when the uploaded schedule has shifts on them.
@@ -1832,7 +2225,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       '<div class="stepper">' + todayBtn(act + "0", offset !== 0) +
       (act === "week" ? "" : '<button class="icon-btn" data-act="' + act + '" data-d="-1" aria-label="Föregående vecka">' + ICON.left + '</button><button class="icon-btn" data-act="' + act + '" data-d="1" aria-label="Nästa vecka">' + ICON.right + "</button>") + "</div></div>" +
       '<ul class="week" data-slide>' + rows + "</ul>" +
-      (act === "week" ? swipeHint(act, DATA.weeks, rotWeek(mon), "vecka") : '<div class="week-sum" data-slide><span>' + count + ' pass</span><span>Totalt <strong>' + hours(total) + "</strong></span></div>") + "</section>";
+      (act === "week" ? swipeHint(act, DATA.weeks, rotWeek(mon), "vecka") : "") + '<div class="week-sum" data-slide><span>' + count + ' pass</span><span>Totalt <strong>' + hours(total) + "</strong></span></div></section>";
   }
   // Under a swipeable card: light arrows around one dot per step, the current one filled.
   // Den här veckan has one dot per schemavecka, Avdelningskollegor one per weekday.
@@ -1842,18 +2235,149 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     return '<div class="swipe-hint"><button data-act="' + act + '" data-d="-1" aria-label="Föregående ' + unit + '">' + ICON.left + '</button><span class="dots" aria-hidden="true">' + dots + '</span><button data-act="' + act + '" data-d="1" aria-label="Nästa ' + unit + '">' + ICON.right + "</button></div>";
   }
 
-  function renderHome(me, noCard) {
+  // Mitt schema: today's shift, the next one, who opens and closes, and the department's day,
+  // as glass tiles over coloured shapes. The week opens in a sheet from the next-shift tile.
+  function renderHome(me) {
     var t = today();
-    var out = '<div class="view">' + exampleNote();
-    if (!noCard) out += '<section class="today" aria-label="Idag">' + todayCard(me, false) + "</section>";
+    var out = '<div class="view home2">' + exampleNote();
+    out += '<header class="h2-head"><div class="h2-title"><h1>' + DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()] + "</h1>" +
+      '<div class="h2-sub">' + ICON.cycle + "<span>Schemavecka " + (rotWeek(t) + 1) + " av " + DATA.weeks + " · v. " + isoWeek(t) + "</span></div></div>" +
+      (me ? '<button class="h2-me" data-act="pick" aria-label="Du är ' + esc(me.name) + '. Byt person">' + initials(me.name).charAt(0) + "</button>" : "") + "</header>";
+    out += heroHtml(me, t);
+    var oc = openCloseTile(me);
+    out += '<div class="h2-grid">' + nextTile(me, t, !oc) + oc + "</div>";
     // In the morning: a way straight to today's report.
-    if (nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="home-link" data-act="reportgo"><span>Dagsrapport för idag</span>' + ICON.right + "</button>";
-    out += openCloseHtml(me);
-
-    out += '<div class="home-card">' + weekBlock(me, state.weekOffset, "week", false) + "</div>";
-    out += '<div class="home-card">' + favsHtml(me) + "</div>";
-
+    if (nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
+    out += favsHtml(me);
     return out + "</div>";
+  }
+
+  // Today: the shift on a timeline over the day's working hours, how far it has come, and where we are now.
+  function heroHtml(me, t) {
+    var sh = shiftOn(me, t), st = statusFor(me, t), info = sh.closed ? null : dayInfo(t), now = nowMinutes();
+    var work = sh.kind === "work", done = st && st.cls === "done";
+    var label = work ? (done ? "Passet är slut" : "Ditt pass idag") : "Idag";
+    var big = work ? rangeText(sh) : sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig";
+    var side = work ? hours(workMinutes(sh)) : "";
+    var out = '<section class="h2-hero" aria-label="Idag"><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + "</span></span>" +
+      '<span class="h2-side">' + side + (sh.changed ? (side ? " · " : "") + "Ändrat" : "") + "</span></div>" +
+      '<div class="h2-big' + (work ? "" : " off") + (sh.ranges && sh.ranges.length > 1 ? " multi" : "") + '">' + big + "</div>";
+    if (info) out += '<div class="h2-info">' + esc(info.name) + "</div>";
+    if (work) {
+      var dh = dayHours(t), lo = Math.min(dh.lo, sh.ranges[0].s), hi = Math.max(dh.hi, sh.ranges[sh.ranges.length - 1].e), span = Math.max(60, hi - lo);
+      var pct = function (m) { return (Math.max(0, Math.min(1, (m - lo) / span)) * 100).toFixed(2) + "%"; };
+      var bars = sh.ranges.map(function (r) {
+        var left = pct(r.s), w = ((r.e - r.s) / span * 100).toFixed(2) + "%";
+        var gone = done || now >= r.e ? 1 : now <= r.s ? 0 : (now - r.s) / (r.e - r.s);
+        return '<span class="h2-seg" style="left:' + left + ";width:" + w + '"><span style="width:' + (gone * 100).toFixed(1) + '%"></span></span>';
+      }).join("");
+      var live = st && st.cls === "live" && now > lo && now < hi;
+      var mid = Math.round((lo + hi) / 2 / 60);
+      out += '<div class="h2-track" role="img" aria-label="' + esc("Ditt pass " + rangeText(sh) + (live ? ", klockan är " + hhmm(now) : "")) + '">' + bars + (live ? '<span class="h2-now" style="left:' + pct(now) + '"></span>' : "") + "</div>" +
+        '<div class="h2-axis" aria-hidden="true"><span>' + hhmm(lo).slice(0, 2) + "</span><span>" + (mid < 10 ? "0" : "") + mid + "</span><span>" + hhmm(hi).slice(0, 2) + "</span></div>";
+    }
+    var ex = extraOn(me, t);
+    if (ex) out += '<div class="h2-info">' + esc(ex) + "</div>";
+    return out + "</section>";
+  }
+
+  // The next shift. Tapping it opens the whole week.
+  function nextTile(me, t, wide) {
+    var nx = nextShift(me, t);
+    var when = nx ? (nx.i === 1 ? "Imorgon" : DAYS_SHORT[dow(nx.d)] + " " + shortDate(nx.d)) : "";
+    var first = nx ? nx.sh.ranges[0] : null, last = nx ? nx.sh.ranges[nx.sh.ranges.length - 1] : null;
+    var times = nx ? '<span class="h2-times"><span>' + hhmm(first.s) + '</span><span class="end">' + hhmm(last.e) + "</span></span>" : '<span class="h2-none">Inget pass inlagt</span>';
+    return '<button class="h2-tile h2-next' + (wide ? " wide" : "") + '" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa veckan" : "Visa veckan") + '">' +
+      '<span class="h2-th">' + ICON.nextday + "<span>Nästa pass</span></span>" + times + (nx ? '<span class="h2-when">' + when + "</span>" : "") +
+      '<span class="h2-more">Visa veckan' + ICON.right + "</span></button>";
+  }
+
+  // Thin bars under a swipeable tile: one per weekday, the shown one longer.
+  function dayBars(d) {
+    var n = dow(d) > 4 ? 7 : 5, out = "";
+    for (var i = 0; i < n; i++) out += '<span class="' + (i === dow(d) ? "on" : "") + '"></span>';
+    return '<span class="h2-bars" aria-hidden="true">' + out + "</span>";
+  }
+  function relDay(off, d) { return off === 0 ? "Idag" : off === 1 ? "Imorgon" : off === -1 ? "Igår" : DAYS_SHORT[dow(d)] + " " + shortDate(d); }
+
+  // Who opens and closes. Swipe the tile to see other days; days when nobody works are skipped.
+  function openCloseTile(me) {
+    ocMe = me;
+    if (state.ocOffset == null) state.ocOffset = ocDayFrom(0, 1);
+    if (state.ocOffset == null) return "";
+    var off = state.ocOffset, d = addDays(today(), off), oc = openClose(d);
+    if (!oc) return "";
+    return '<section class="h2-tile h2-oc oc-card" aria-label="Öppning och stängning, ' + esc(relDay(off, d)) + '. Svep för att byta dag">' +
+      '<span class="h2-th">' + '<span class="h2-icbg">' + ICON.door + '</span><span class="h2-clip"><span data-ocslide>' + esc(relDay(off, d)) + "</span></span></span>" +
+      '<div class="oc-body" data-ocslide>' + ocBody(oc, me) + "</div>" + dayBars(d) + "</section>";
+  }
+  function ocBody(oc, me) {
+    return '<div class="h2-ocrow"><span class="k">Öppnar</span><span class="n">' + esc(namesText(oc.open.names, me)) + "</span></div>" +
+      '<div class="h2-ocrow"><span class="k">Stänger</span><span class="n">' + esc(closeNames(oc.close, me)) + "</span></div>";
+  }
+
+  // The week in a sheet, opened from the next-shift tile. Swipe sideways for other weeks.
+  // The week grows out of the tile that was tapped: the sheet starts in the tile's place and size
+  // and expands to its own, while the days come in one after another.
+  var weekFrom = null;
+  function growFrom(sheet, from) {
+    if (!sheet || !from || reduceMotion || !sheet.animate) return;
+    var to = sheet.getBoundingClientRect();
+    var sx = from.width / to.width, sy = from.height / to.height;
+    var dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    sheet.classList.add("moving-sheet");
+    var g = sheet.animate([
+      { transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")", opacity: 0.4 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 380, easing: "cubic-bezier(0.2, 0.9, 0.25, 1.05)" });
+    g.onfinish = function () { sheet.classList.remove("moving-sheet"); };
+    var inner = sheet.querySelector(".sheet-in");
+    if (inner) inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+    sheet.classList.add("rows-in");
+  }
+  // The week in the Mitt schema look: a coloured date tile per day, the time, the hours and
+  // a thin bar showing where in the day the shift lies. Today is the dark row.
+  function weekSheetBlock(p, offset) {
+    var t = today(), mon = addDays(mondayOf(t), offset * 7), weekend = hasWeekend(), days = [], total = 0, count = 0, lo = 24 * 60, hi = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(mon, i), sh = shiftOn(p, d);
+      if (i >= 5 && !weekend && sh.kind === "off") continue;
+      days.push({ i: i, d: d, sh: sh });
+      total += workMinutes(sh);
+      if (sh.kind === "work") { count++; lo = Math.min(lo, sh.ranges[0].s); hi = Math.max(hi, sh.ranges[sh.ranges.length - 1].e); }
+    }
+    if (hi <= lo) { lo = 6 * 60; hi = 18 * 60; } else { lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60; }
+    var span = Math.max(60, hi - lo);
+    var rows = days.map(function (x, k) {
+      var d = x.d, s = x.sh, isT = dayNum(d) === dayNum(t), past = dayNum(d) < dayNum(t), info = s.closed ? null : dayInfo(d), lines = "";
+      var time = s.kind === "work" ? rangeText(s) : s.kind === "note" ? esc(s.label) : s.closed ? esc(s.closed) : "Ledig";
+      if (s.kind === "work" && s.label) lines += '<span class="wk-line">' + esc(s.label) + "</span>";
+      if (s.kind === "off" && s.label) lines += '<span class="wk-line">' + esc(s.label) + "</span>";
+      if (info) lines += '<span class="wk-line">' + esc(info.name) + "</span>";
+      var dx = extraOn(p, d);
+      if (dx) lines += '<span class="wk-line">' + esc(dx) + "</span>";
+      if (s.changed) lines += '<span class="wk-line">Ändrat · ordinarie ' + esc(baseText(s.base)) + "</span>";
+      var track = s.kind === "work" ? '<span class="wk-track">' + s.ranges.map(function (r) {
+        return '<span style="left:' + ((r.s - lo) / span * 100).toFixed(1) + "%;width:" + ((r.e - r.s) / span * 100).toFixed(1) + '%"></span>';
+      }).join("") + "</span>" : "";
+      return '<li class="wk-row' + (isT ? " is-now" : past ? " past" : "") + (s.kind === "work" ? "" : " off") + '"' + (isT ? ' aria-current="date"' : "") + ' data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(DAYS[x.i] + " " + shortDate(d) + ", " + baseText(s) + ", visa") + '">' +
+        '<span class="wk-chip wd' + x.i + '"><span>' + DAYS_SHORT[x.i] + "</span><b>" + d.getDate() + "</b></span>" +
+        '<span class="wk-main"><span class="wk-top"><span class="wk-time">' + time + '</span><span class="wk-hrs">' + (s.kind === "work" ? hours(workMinutes(s)) : "") + "</span></span>" + track + lines + "</span></li>";
+    }).join("");
+    var label = offset === 0 ? "Den här veckan" : offset === 1 ? "Nästa vecka" : offset === -1 ? "Förra veckan" : "Vecka " + isoWeek(mon);
+    var bars = "";
+    for (var w = 0; w < DATA.weeks; w++) bars += '<span class="' + (w === rotWeek(mon) ? "on" : "") + '"></span>';
+    return '<section class="week-sec wk-sheet" aria-label="' + label + '. Svep för att byta vecka"><div class="wk-head" data-slide><h2>' + label + '</h2><div class="wk-sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · schemavecka\u00a0" + (rotWeek(mon) + 1) + "</div></div>" +
+      '<span class="h2-bars wk-bars" aria-hidden="true">' + bars + "</span>" +
+      '<ul class="wk-list" data-slide>' + rows + "</ul>" +
+      '<div class="wk-sum" data-slide>' + ICON.work + "<span>" + count + " pass</span><span>Totalt <strong>" + hours(total) + "</strong></span></div>" +
+      '<button class="text-btn wk-back' + (offset ? "" : " keep-space") + '" data-act="week0"' + (offset ? "" : ' tabindex="-1" aria-hidden="true"') + ">Tillbaka till den här veckan</button></section>";
+  }
+  function renderWeekSheet(me) {
+    var anim = state.weekFresh && !weekFrom ? " in" : "";
+    return '<div class="sheet-bg' + (state.weekFresh ? " in" : "") + '" data-act="weekclose"></div><div class="sheet glass-sheet' + anim + '" role="dialog" aria-modal="true" aria-label="Veckan"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
+      '<button class="icon-btn glass-close" data-act="weekclose" aria-label="Stäng">' + ICON.close + "</button>" +
+      weekSheetBlock(me, state.weekOffset) + "</div></div>";
   }
 
   // ---------- Change editor (bottom sheet) ----------
@@ -2020,7 +2544,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
       var lc = [isMe ? "me" : "", cls === "now" ? "is-now" : ""].join(" ").trim();
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '"><span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
@@ -2044,7 +2568,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var timeChip = closed ? "" : '<button class="dn-time" data-act="timeopen" aria-haspopup="dialog" aria-label="Välj tid och ordning">' +
       (chosen ? "Kl. " + hhmm(at) : isToday ? "Nu " + hhmm(at) : "Hela dagen") + " · " + (sort === "end" ? "efter sluttid" : "efter starttid") + ICON.down + "</button>";
     var searching = state.peopleSearch || !!q;
-    return '<div class="view">' + exampleNote() +
+    return '<div class="view kol2">' + exampleNote() +
       // Three calm rows: the heading with two plain icons, all or by department, and the day.
       '<div class="sec-head kol-head"><h2>Kollegor</h2><div class="head-tools">' + (isToday ? "" : '<button class="plain-ic" data-act="people0" aria-label="Gå till idag">' + ICON.today + "</button>") +
       '<button class="plain-ic" data-act="searchtoggle" aria-label="Sök namn" aria-pressed="' + searching + '">' + ICON.search + "</button>" +
@@ -2948,6 +3472,32 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
   // ---------- Motion and touch ----------
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Report folds: the body grows from zero height on open and shrinks back before it is removed on close.
+  // The section's 4px gap is folded into the animation via a negative top margin so nothing jumps.
+  var FOLD_MS = 220, FOLD_EASE = "cubic-bezier(0.2, 0, 0, 1)";
+  function toggleFold(btn) {
+    var k = btn.getAttribute("data-k"), sec = btn.parentNode, body = sec.querySelector(":scope > .rp-body");
+    if (sec.getAttribute("data-anim")) return;
+    var canAnim = !reduceMotion && typeof sec.animate === "function";
+    if (state.rpOpen[k]) {
+      if (!canAnim || !body) { state.rpOpen[k] = false; render(); return; }
+      sec.setAttribute("data-anim", "1");
+      btn.setAttribute("aria-expanded", "false");
+      var h = body.offsetHeight;
+      body.style.overflow = "hidden";
+      var an = body.animate([{ height: h + "px", opacity: 1, marginTop: "0px" }, { height: "0px", opacity: 0, marginTop: "-4px" }], { duration: FOLD_MS, easing: FOLD_EASE, fill: "forwards" });
+      an.onfinish = function () { sec.removeAttribute("data-anim"); state.rpOpen[k] = false; render(); };
+    } else {
+      state.rpOpen[k] = true; render();
+      if (!canAnim) return;
+      var nb = document.querySelector('.rp-fold[data-k="' + k + '"]');
+      nb = nb && nb.parentNode.querySelector(":scope > .rp-body");
+      if (!nb) return;
+      var nh = nb.offsetHeight;
+      nb.style.overflow = "hidden";
+      nb.animate([{ height: "0px", opacity: 0, marginTop: "-4px" }, { height: nh + "px", opacity: 1, marginTop: "0px" }], { duration: FOLD_MS, easing: FOLD_EASE }).onfinish = function () { nb.style.overflow = ""; };
+    }
+  }
   // A short vibration on Android. Some browsers block it inside embedded pages; then nothing happens.
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
   function stepWeek(n) { state.weekOffset += n; slideDir = n; render(); buzz(); }
@@ -2956,11 +3506,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   function stepPersonWeek(n) { if (!state.person) return; state.person.week += n; slideDir = n; render(); buzz(); }
   // Closes the top sheet. An editor opened from a colleague's sheet goes back to that sheet.
   function closeSheet() {
-    if ((!state.edit && !state.person && !state.report) || closing) return;
-    function done() { closing = false; if (state.edit) state.edit = null; else if (state.person) state.person = null; else { state.report = false; state.absPop = false; } render(); }
-    var sh = app.querySelector(".sheet"), bg = app.querySelector(".sheet-bg");
+    if ((!state.edit && !state.person && !state.report && !state.weekOpen) || closing) return;
+    function done() { closing = false; if (state.edit) state.edit = null; else if (state.person) state.person = null; else if (state.weekOpen) state.weekOpen = false; else { state.report = false; state.absPop = false; } render(); }
+    // The top sheet is the last one; an editor can lie over the week.
+    var all = app.querySelectorAll(".sheet"), bgs = app.querySelectorAll(".sheet-bg"), sh = all[all.length - 1], bg = bgs[bgs.length - 1];
     if (reduceMotion || !sh || (state.edit && state.edit.back && state.person)) { done(); return; }
     closing = true;
+    sh.classList.add("moving-sheet");
     sh.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)"; sh.style.transform = "translateY(100%)";
     if (bg) { bg.style.transition = "opacity 0.2s"; bg.style.opacity = "0"; }
     setTimeout(done, 200);
@@ -2974,18 +3526,24 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (kind === "cday" || kind === "cweek" || kind === "cteam") return Array.prototype.slice.call(app.querySelectorAll(kind === "cday" ? "[data-cs0]" : kind === "cweek" ? "[data-cs1]" : "[data-cs2]"));
     if (kind === "oc") return Array.prototype.slice.call(app.querySelectorAll(".oc-card [data-ocslide]"));
     if (kind === "fav") return Array.prototype.slice.call(app.querySelectorAll(".fav-sec [data-favslide]"));
-    var scope = state.person ? app.querySelector(".sheet") : app.querySelector("main") || app.querySelector("#deck");
+    var scope = state.person ? app.querySelector(".sheet") : state.weekOpen ? app.querySelector(".glass-sheet") : app.querySelector("main") || app.querySelector("#deck");
     return scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-slide]")) : [];
   }
   function swipeMove(els, x, fade, ease) {
     els.forEach(function (el) {
       el.classList.remove("from-l", "from-r", "far");
+      // A tile's day name has little room: it follows the finger at under half the speed and fades
+      // slowly, so it stays readable for most of the swipe instead of vanishing at once.
+      var head = el.parentNode && el.parentNode.classList.contains("h2-clip");
+      if (head) el.parentNode.classList.toggle("moving", !!x);
       el.style.transition = ease || "none";
-      el.style.transform = x ? "translateX(" + x + "px)" : "";
+      var full = head && el.closest(".h2-oc");
+      el.style.transform = x ? "translateX(" + (head && !full ? x * 0.25 : x) + "px)" : "";
+      if (head) { el.style.opacity = fade == null ? "" : String(Math.min(fade, Math.max(0, 1 - Math.abs(x) / (full ? 400 : 320)))); return; }
       // The date in Kollegor has little room between the arrows: it fades out over a short distance.
       if (el.classList.contains("dn-label")) {
         el.parentNode.classList.toggle("moving", !!x);
-        if (fade != null && x) fade = Math.min(fade, Math.max(0, 1 - Math.abs(x) / 130));
+        if (fade != null && x) fade = Math.min(fade, Math.max(0, 1 - Math.abs(x) / 400));
       }
       el.style.opacity = fade == null ? "" : String(fade);
     });
@@ -3090,7 +3648,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (dy <= 0 || Math.abs(dx) >= Math.abs(dy)) { drag = null; return; }
     }
     drag.dy = Math.max(0, dy);
-    drag.sh.style.transition = "none"; drag.sh.style.transform = "translateY(" + drag.dy + "px)";
+    drag.sh.style.transition = "none"; drag.sh.style.transform = "translateY(" + drag.dy + "px)"; drag.sh.classList.add("moving-sheet");
     if (drag.bg) drag.bg.style.opacity = String(Math.max(0, 1 - drag.dy / 400));
     e.preventDefault();
   }, { passive: false });
@@ -3100,7 +3658,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (!d.dy) return;
     var fast = d.dy / Math.max(1, Date.now() - d.t) > 0.5;
     if (d.dy > 110 || (fast && d.dy > 40)) { closeSheet(); return; }
-    d.sh.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)"; d.sh.style.transform = "";
+    d.sh.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)"; d.sh.style.transform = ""; setTimeout(function () { d.sh.classList.remove("moving-sheet"); }, 220);
     if (d.bg) { d.bg.style.transition = "opacity 0.2s"; d.bg.style.opacity = ""; }
   });
 
@@ -3156,10 +3714,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (act === "daysort") { state.daySort = b.getAttribute("data-s"); lsSet("skift.daysort", state.daySort === "end" ? "end" : null); render(); return; }
     if (act === "peoplemode") { state.peopleMode = b.getAttribute("data-m"); lsSet("skift.peoplemode", state.peopleMode === "dept" ? "dept" : null); render(); return; }
     if (act === "go") { state.view = b.getAttribute("data-view"); state.picking = false; state.sub = null; if (state.view !== "settings") state.msg = null; lsSet("skift.view", state.view); render(); window.scrollTo(0, 0); }
-    else if (act === "pick") { state.picking = true; if (state.view === "settings") state.view = "home"; render(); window.scrollTo(0, 0); }
-    else if (act === "unpick") { state.picking = false; render(); }
+    else if (act === "pick") {
+      var openPick = function () { state.picking = true; if (state.view === "settings") state.view = "home"; render(); window.scrollTo(0, 0); };
+      // From your initial: a circle grows out of it and covers the page, then the list appears.
+      if (b.classList.contains("h2-me")) circleWipe(b.getBoundingClientRect(), true, function () { openPick(); pickerIn(); });
+      else openPick();
+    }
+    else if (act === "unpick") {
+      // Back: the circle covers the list and shrinks into the initial on Mitt schema.
+      if (b.classList.contains("h2-me")) circleWipe(b.getBoundingClientRect(), false, function () { state.picking = false; render(); });
+      else { state.picking = false; render(); }
+    }
     else if (act === "choose") { state.profile = b.getAttribute("data-name"); state.picking = false; state.pickQ = ""; lsSet("skift.profile", state.profile); buzz(); render(); window.scrollTo(0, 0); }
     else if (act === "week") { slideWeek(+b.getAttribute("data-d")); }
+    else if (act === "weekopen") { state.weekOffset = 0; state.weekOpen = true; state.weekFresh = true; weekFrom = b.getBoundingClientRect(); render(); growFrom(app.querySelector(".glass-sheet"), weekFrom); weekFrom = null; var wc = document.querySelector(".glass-sheet .icon-btn"); if (wc) wc.focus(); }
+    else if (act === "weekclose") { closeSheet(); }
     else if (act === "favweek") { slideWeek(+b.getAttribute("data-d"), "fav"); }
     else if (act === "fav0") { var f0 = ocDayFrom(0, 1); if (f0 != null && state.favOffset !== f0) { slideSel = "[data-favslide]"; slideDir = f0 < state.favOffset ? -1 : 1; state.favOffset = f0; render(); buzz(); } }
     else if (act === "peopleat0") { state.peopleAt = null; render(); }
@@ -3235,7 +3804,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     }
     else if (act === "subdeptopen") { state.subDeptOpen = !state.subDeptOpen; render(); }
     else if (act === "subdept") { state.reportForm.dept = +b.getAttribute("data-i"); state.subDeptOpen = false; render(); }
-    else if (act === "rfold") { var fk = b.getAttribute("data-k"); state.rpOpen[fk] = !state.rpOpen[fk]; render(); }
+    else if (act === "rfold") { toggleFold(b); }
     else if (act === "rtextedit" || act === "rtextreset") {
       var ed = addDays(today(), state.peopleOff);
       state.reportText = null; state.reportCopied = false;
