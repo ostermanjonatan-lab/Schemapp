@@ -2186,13 +2186,21 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var d = me && DATA.depts ? deptOf(me) : null;
     return d == null ? [] : DATA.people.filter(function (p) { return deptOf(p) === d && p.name !== me.name; }).map(function (p) { return p.name; });
   }
-  function favNames(me) { return state.favs.length ? state.favs : favAuto(me); }
-  function favPeople(me) { return favNames(me).map(personByName).filter(function (p) { return p && !(me && p.name === me.name); }); }
+  // Each name once, even if the saved list got it twice (for example after a rename made two names alike).
+  function favNames(me) {
+    var src = state.favs.length ? state.favs : favAuto(me), seen = {};
+    return src.filter(function (n) { if (seen[n]) return false; seen[n] = 1; return true; });
+  }
+  function favPeople(me) {
+    var seen = {};
+    return favNames(me).map(personByName).filter(function (p) { if (!p || (me && p.name === me.name) || seen[p.name]) return false; seen[p.name] = 1; return true; });
+  }
   function isFav(n) { return favNames(personByName(state.profile)).indexOf(n) >= 0; }
   function toggleFav(n) {
     if (!state.favs.length) state.favs = favAuto(personByName(state.profile)).slice();
-    var i = state.favs.indexOf(n);
-    if (i >= 0) state.favs.splice(i, 1); else state.favs.push(n);
+    var had = state.favs.indexOf(n) >= 0;
+    state.favs = state.favs.filter(function (x, k, all) { return x !== n && all.indexOf(x) === k; });
+    if (!had) state.favs.push(n);
     lsSet("skift.favs", state.favs.length ? JSON.stringify(state.favs) : null);
   }
 
