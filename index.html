@@ -2243,7 +2243,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         badge(p.name, isMe) + '<span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
     }).join("");
     return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor, ' + esc(relDay(off, d)) + '. Svep för att byta dag"><h2 class="h2-th">' + ICON.team + "<span>Avdelningskollegor</span></h2>" +
-      '<div class="h2-row h2-day"><span class="h2-clip"><span data-hslide>' + esc(relDay(off, d)) + "</span></span>" + dayBars(d) + "</div>" +
+      '<div class="h2-row h2-day"><span class="h2-clip"><span data-hslide>' + esc(relDay(off, d)) + "</span></span></div>" +
       '<ul class="fav-day" data-hslide>' + rows + "</ul></section>";
   }
 
@@ -2363,7 +2363,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var off = state.ocOffset || 0, d = addDays(today(), off), oc = openClose(d);
     return '<section class="h2-tile h2-oc oc-card" aria-label="Öppning och stängning, ' + esc(relDay(off, d)) + '">' +
       '<span class="h2-th">' + '<span class="h2-icbg">' + ICON.door + '</span><span class="h2-clip"><span data-hslide>' + esc(relDay(off, d)) + "</span></span></span>" +
-      '<div class="oc-body" data-hslide>' + (oc ? ocBody(oc, me) : '<div class="h2-ocrow"><span class="n">Ingen arbetar</span></div>') + "</div>" + dayBars(d) + "</section>";
+      '<div class="oc-body" data-hslide>' + (oc ? ocBody(oc, me) : '<div class="h2-ocrow"><span class="n">Ingen arbetar</span></div>') + "</div></section>";
   }
   function ocBody(oc, me) {
     return '<div class="h2-ocrow"><span class="k">Öppnar</span><span class="n">' + esc(namesText(oc.open.names, me)) + "</span></div>" +
