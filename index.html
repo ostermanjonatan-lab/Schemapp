@@ -943,6 +943,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
 /* No lines between people in the lists. */
 .h2-team .fav-day li, .kol2 .plist, .kol2 .plist li, .pick2 .plist, .pick2 .plist li { border-top: 0 !important; border-bottom: 0 !important; }
 .kol2 .pgroup { gap: 4px; }
+
+.h2-in { display: flex; flex-direction: column; gap: 12px; }
+.h2-nx { display: flex; flex-direction: column; gap: 10px; }
+.h2-title { overflow: hidden; flex: 1; min-width: 0; }
+.home2 .h2-head h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h2-head .h2-back svg { width: 22px; height: 22px; stroke: currentColor; }
+.h2-head .h2-back.keep-space { visibility: hidden; }
+.h2-head { gap: 8px; }
 /* Small and short screens (flip phone cover screen) */
 @media (max-width: 360px) {
   body { font-size: 14px; }
@@ -1075,6 +1083,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     picking: false,
     weekOffset: 0,
     weekOpen: false,
+    homeOff: 0,
     weekFresh: false,
     pending: null,
     msg: null,
@@ -1761,7 +1770,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   var ICON = {
     work: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     nextday: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M10 15.5h5M13 13.5l2 2-2 2"/></svg>',
-    door: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 21V4.5A1.5 1.5 0 0 1 5.5 3H14M14 3l6 2.5V21M14 3v18M17 12v1.5"/></svg>',
+    // In and out: one arrow each way, with room between them.
+    door: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>',
     cycle: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg>',
     today: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.5H8"/></svg>',
     down: '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>',
@@ -1937,6 +1947,19 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (slideDir) {
       var sc = slideDir > 0 ? "from-r" : "from-l", sd = slideDir;
       app.querySelectorAll(slideSel).forEach(function (el) {
+        // Mitt schema moves as one page: the new day slides in whole, tiles and all.
+        if (el.classList.contains("home2")) {
+          // The new day comes in small, then grows back to full size once it is in place.
+          if (!reduceMotion && el.animate) {
+            el.style.transformOrigin = "50% " + Math.round(window.innerHeight / 2 - el.getBoundingClientRect().top) + "px";
+            el.animate([
+              { transform: "translateX(" + sd * 70 + "vw) scale(0.93)", opacity: 0 },
+              { transform: "translateX(0) scale(0.93)", opacity: 1, offset: 0.6, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+              { transform: "none", opacity: 1 }
+            ], { duration: 520, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "backwards" });
+          }
+          return;
+        }
         // Lists on Mitt schema and in the week come in row by row, each a little after the one above,
         // with a soft overshoot; other parts slide in whole.
         var rows = !reduceMotion && el.animate && el.closest(".home2, .glass-sheet") && (el.tagName === "UL" || el.classList.contains("oc-body")) && el.children.length > 1 ? el.children : null;
@@ -1956,7 +1979,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         el.classList.add(sc); if (slideFar) el.classList.add("far");
       });
       // The tile that changed gives a small nudge, as if it was pushed.
-      if (!reduceMotion) app.querySelectorAll(".home2 .oc-card, .home2 .fav-sec, .glass-sheet .wk-sheet").forEach(function (t) {
+      if (!reduceMotion) app.querySelectorAll(".glass-sheet .wk-sheet").forEach(function (t) {
         if (t.querySelector(slideSel) && t.animate) t.animate([{ transform: "scale(1)" }, { transform: "scale(0.985)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
       });
       slideDir = 0;
@@ -2210,8 +2233,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var fp = favPeople(me);
     if (!fp.length) return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor"><h2 class="h2-th">' + ICON.team + '<span>Avdelningskollegor</span></h2><p class="hint">Välj kollegor du vill se här.</p><div class="btn-row"><button class="text-btn" data-act="gofavs">Välj avdelningskollegor</button></div></section>';
     var first = ocDayFrom(0, 1);
-    if (state.favOffset == null) state.favOffset = first == null ? 0 : first;
-    var off = state.favOffset, t = today(), d = addDays(t, off);
+    var off = state.favOffset || 0, t = today(), d = addDays(t, off);
     var rows = (me ? [me] : []).concat(fp).map(function (p, i) {
       var isMe = me && p.name === me.name, s = shiftOn(p, d), txt;
       if (s.kind === "work") txt = '<span class="fd-t">' + rangeText(s) + "</span>";
@@ -2221,8 +2243,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         badge(p.name, isMe) + '<span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
     }).join("");
     return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor, ' + esc(relDay(off, d)) + '. Svep för att byta dag"><h2 class="h2-th">' + ICON.team + "<span>Avdelningskollegor</span></h2>" +
-      '<div class="h2-row h2-day"><span class="h2-clip"><span data-favslide>' + esc(relDay(off, d)) + "</span></span>" + dayBars(d) + "</div>" +
-      '<ul class="fav-day" data-favslide>' + rows + "</ul></section>";
+      '<div class="h2-row h2-day"><span class="h2-clip"><span data-hslide>' + esc(relDay(off, d)) + "</span></span>" + dayBars(d) + "</div>" +
+      '<ul class="fav-day" data-hslide>' + rows + "</ul></section>";
   }
 
   // Saturday and Sunday are only shown when the uploaded schedule has shifts on them.
@@ -2265,29 +2287,36 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
 
   // Mitt schema: today's shift, the next one, who opens and closes, and the department's day,
   // as glass tiles over coloured shapes. The week opens in a sheet from the next-shift tile.
+  // Swipe anywhere on the page to change day: every tile follows. Days when nobody works are skipped.
+  function stepHome(n) {
+    var next = ocDayFrom(state.homeOff + n, n);
+    if (next == null) return;
+    state.homeOff = next; slideSel = ".home2"; slideDir = n; render(); buzz();
+  }
   function renderHome(me) {
-    var t = today();
-    var out = '<div class="view home2">' + exampleNote();
-    out += '<header class="h2-head"><div class="h2-title"><h1>' + DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()] + "</h1>" +
-      '<div class="h2-sub">' + ICON.cycle + "<span>Schemavecka " + (rotWeek(t) + 1) + " av " + DATA.weeks + " · v. " + isoWeek(t) + "</span></div></div>" +
-      (me ? '<button class="h2-me" data-act="pick" aria-label="Du är ' + esc(me.name) + '. Byt person">' + initials(me.name).charAt(0) + "</button>" : "") + "</header>";
-    out += heroHtml(me, t);
-    var oc = openCloseTile(me);
-    out += '<div class="h2-grid">' + nextTile(me, t, !oc) + oc + "</div>";
+    var off = state.homeOff || 0, t = addDays(today(), off);
+    state.ocOffset = off; state.favOffset = off;
+    var out = '<div class="view home2" aria-label="Svep åt sidan för att byta dag">' + exampleNote();
+    out += '<header class="h2-head"><div class="h2-title"><h1 data-hslide>' + (off === 1 || off === -1 ? (off === 1 ? "Imorgon, " : "Igår, ") + DAYS_SHORT[dow(t)].toLowerCase() + " " + shortDate(t) : DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()]) + "</h1>" +
+      '<div class="h2-sub" data-hslide><span>Schemavecka ' + (rotWeek(t) + 1) + " av " + DATA.weeks + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
+      '<button class="h2-me h2-back' + (off ? "" : " keep-space") + '" data-act="home0" aria-label="Tillbaka till idag"' + (off ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + ICON.today + "</button>" +
+      "</header>";
+    out += heroHtml(me, t, off);
+    out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
     // In the morning: a way straight to today's report.
-    if (nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
+    if (off === 0 && nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
     out += favsHtml(me);
     return out + "</div>";
   }
 
   // Today: the shift on a timeline over the day's working hours, how far it has come, and where we are now.
-  function heroHtml(me, t) {
-    var sh = shiftOn(me, t), st = statusFor(me, t), info = sh.closed ? null : dayInfo(t), now = nowMinutes();
-    var work = sh.kind === "work", done = st && st.cls === "done";
-    var label = work ? (done ? "Passet är slut" : "Ditt pass idag") : "Idag";
+  function heroHtml(me, t, off) {
+    var sh = shiftOn(me, t), st = off ? null : statusFor(me, t), info = sh.closed ? null : dayInfo(t), now = off ? -1 : nowMinutes();
+    var work = sh.kind === "work", done = off < 0 || (st && st.cls === "done");
+    var label = work ? (off ? "Ditt pass" : done ? "Passet är slut" : "Ditt pass idag") : off ? relDay(off, t) : "Idag";
     var big = work ? rangeText(sh) : sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig";
     var side = work ? hours(workMinutes(sh)) : "";
-    var out = '<section class="h2-hero" aria-label="Idag"><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + "</span></span>" +
+    var out = '<section class="h2-hero" aria-label="' + esc(relDay(off, t)) + '"><div class="h2-in" data-hslide><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + "</span></span>" +
       '<span class="h2-side">' + side + (sh.changed ? (side ? " · " : "") + "Ändrat" : "") + "</span></div>" +
       '<div class="h2-big' + (work ? "" : " off") + (sh.ranges && sh.ranges.length > 1 ? " multi" : "") + '">' + big + "</div>";
     if (info) out += '<div class="h2-info">' + esc(info.name) + "</div>";
@@ -2306,17 +2335,17 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     var ex = extraOn(me, t);
     if (ex) out += '<div class="h2-info">' + esc(ex) + "</div>";
-    return out + "</section>";
+    return out + "</div></section>";
   }
 
   // The next shift. Tapping it opens the whole week.
-  function nextTile(me, t, wide) {
-    var nx = nextShift(me, t);
-    var when = nx ? (nx.i === 1 ? "Imorgon" : DAYS_SHORT[dow(nx.d)] + " " + shortDate(nx.d)) : "";
+  function nextTile(me, t) {
+    var nx = nextShift(me, t), rel = nx ? dayNum(nx.d) - dayNum(today()) : 0;
+    var when = nx ? (rel === 1 ? "Imorgon" : DAYS_SHORT[dow(nx.d)] + " " + shortDate(nx.d)) : "";
     var first = nx ? nx.sh.ranges[0] : null, last = nx ? nx.sh.ranges[nx.sh.ranges.length - 1] : null;
     var times = nx ? '<span class="h2-times"><span>' + hhmm(first.s) + '</span><span class="end">' + hhmm(last.e) + "</span></span>" : '<span class="h2-none">Inget pass inlagt</span>';
-    return '<button class="h2-tile h2-next' + (wide ? " wide" : "") + '" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa veckan" : "Visa veckan") + '">' +
-      '<span class="h2-th">' + ICON.nextday + "<span>Nästa pass</span></span>" + times + (nx ? '<span class="h2-when">' + when + "</span>" : "") +
+    return '<button class="h2-tile h2-next" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa veckan" : "Visa veckan") + '">' +
+      '<span class="h2-th">' + ICON.nextday + "<span>Nästa pass</span></span>" + '<span class="h2-nx" data-hslide>' + times + (nx ? '<span class="h2-when">' + when + "</span>" : "") + "</span>" +
       '<span class="h2-more">Visa veckan' + ICON.right + "</span></button>";
   }
 
@@ -2331,13 +2360,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // Who opens and closes. Swipe the tile to see other days; days when nobody works are skipped.
   function openCloseTile(me) {
     ocMe = me;
-    if (state.ocOffset == null) state.ocOffset = ocDayFrom(0, 1);
-    if (state.ocOffset == null) return "";
-    var off = state.ocOffset, d = addDays(today(), off), oc = openClose(d);
-    if (!oc) return "";
-    return '<section class="h2-tile h2-oc oc-card" aria-label="Öppning och stängning, ' + esc(relDay(off, d)) + '. Svep för att byta dag">' +
-      '<span class="h2-th">' + '<span class="h2-icbg">' + ICON.door + '</span><span class="h2-clip"><span data-ocslide>' + esc(relDay(off, d)) + "</span></span></span>" +
-      '<div class="oc-body" data-ocslide>' + ocBody(oc, me) + "</div>" + dayBars(d) + "</section>";
+    var off = state.ocOffset || 0, d = addDays(today(), off), oc = openClose(d);
+    return '<section class="h2-tile h2-oc oc-card" aria-label="Öppning och stängning, ' + esc(relDay(off, d)) + '">' +
+      '<span class="h2-th">' + '<span class="h2-icbg">' + ICON.door + '</span><span class="h2-clip"><span data-hslide>' + esc(relDay(off, d)) + "</span></span></span>" +
+      '<div class="oc-body" data-hslide>' + (oc ? ocBody(oc, me) : '<div class="h2-ocrow"><span class="n">Ingen arbetar</span></div>') + "</div>" + dayBars(d) + "</section>";
   }
   function ocBody(oc, me) {
     return '<div class="h2-ocrow"><span class="k">Öppnar</span><span class="n">' + esc(namesText(oc.open.names, me)) + "</span></div>" +
@@ -3552,6 +3578,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function swipeEls(kind) {
     if (kind === "people") return Array.prototype.slice.call(app.querySelectorAll("[data-pslide]"));
     if (kind === "cday" || kind === "cweek" || kind === "cteam") return Array.prototype.slice.call(app.querySelectorAll(kind === "cday" ? "[data-cs0]" : kind === "cweek" ? "[data-cs1]" : "[data-cs2]"));
+    if (kind === "home") return Array.prototype.slice.call(app.querySelectorAll(".home2"));
     if (kind === "oc") return Array.prototype.slice.call(app.querySelectorAll(".oc-card [data-ocslide]"));
     if (kind === "fav") return Array.prototype.slice.call(app.querySelectorAll(".fav-sec [data-favslide]"));
     var scope = state.person ? app.querySelector(".sheet") : state.weekOpen ? app.querySelector(".glass-sheet") : app.querySelector("main") || app.querySelector("#deck");
@@ -3565,6 +3592,15 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var head = el.parentNode && el.parentNode.classList.contains("h2-clip");
       if (head) el.parentNode.classList.toggle("moving", !!x);
       el.style.transition = ease || "none";
+      // Mitt schema: the page first shrinks a little, like a card being picked up, then follows the finger.
+      if (el.classList.contains("home2")) {
+        var sc = x ? 1 - 0.07 * Math.min(1, Math.abs(x) / 70) : 1, rr = el.getBoundingClientRect();
+        el.style.transformOrigin = "50% " + Math.round(window.innerHeight / 2 - rr.top) + "px";
+        el.style.transition = ease || "transform 0.12s ease-out";
+        el.style.transform = x ? "translateX(" + x + "px) scale(" + sc.toFixed(3) + ")" : "";
+        el.style.opacity = fade == null ? "" : String(fade);
+        return;
+      }
       var full = head && el.closest(".h2-oc");
       el.style.transform = x ? "translateX(" + (head && !full ? x * 0.25 : x) + "px)" : "";
       if (head) { el.style.opacity = fade == null ? "" : String(Math.min(fade, Math.max(0, 1 - Math.abs(x) / (full ? 400 : 320)))); return; }
@@ -3593,7 +3629,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // Each part of Mitt schema swipes on its own: the open/close card by day, the week and the colleagues by week.
     var kind = "week";
     if (!state.person) {
-      kind = state.view === "grid" ? (e.target.closest("#people-list, .day-nav") ? "people" : null) : e.target.closest(".oc-card") ? "oc" : e.target.closest(".fav-sec") ? "fav" : e.target.closest(".week-sec") ? "week" : null;
+      kind = state.view === "grid" ? (e.target.closest("#people-list, .day-nav") ? "people" : null) : e.target.closest(".week-sec") ? "week" : e.target.closest(".home2") && !state.weekOpen ? "home" : null;
       if (!kind) return;
     }
     var t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY, t: Date.now(), axis: null, dx: 0, els: [], kind: kind };
@@ -3611,7 +3647,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (!reduceMotion) swipeMove(swipe.els, dx, 1 - Math.min(0.5, Math.abs(dx) / 700));
   }, { passive: false });
   // The arrows move the week out the same way a swipe does.
-  function stepFor(kind, dir) { if (/^c(day|week|team)$/.test(kind)) stepCover(kind, dir); else if (kind === "people") stepPeople(dir); else if (kind === "oc") stepOc(dir); else if (kind === "fav") stepFav(dir); else if (state.person) stepPersonWeek(dir); else stepWeek(dir); }
+  function stepFor(kind, dir) { if (/^c(day|week|team)$/.test(kind)) stepCover(kind, dir); else if (kind === "people") stepPeople(dir); else if (kind === "home") stepHome(dir); else if (kind === "oc") stepOc(dir); else if (kind === "fav") stepFav(dir); else if (state.person) stepPersonWeek(dir); else stepWeek(dir); }
   function slideWeek(dir, kind) {
     var step = function () { stepFor(kind, dir); };
     if (kind === "people" && ocDayFrom(state.peopleOff + dir, dir) == null || kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null) return;
@@ -3626,7 +3662,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var fast = Math.abs(sw.dx) > 40 && Math.abs(sw.dx) / Math.max(1, Date.now() - sw.t) > 0.4;
     if (Math.abs(sw.dx) < w * 0.25 && !fast) { swipeMove(sw.els, 0, null, "transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s"); return; }
     var dir = sw.dx < 0 ? 1 : -1;
-    if (sw.kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || sw.kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null ||
+    if (sw.kind === "home" && ocDayFrom(state.homeOff + dir, dir) == null || sw.kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || sw.kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null ||
         sw.kind === "people" && ocDayFrom(state.peopleOff + dir, dir) == null || sw.kind === "cday" && ocDayFrom(cover.day + dir, dir) == null || sw.kind === "cteam" && ocDayFrom(cover.team + dir, dir) == null) { swipeMove(sw.els, 0, null, "transform 0.22s"); return; }
     if (reduceMotion) { stepFor(sw.kind, dir); return; }
     // Finish the movement out of view, then bring the new week in from the other side.
@@ -3757,6 +3793,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "week") { slideWeek(+b.getAttribute("data-d")); }
     else if (act === "weekopen") { state.weekOffset = 0; state.weekOpen = true; state.weekFresh = true; weekFrom = b.getBoundingClientRect(); render(); growFrom(app.querySelector(".glass-sheet"), weekFrom); weekFrom = null; var wc = document.querySelector(".glass-sheet .icon-btn"); if (wc) wc.focus(); }
     else if (act === "weekclose") { closeSheet(); }
+    else if (act === "home0") { if (state.homeOff) { slideSel = ".home2"; slideDir = state.homeOff > 0 ? -1 : 1; state.homeOff = 0; render(); buzz(); } }
     else if (act === "favweek") { slideWeek(+b.getAttribute("data-d"), "fav"); }
     else if (act === "fav0") { var f0 = ocDayFrom(0, 1); if (f0 != null && state.favOffset !== f0) { slideSel = "[data-favslide]"; slideDir = f0 < state.favOffset ? -1 : 1; state.favOffset = f0; render(); buzz(); } }
     else if (act === "peopleat0") { state.peopleAt = null; render(); }
