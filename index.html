@@ -1918,7 +1918,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (!empty && (!needPick || state.view === "settings")) {
         // Mitt schema: which weekday is shown, as bars just above the menu. They stay put while the page is swiped.
         if (state.view === "home" && !needPick) html += '<div class="day-dots"><span></span>' + dayBars(addDays(today(), state.homeOff || 0)) +
-          '<button class="dd-today' + (state.homeOff ? "" : " off") + '" data-act="home0" aria-label="Tillbaka till idag"' + (state.homeOff ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + ICON.today + "</button></div>";
+          '<button class="dd-today' + (state.homeOff !== homeBase() ? "" : " off") + '" data-act="home0" aria-label="Tillbaka"' + (state.homeOff !== homeBase() ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + ICON.today + "</button></div>";
         html += renderNav();
       }
     }
@@ -2307,7 +2307,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (next == null) return;
     state.homeOff = next; slideSel = ".home2"; slideDir = n; render(); buzz();
   }
+  // The page's starting day: today, or the next working day when nobody works today (a weekend).
+  function homeBase() { if (openClose(today())) return 0; var f = ocDayFrom(0, 1); return f == null ? 0 : f; }
   function renderHome(me) {
+    // Opened on a weekend or another day when nobody works: start on the next working day instead.
+    if (!state.homeInit) { state.homeInit = true; state.homeOff = homeBase(); }
     var off = state.homeOff || 0, t = addDays(today(), off);
     state.ocOffset = off; state.favOffset = off;
     var out = '<div class="view home2" aria-label="Svep åt sidan för att byta dag">' + exampleNote();
@@ -2357,9 +2361,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var when = nx ? (rel === 1 ? "Imorgon" : DAYS_SHORT[dow(nx.d)] + " " + shortDate(nx.d)) : "";
     var first = nx ? nx.sh.ranges[0] : null, last = nx ? nx.sh.ranges[nx.sh.ranges.length - 1] : null;
     var times = nx ? '<span class="h2-times"><span>' + hhmm(first.s) + '</span><span class="end">' + hhmm(last.e) + "</span></span>" : '<span class="h2-none">Inget pass inlagt</span>';
-    return '<button class="h2-tile h2-next" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa veckan" : "Visa veckan") + '">' +
+    return '<button class="h2-tile h2-next" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa hela veckan" : "Visa hela veckan") + '">' +
       '<span class="h2-th">' + ICON.nextday + "<span>Nästa pass</span></span>" + '<span class="h2-nx" data-hslide>' + times + (nx ? '<span class="h2-when">' + when + "</span>" : "") + "</span>" +
-      '<span class="h2-more">Visa veckan' + ICON.right + "</span></button>";
+      '<span class="h2-more">Visa hela veckan' + ICON.right + "</span></button>";
   }
 
   // Thin bars under a swipeable tile: one per weekday, the shown one longer.
@@ -3808,7 +3812,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "week") { slideWeek(+b.getAttribute("data-d")); }
     else if (act === "weekopen") { state.weekOffset = 0; state.weekOpen = true; state.weekFresh = true; weekFrom = b.getBoundingClientRect(); render(); growFrom(app.querySelector(".glass-sheet"), weekFrom); weekFrom = null; var wc = document.querySelector(".glass-sheet .icon-btn"); if (wc) wc.focus(); }
     else if (act === "weekclose") { closeSheet(); }
-    else if (act === "home0") { if (state.homeOff) { slideSel = ".home2"; slideDir = state.homeOff > 0 ? -1 : 1; state.homeOff = 0; render(); buzz(); } }
+    else if (act === "home0") { var hb = homeBase(); if (state.homeOff !== hb) { slideSel = ".home2"; slideDir = state.homeOff > hb ? -1 : 1; state.homeOff = hb; render(); buzz(); } }
     else if (act === "favweek") { slideWeek(+b.getAttribute("data-d"), "fav"); }
     else if (act === "fav0") { var f0 = ocDayFrom(0, 1); if (f0 != null && state.favOffset !== f0) { slideSel = "[data-favslide]"; slideDir = f0 < state.favOffset ? -1 : 1; state.favOffset = f0; render(); buzz(); } }
     else if (act === "peopleat0") { state.peopleAt = null; render(); }
