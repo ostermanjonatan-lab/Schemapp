@@ -2321,7 +2321,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     out += heroHtml(me, t, off);
     out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
     // In the morning: a way straight to today's report.
-    if (off === 0 && nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
+    // Today's report: all day, unless turned off in Inställningar (kept on this phone).
+    if (off === 0 && openClose(t) && lsGet("skift.homeReport") !== "0") out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
     out += favsHtml(me);
     return out + "</div>";
   }
@@ -2707,6 +2708,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var fn = favNames(me), autoF = !state.favs.length && fn.length;
     out += '<section class="panel"><h3>För dig</h3><ul class="set-list">' + setRow("pick", null, "Profil", me ? me.name : "Ingen vald") +
       setRow("sub", "favs", "Avdelningskollegor", autoF ? "Din avdelning" : fn.length ? fn.length + " valda" : "Inga valda") + "</ul>" +
+      '<div class="set-inline"><div class="si-l"><span class="si-t">Dagsrapport</span><span class="si-s">Genväg på Mitt schema</span></div><div class="mini-seg" role="group" aria-label="Dagsrapport på Mitt schema">' +
+      ["1", "0"].map(function (v) { return '<button data-act="sethomerep" data-v="' + v + '" aria-pressed="' + ((lsGet("skift.homeReport") !== "0") === (v === "1")) + '">' + (v === "1" ? "Visa" : "Dölj") + "</button>"; }).join("") + "</div></div>" +
       '<div class="set-item"><span class="si-t">Utseende</span><div class="seg-ctl" role="group" aria-label="Utseende">';
     [["auto", "Automatiskt", ICON.auto], ["light", "Ljust", ICON.sun], ["dark", "Mörkt", ICON.moon]].forEach(function (o) { out += '<button class="theme-btn" data-act="settheme" data-t="' + o[0] + '" aria-pressed="' + (themePref() === o[0]) + '">' + o[2] + "<span>" + o[1] + "</span></button>"; });
     out += "</div></div>";
@@ -3976,6 +3979,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       nc.closers = cn; nc.updated = new Date().toISOString();
       save(nc, cn === 1 ? "Den som slutar sist räknas nu som stängare." : "De " + cn + " som slutar sist räknas nu som stängare.");
     }
+    else if (act === "sethomerep") { lsSet("skift.homeReport", b.getAttribute("data-v") === "0" ? "0" : null); render(); }
     else if (act === "setbreak" && !state.saving) {
       var bm = +b.getAttribute("data-m");
       if (bm === breakMin()) return;
