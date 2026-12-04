@@ -895,7 +895,6 @@ main { position: relative; z-index: 1; }
 .kol2 .plist li.off-now .prow .pn, .kol2 .plist li.off-now .prow .pt { color: var(--muted); font-weight: 500; }
 .kol2 .plist li.off-now .fd-i { opacity: 0.45; }
 .prow .pn .pstate { display: block; margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
-.kol2 .plist li.is-now .prow .pn .pstate, .kol2 .plist li.me.is-now .prow .pn .pstate { color: var(--live); font-weight: 600; }
 .kol2 .plist li.subst .prow { background: var(--sub-soft); border-radius: 12px; margin: 2px -8px; padding: 6px 8px; width: calc(100% + 16px); }
 .fd-i.sub-i { background: var(--sub); color: var(--surface); }
 .kol2 .tools .search { background: var(--g-tile); border-radius: 18px; color: var(--g-ink); }
@@ -2697,12 +2696,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // Those who have gone home: whoever left last comes first, whichever sort is chosen.
     function timeKey(x) { return x.st === 3 ? 0 : x.st === 2 ? -x.s.ranges[x.s.ranges.length - 1].e : sort === "end" ? x.s.ranges[x.s.ranges.length - 1].e : x.s.ranges[0].s; }
     function cmp(a, b) { return a.st - b.st || timeKey(a) - timeKey(b) || byName(a, b); }
-    // Whether someone works at the chosen moment. By department there are no headings saying so,
-    // so each row says it under the name.
+    // Whether someone works at the chosen moment. By department there are no headings saying so:
+    // those working are marked in green, the others say when they start or finished.
     function stateCls(x) { return at == null || x.st === 3 ? "" : x.st === 0 ? "is-now" : "off-now"; }
     function stateLine(x) {
-      if (!byDept || q || at == null || x.st === 3) return "";
-      var r = x.s.ranges, t = x.st === 0 ? "Jobbar" + atText : x.st === 1 ? "Börjar " + hhmm(r[0].s) : "Slutade " + hhmm(r[r.length - 1].e);
+      if (!byDept || q || at == null || x.st === 0 || x.st === 3) return "";
+      var r = x.s.ranges, t = x.st === 1 ? "Börjar " + hhmm(r[0].s) : "Slutade " + hhmm(r[r.length - 1].e);
       return '<small class="pstate">' + t + "</small>";
     }
     function row(x) {
