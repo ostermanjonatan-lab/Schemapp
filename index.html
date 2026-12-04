@@ -202,7 +202,6 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 .fav-day li:first-child { border-top: 0; }
 .fav-day li:active { background: var(--accent-soft); }
 .fav-day .fd-n { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fav-day .fd-you { color: var(--muted); font-weight: 400; }
 .fav-day .fd-t { font-variant-numeric: tabular-nums; text-align: right; }
 .fav-day .fd-t.off { color: var(--muted); }
 .fav-day .fd-t.note { color: var(--warn); }
@@ -755,7 +754,6 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 .h2-team .fav-day li { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; border-top: 1px solid var(--line); }
 .h2-team .fav-day li:first-child { border-top: 0; }
 .h2-team .fd-n { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.h2-team .fd-you { font-weight: 500; color: var(--muted); }
 .h2-team .fd-t { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .h2-team .fd-t.off, .h2-team .fd-t.note { color: var(--muted); font-weight: 500; }
 .fd-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-weight: 800; color: #331b3f; }
@@ -1400,10 +1398,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   function closeNames(close, me) { return close.apt ? "APT (" + close.names.length + " personer)" : namesText(close.names, me); }
   function namesText(names, me) {
-    var list = names.map(function (n) { return me && n === me.name ? "du" : n; });
-    if (me && names.indexOf(me.name) >= 0) list.sort(function (a, b) { return (b === "du") - (a === "du"); });
-    var t = list.length > 3 ? list.slice(0, 3).join(", ") + " +" + (list.length - 3) : list.join(", ");
-    return t.charAt(0).toUpperCase() + t.slice(1);
+    // Your own name first, so it is not hidden behind "+2".
+    var list = names.slice();
+    if (me && names.indexOf(me.name) >= 0) list.sort(function (a, b) { return (b === me.name) - (a === me.name); });
+    return list.length > 3 ? list.slice(0, 3).join(", ") + " +" + (list.length - 3) : list.join(", ");
   }
 
   // ---------- Planning time ----------
@@ -2396,7 +2394,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       else if (s.kind === "note") txt = '<span class="fd-t note">' + esc(s.label) + "</span>";
       else txt = '<span class="fd-t off">Ledig</span>';
       return '<li class="' + (isMe ? "me" : "") + '" data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(p.name + ", " + baseText(s)) + '">' +
-        '<span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
+        '<span class="fd-n">' + esc(p.name) + "</span>" + txt + "</li>";
     }).join("");
     return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor, ' + esc(relDay(off, d)) + '. Svep för att byta dag"><h2 class="h2-th">' + ICON.team + "<span>Avdelningskollegor</span></h2>" +
       '<ul class="fav-day" data-hslide>' + rows + "</ul></section>";
@@ -2769,7 +2767,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
       var lc = [isMe ? "me" : "", stateCls(x)].join(" ").trim();
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
@@ -2832,7 +2830,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     var ex = extraOn(p, t);
     return '<div class="sheet-bg' + anim + '" data-act="closesheet"></div><div class="sheet' + anim + '" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
-      '<div class="sheet-head"><div style="min-width:0"><h3 id="sheet-title">' + esc(p.name) + (isMe ? " (du)" : "") + '<button class="pen-btn" data-act="pname" aria-label="Byt namn på ' + esc(p.name) + '">' + ICON.pen + '</button></h3><div class="sub">' + empText(p) + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Stäng">' + ICON.close + "</button></div>" +
+      '<div class="sheet-head"><div style="min-width:0"><h3 id="sheet-title">' + esc(p.name) + '<button class="pen-btn" data-act="pname" aria-label="Byt namn på ' + esc(p.name) + '">' + ICON.pen + '</button></h3><div class="sub">' + empText(p) + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Stäng">' + ICON.close + "</button></div>" +
       '<section class="p-today" aria-label="' + (off === 0 ? "Idag" : DAYS[dow(t)]) + '"><div class="group-label">' + (off === 0 ? "Idag, " + DAYS[dow(t)].toLowerCase() : off === 1 ? "Imorgon, " + DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + '</div><div class="p-big' + (away ? " away" : "") + '">' + big + "</div>" +
       // The buttons sit right under the one-line status, so they stay put when the lines below change.
       '<div class="mini-seg p-away" role="group" aria-label="Frånvaro"><button data-act="pabsent" data-w="" aria-pressed="' + !away + '">På plats</button>' +
