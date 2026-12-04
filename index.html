@@ -594,6 +594,7 @@ html.lock { overflow: hidden; }
 .dept-pick { display: flex; flex-direction: column; gap: 8px; }
 .pull-list { max-height: 50vh; overflow-y: auto; }
 .pull-list small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.after-panel { margin-top: 16px; }
 .rm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
 .rm-row .btn { min-height: 40px; }
 .text-btn.danger { color: var(--red); }
@@ -1458,7 +1459,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     out.forEach(function (d, i) { if (hidden[i]) d.hidden = true; });
     return out;
   }
-  function removedCount() { return Object.keys(DEPT_EDIT.hidden || {}).length + allPeople().filter(function (p) { return (DEPT_EDIT.gone || {})[keyOf(p)]; }).length; }
+  // Only departments from the file can be brought back; one made in the app is simply gone.
+  function fileDept(i) { return i < (DATA.depts || []).length; }
+  function removedCount() { return Object.keys(DEPT_EDIT.hidden || {}).map(Number).filter(fileDept).length + allPeople().filter(function (p) { return (DEPT_EDIT.gone || {})[keyOf(p)]; }).length; }
   function liveDepts() { return allDepts().filter(function (d) { return !d.hidden; }).length; }
   // The department number if it is in use, otherwise none.
   function liveDept(i) { var a = allDepts(); return i != null && a[i] && !a[i].hidden ? i : null; }
@@ -1567,7 +1570,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     } else if (dp.kind === "hide") {
       var hn = DATA.people.filter(function (x) { return deptOf(x) === dp.i; }).length;
       out += head("Ta bort " + (dl[dp.i] ? dl[dp.i].name : ""), hn ? hn + (hn === 1 ? " person hamnar" : " personer hamnar") + " under Utan avdelning" : "Avdelningen är tom") +
-        '<p class="hint">Den kan tas tillbaka under Borttaget.</p><div class="pop-btns"><button class="btn" data-act="deptclose">Avbryt</button><button class="btn danger-btn" data-act="depthide">Ta bort</button></div>';
+        (fileDept(dp.i) ? '<p class="hint">Den kan tas tillbaka under Borttaget.</p>' : "") + '<div class="pop-btns"><button class="btn" data-act="deptclose">Avbryt</button><button class="btn danger-btn" data-act="depthide">Ta bort</button></div>';
     } else if (dp.kind === "gone") {
       out += head("Ta bort " + dp.name, "Försvinner ur listor, rapporter och val") +
         '<p class="hint">Personen finns kvar i schemat och kan tas tillbaka under Borttaget.</p><div class="pop-btns"><button class="btn" data-act="deptclose">Avbryt</button><button class="btn danger-btn" data-act="gone">Ta bort</button></div>';
@@ -2968,7 +2971,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         dl2.map(function (d, i) { if (d.hidden) return ""; var n = DATA.people.filter(function (x) { return deptOf(x) === i; }).length; return '<li><button class="set-row" data-act="deptopen" data-i="' + i + '"><span class="sr-t">' + esc(d.name) + '</span><span class="sr-v">' + n + (n === 1 ? " person" : " personer") + "</span>" + ICON.right + "</button></li>"; }).join("") + "</ul>" +
         '<div class="btn-row"><button class="btn" data-act="deptnew">Ny avdelning</button></div></section>' +
         (loose.length ? '<section class="panel"><div class="sec-head"><h2>Utan avdelning</h2></div><ul class="set-list">' + loose.sort(byPersonName).map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul></section>" : "") +
-        (removedCount() ? '<div class="btn-row"><button class="btn" data-act="sub" data-s="removed">Borttaget (' + removedCount() + ")</button></div>" : "");
+        (removedCount() ? '<div class="btn-row after-panel"><button class="btn" data-act="sub" data-s="removed">Borttaget (' + removedCount() + ")</button></div>" : "");
     } else if (sub === "favs") {
       var auto = !state.favs.length, mine = me ? deptOf(me) : null;
       out += '<section class="panel"><p class="hint">Kollegorna du väljer visas på Mitt schema och på telefonens yttre skärm.</p>' +
@@ -2989,9 +2992,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
         (members.length ? '<ul class="set-list">' + members.map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">Ingen här än.</p>') +
         '<div class="btn-row"><button class="btn' + (members.length ? "" : " primary") + '" data-act="deptpullopen">Flytta hit personal</button></div></section>' +
-        '<button class="text-btn danger" data-act="depthideask">Ta bort avdelningen</button>';
+        '<button class="text-btn danger after-panel" data-act="depthideask">Ta bort avdelningen</button>';
     } else if (sub === "removed") {
-      var hd = allDepts().map(function (d, i) { return d.hidden ? { d: d, i: i } : null; }).filter(Boolean);
+      var hd = allDepts().map(function (d, i) { return d.hidden && fileDept(i) ? { d: d, i: i } : null; }).filter(Boolean);
       var gp = allPeople().filter(function (p) { return (DEPT_EDIT.gone || {})[keyOf(p)]; }).sort(byPersonName);
       out += '<section class="panel"><p class="hint">Det som tagits bort finns kvar här och kan tas tillbaka.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
