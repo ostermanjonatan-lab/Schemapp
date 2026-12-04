@@ -890,7 +890,7 @@ main { position: relative; z-index: 1; }
 .kol2 .prow .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
 /* Not working at the chosen time: toned down, so those working stand out. */
 .kol2 .prow .fd-i { position: relative; }
-.kol2 .plist li.off-now .prow .pn, .kol2 .plist li.off-now .prow .pt { color: var(--muted); font-weight: 500; }
+.kol2 .plist li.off-now .prow .pn, .kol2 .plist li.off-now .prow .pt:not(.note) { color: var(--muted); font-weight: 500; }
 .kol2 .plist li.off-now .fd-i { opacity: 0.45; }
 .prow .pn .pstate { display: block; margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
 .kol2 .plist li.subst .prow { background: var(--sub-soft); border-radius: 12px; margin: 2px -8px; padding: 6px 8px; width: calc(100% + 16px); }
@@ -2696,7 +2696,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     function cmp(a, b) { return a.st - b.st || timeKey(a) - timeKey(b) || byName(a, b); }
     // Whether someone works at the chosen moment. By department there are no headings saying so:
     // the others are toned down and say when they start or finished.
-    function stateCls(x) { return at == null || x.st === 3 ? "" : x.st === 0 ? "is-now" : "off-now"; }
+    function stateCls(x) { return x.st === 3 ? "off-now" : at == null ? "" : x.st === 0 ? "is-now" : "off-now"; }
     function stateLine(x) {
       if (!byDept || q || at == null || x.st === 0 || x.st === 3) return "";
       var r = x.s.ranges, t = x.st === 1 ? "Börjar " + hhmm(r[0].s) : "Slutade " + hhmm(r[r.length - 1].e);
