@@ -592,6 +592,9 @@ html.lock { overflow: hidden; }
 .dept-members button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 2px; background: none; border: 0; font: inherit; font-size: var(--fs-md); color: var(--ink); text-align: left; cursor: pointer; }
 .dept-members button svg { width: 14px; height: 14px; stroke: var(--muted); }
 .dept-pick { display: flex; flex-direction: column; gap: 8px; }
+.pull-list { max-height: 50vh; overflow-y: auto; }
+.pull-list small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.pull-go { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
 .dept-pick button { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .dept-pick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .dept-form { display: flex; flex-direction: column; gap: 10px; }
@@ -1347,13 +1350,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       }, function () {});
       // New names for departments and people moved to another department, shared by everyone.
       db.collection("depts").onSnapshot(function (snap) {
-        var e = { names: {}, moves: {}, people: {}, extra: {} };
+        var e = { names: {}, moves: {}, people: {}, extra: {}, added: {} };
         snap.docs.forEach(function (doc) {
           var x = doc.data(); if (!x) return;
           if (x.kind === "name" && typeof x.idx === "number" && x.name) e.names[x.idx] = x.name;
           else if (x.kind === "move" && x.person && typeof x.dept === "number") e.moves[x.person] = x.dept;
           else if (x.kind === "pname" && x.orig && x.name) e.people[x.orig] = x.name;
           else if (x.kind === "extra" && x.orig) { if (x.on) e.extra[x.orig] = true; }
+          else if (x.kind === "add" && typeof x.idx === "number" && x.name) e.added[x.idx] = x.name;
         });
         DEPT_EDIT = e;
         render();
@@ -1407,7 +1411,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // Departments come from the file; names and moves made in the app are kept on top of it.
   // Without the shared store (outside claude.ai) they are kept on this device.
   var DEPT_EDIT = readDeptEdit();
-  function readDeptEdit() { try { var e = JSON.parse(lsGet("skift.depts") || "null"); if (e && e.names && e.moves) { e.people = e.people || {}; e.extra = e.extra || {}; return e; } } catch (x) {} return { names: {}, moves: {}, people: {}, extra: {} }; }
+  function readDeptEdit() { try { var e = JSON.parse(lsGet("skift.depts") || "null"); if (e && e.names && e.moves) { e.people = e.people || {}; e.extra = e.extra || {}; e.added = e.added || {}; return e; } } catch (x) {} return { names: {}, moves: {}, people: {}, extra: {}, added: {} }; }
   // Staff can be renamed in the app. The file's name stays in p.orig and is what plans, moves and
   // renames are stored under; p.name is what is shown. Your profile and favourites follow a rename.
   function applyNames() {
@@ -1424,19 +1428,27 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   function keyOf(p) { return p.orig || p.name; }
   function keyOfName(n) { var p = personByName(n); return p ? keyOf(p) : n; }
-  function deptList() {
-    if (!DATA.depts || DATA.depts.length < 2) return null;
-    return DATA.depts.map(function (d, i) { return { name: DEPT_EDIT.names[i] || d.name, color: d.color }; });
+  // The departments from the file, then those created in the app (numbered after the file's).
+  function allDepts() {
+    var out = (DATA.depts || []).map(function (d, i) { return { name: DEPT_EDIT.names[i] || d.name, color: d.color }; });
+    var added = DEPT_EDIT.added || {};
+    Object.keys(added).map(Number).sort(function (a, b) { return a - b; }).forEach(function (i) {
+      if (i === out.length) out.push({ name: DEPT_EDIT.names[i] || added[i] });
+    });
+    return out;
   }
-  function deptOf(p) { var m = DEPT_EDIT.moves[keyOf(p)]; return m != null && DATA.depts && DATA.depts[m] ? m : p.dept != null ? p.dept : null; }
+  // Grouping by department only makes sense with two or more.
+  function deptList() { var a = allDepts(); return a.length >= 2 ? a : null; }
+  function deptOf(p) { var m = DEPT_EDIT.moves[keyOf(p)]; return m != null && m < allDepts().length ? m : p.dept != null ? p.dept : null; }
   function writeDept(kind, key, value) {
     if (kind === "name") DEPT_EDIT.names[key] = value; else if (kind === "pname") DEPT_EDIT.people[key] = value;
     else if (kind === "extra") { if (value) DEPT_EDIT.extra[key] = true; else delete DEPT_EDIT.extra[key]; }
+    else if (kind === "add") { DEPT_EDIT.added = DEPT_EDIT.added || {}; DEPT_EDIT.added[key] = value; }
     else DEPT_EDIT.moves[key] = value;
     buzz(); render();
     if (!dbRef) { lsSet("skift.depts", JSON.stringify(DEPT_EDIT)); return; }
-    var id = kind === "name" ? "n" + key : (kind === "pname" ? "p_" : kind === "extra" ? "x_" : "m_") + changeId(key, "").slice(1);
-    dbRef.collection("depts").doc(id).set(kind === "name" ? { kind: "name", idx: key, name: value } : kind === "pname" ? { kind: "pname", orig: key, name: value } : kind === "extra" ? { kind: "extra", orig: key, on: !!value } : { kind: "move", person: key, dept: value }).then(null, function () {
+    var id = kind === "name" ? "n" + key : kind === "add" ? "a" + key : (kind === "pname" ? "p_" : kind === "extra" ? "x_" : "m_") + changeId(key, "").slice(1);
+    dbRef.collection("depts").doc(id).set(kind === "name" ? { kind: "name", idx: key, name: value } : kind === "add" ? { kind: "add", idx: key, name: value } : kind === "pname" ? { kind: "pname", orig: key, name: value } : kind === "extra" ? { kind: "extra", orig: key, on: !!value } : { kind: "move", person: key, dept: value }).then(null, function () {
       state.deptErr = "Ändringen kunde inte sparas. Försök igen."; render();
     });
   }
@@ -1504,12 +1516,24 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     return '<button class="plan-btn" data-act="planopen" data-name="' + esc(p.name) + '" aria-haspopup="dialog" aria-label="Planeringstid för ' + esc(p.name) + ", " + val + '"' + (ok ? "" : " disabled") + ">" + val + ICON.down + "</button>";
   }
   function renderDeptPop() {
-    var dp = state.deptPop, dl = deptList(); if (!dl && dp.kind !== "pname") return "";
+    var dp = state.deptPop, dl = allDepts(); if (!dl.length && dp.kind !== "pname" && dp.kind !== "new") return "";
     var head = function (title, sub) { return '<div class="sheet-head"><div style="min-width:0"><h3 id="plan-title">' + esc(title) + '</h3><div class="sub">' + sub + '</div></div><button class="icon-btn" data-act="deptclose" aria-label="Stäng">' + ICON.close + "</button></div>"; };
     var out = '<div class="sheet-bg pop-bg" data-act="deptclose"></div><div class="plan-pop" role="dialog" aria-modal="true" aria-labelledby="plan-title">';
     if (dp.kind === "pname") {
       out += head("Byt namn", "Heter nu " + esc(dp.name)) + (dp.err ? '<div class="msg err" role="alert">' + esc(dp.err) + "</div>" : "") +
         '<form class="dept-form" data-form="deptname"><input id="dept-name" type="text" maxlength="40" value="' + esc(dp.value != null ? dp.value : dp.name) + '" aria-label="Nytt namn" autocomplete="off"><button class="btn" type="submit">Spara namn</button></form>';
+    } else if (dp.kind === "new") {
+      out += head("Ny avdelning", "Flytta sedan dit personal") + (dp.err ? '<div class="msg err" role="alert">' + esc(dp.err) + "</div>" : "") +
+        '<form class="dept-form" data-form="deptname"><input id="dept-name" type="text" maxlength="40" value="' + esc(dp.value || "") + '" placeholder="Namn" aria-label="Avdelningens namn" autocomplete="off"><button class="btn primary" type="submit">Skapa avdelning</button></form>';
+    } else if (dp.kind === "pull") {
+      // Everyone not in this department, to move here one tap at a time.
+      var others = DATA.people.filter(function (x) { return deptOf(x) !== dp.i; }).sort(byPersonName);
+      out += head("Flytta hit personal", "Till " + esc(dl[dp.i] ? dl[dp.i].name : "")) +
+        '<input id="pull-q" class="search" type="search" placeholder="Sök namn" value="' + esc(dp.q || "") + '" autocomplete="off" aria-label="Sök namn">' +
+        (others.length ? '<ul class="check-list pull-list" id="pull-list">' + others.map(function (x) {
+          var cd = deptOf(x);
+          return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="deptpull" data-name="' + esc(x.name) + '"><span>' + esc(x.name) + " <small>" + (cd != null && dl[cd] ? esc(dl[cd].name) : "Ingen avdelning") + '</small></span><span class="pull-go">Flytta hit</span></button></li>';
+        }).join("") + '</ul><p class="hint" id="pull-none" hidden>Inget namn matchar.</p>' : '<p class="hint">Alla är redan här.</p>');
     } else if (dp.kind === "rename") {
       out += head("Byt namn", "Avdelningen heter nu " + esc(dl[dp.i].name)) +
         '<form class="dept-form" data-form="deptname"><input id="dept-name" type="text" maxlength="40" value="' + esc(dl[dp.i].name) + '" aria-label="Nytt namn" autocomplete="off"><button class="btn" type="submit">Spara namn</button></form>';
@@ -2297,7 +2321,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // ---------- Favourite colleagues (kept per viewer in this browser) ----------
   // Nobody chosen: your own department is used. Choosing someone starts from that list.
   function favAuto(me) {
-    var d = me && DATA.depts ? deptOf(me) : null;
+    var d = me && allDepts().length ? deptOf(me) : null;
     return d == null ? [] : DATA.people.filter(function (p) { return deptOf(p) === d && p.name !== me.name; }).map(function (p) { return p.name; });
   }
   // Each name once, even if the saved list got it twice (for example after a rename made two names alike).
@@ -2831,7 +2855,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
       setRow("sub", "file", "Schemafil", isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
       setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
-      (dl ? setRow("sub", "depts", "Avdelningar", dl.length + " avdelningar") : "") +
+      setRow("sub", "depts", "Avdelningar", allDepts().length ? allDepts().length + (allDepts().length === 1 ? " avdelning" : " avdelningar") : "Inga") +
       setRow("sub", "extras", "Förstärkning", Object.keys(DEPT_EDIT.extra).length ? Object.keys(DEPT_EDIT.extra).length + " valda" : "Inga valda") + "</ul>" +
       '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka nu</span><span class="si-s">Vilken av schemats veckor v.\u00a0' + isoWeek(t) + " är</span></div>" +
       '<div class="mini-seg" role="group" aria-label="Schemavecka nu">';
@@ -2848,7 +2872,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function renderSub(me, sub) {
     var t = today(), curW = rotWeek(t), title = "";
     SUBS.forEach(function (x) { if (x[0] === sub) title = x[1]; });
-    var dl3 = deptList();
+    var dl3 = allDepts();
     if (sub === "dept") title = dl3 && dl3[state.deptIdx] ? dl3[state.deptIdx].name : "Avdelning";
     var first = sub === "file" && !DATA.people.length;
     if (first) title = "Schemapp";
@@ -2900,10 +2924,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           return '<li data-q="' + esc(norm(x.name)) + '"><span class="rl-n">' + esc(x.name) + "<small>" + employment(x).pct + "\u00a0%</small></span>" + planSelect(x) + "</li>";
         }).join("") + '</ul><p class="hint" id="plan-none" hidden>Inget namn matchar.</p></section>';
     } else if (sub === "depts") {
-      var dl2 = deptList() || [], loose = DATA.people.filter(function (x) { return deptOf(x) == null; });
+      var dl2 = allDepts(), loose = DATA.people.filter(function (x) { return deptOf(x) == null; });
       out += '<section class="panel"><p class="hint">Öppna en avdelning för att byta namn eller flytta personal.</p><ul class="set-list">' +
         dl2.map(function (d, i) { var n = DATA.people.filter(function (x) { return deptOf(x) === i; }).length; return '<li><button class="set-row" data-act="deptopen" data-i="' + i + '"><span class="sr-t">' + esc(d.name) + '</span><span class="sr-v">' + n + (n === 1 ? " person" : " personer") + "</span>" + ICON.right + "</button></li>"; }).join("") + "</ul>" +
-        (loose.length ? '<p class="hint">Utan avdelning: ' + loose.map(function (x) { return esc(x.name); }).join(", ") + ".</p>" : "") + "</section>";
+        (loose.length ? '<p class="hint">Utan avdelning: ' + loose.map(function (x) { return esc(x.name); }).join(", ") + ".</p>" : "") +
+        '<div class="btn-row"><button class="btn" data-act="deptnew">Ny avdelning</button></div></section>';
     } else if (sub === "favs") {
       var auto = !state.favs.length, mine = me ? deptOf(me) : null;
       out += '<section class="panel"><p class="hint">Kollegorna du väljer visas på Mitt schema och på telefonens yttre skärm.</p>' +
@@ -2922,7 +2947,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var members = DATA.people.filter(function (x) { return deptOf(x) === state.deptIdx; }).sort(byPersonName);
       out += '<section class="panel"><p class="hint">Tryck på Flytta för att flytta en person till en annan avdelning.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
-        (members.length ? '<ul class="set-list">' + members.map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">Ingen här.</p>') + "</section>";
+        (members.length ? '<ul class="set-list">' + members.map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">Ingen här än.</p>') +
+        '<div class="btn-row"><button class="btn' + (members.length ? "" : " primary") + '" data-act="deptpullopen">Flytta hit personal</button></div></section>';
     } else if (sub === "help") {
       out += '<section class="panel help"><ol>' +
         "<li>Veckodagarna som kolumner och en rad per person. Ett blad per vecka, en rad per person och vecka, eller flera veckor bredvid varandra går bra.</li>" +
@@ -3878,6 +3904,16 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (v && who && v !== who.name) writeDept("pname", keyOf(who), v); else render();
       return;
     }
+    if (state.deptPop && state.deptPop.kind === "new") {
+      v = v.slice(0, 40);
+      if (!v) { document.getElementById("dept-name").focus(); return; }
+      if (allDepts().some(function (d) { return norm(d.name) === norm(v); })) { state.deptPop.err = v + " finns redan."; state.deptPop.value = v; render(); return; }
+      // The new department opens, ready to move staff there.
+      var ni = allDepts().length;
+      state.deptPop = null; state.deptErr = null; state.sub = "dept"; state.deptIdx = ni;
+      writeDept("add", ni, v); window.scrollTo(0, 0);
+      return;
+    }
     state.deptPop = null; state.deptErr = null;
     if (v && i != null) writeDept("name", i, v.slice(0, 40)); else render();
   });
@@ -4098,6 +4134,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "deptset") { var mv = keyOfName(state.deptPop.name); state.deptPop = null; state.deptErr = null; writeDept("move", mv, +b.getAttribute("data-i")); }
     else if (act === "pname" && state.person) { state.deptPop = { kind: "pname", name: state.person.name }; render(); var pi = document.getElementById("dept-name"); if (pi) { pi.focus(); pi.select(); } }
     else if (act === "deptclose") { state.deptPop = null; render(); }
+    else if (act === "deptnew") { state.deptPop = { kind: "new" }; render(); var dn = document.getElementById("dept-name"); if (dn) dn.focus(); }
+    else if (act === "deptpullopen") { state.deptPop = { kind: "pull", i: state.deptIdx }; render(); }
+    else if (act === "deptpull" && state.deptPop) { var pk = keyOfName(b.getAttribute("data-name")); state.deptErr = null; writeDept("move", pk, state.deptPop.i); }
     else if (act === "setplan") { var ph = b.getAttribute("data-h"); state.planOpen = null; writePlan(b.getAttribute("data-name"), ph === "" ? null : +ph); }
     else if (act === "setclosers" && !state.saving) {
       var cn = +b.getAttribute("data-n");
@@ -4149,6 +4188,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (e.target.id === "abs-other") { state.absOther = e.target.value; return; }
     if (e.target.id === "abs-q") { state.absQ = e.target.value; filterList(state.absQ, "#abs-list", "abs-none"); return; }
     if (e.target.id === "fav-q") { state.favQ = e.target.value; filterList(state.favQ, "#fav-list", "fav-none"); return; }
+    if (e.target.id === "pull-q") { if (state.deptPop) state.deptPop.q = e.target.value; filterList(e.target.value, "#pull-list", "pull-none"); return; }
     if (e.target.id === "plan-q") { state.planQ = e.target.value; filterList(state.planQ, "#plan-list", "plan-none"); return; }
     if (e.target.id === "people-q") { var hadQ = !!state.peopleQ.trim(); state.peopleQ = e.target.value; if (hadQ !== !!state.peopleQ.trim()) render(); else filterList(state.peopleQ, "#people-list", "people-none"); return; }
   });
