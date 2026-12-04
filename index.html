@@ -449,8 +449,20 @@ html.lock { overflow: hidden; }
 .wheels.small .wv, .wheels.small .wsep { font-size: 1.5rem; }
 .sub-time { flex: none; min-height: 44px; padding: 0 10px 0 12px; }
 .sub-time .tp-v { white-space: nowrap; }
-.rp-past { display: flex; flex-direction: column; gap: 2px; }
-.rp-pastlist { margin-top: -2px; }
+.rp-past { display: flex; flex-direction: column; gap: 6px; }
+/* Substitutes already added: blue rows like in Kollegor, apart from the form for a new one. */
+.rp-subs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rp-subs li { display: flex; align-items: center; gap: 4px; padding-right: 4px; border-radius: 12px; background: var(--sub-soft); }
+.rp-sub { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rp-sub .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
+.rp-sub .rs-t { min-width: 0; display: flex; flex-direction: column; }
+.rp-sub strong { font-weight: 600; font-size: var(--fs-md); }
+.rp-sub small { color: var(--sub); font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
+.rp-subs .icon-btn { width: 36px; height: 36px; background: none; flex: none; }
+.rp-add { display: flex; flex-direction: column; gap: 8px; }
+.rp-subs + .rp-add { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rp-add h4 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
+.rp-add > .btn { align-self: flex-start; }
 .rp-dd { display: flex; flex-direction: column; }
 .rp-dd-btn { min-height: 44px; }
 .rp-dd-btn svg { transition: transform 0.15s; }
@@ -1605,8 +1617,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       return '<li><span><strong>' + esc(p.name) + "</strong> - " + esc(w === "VAB" ? w : w.charAt(0).toLowerCase() + w.slice(1)) + '</span><button class="icon-btn" data-act="absdel" data-k="' + esc(k) + '" aria-label="Ta bort ' + esc(p.name) + '">' + ICON.close + "</button></li>";
     }).join("");
     var subs = rec.subs.map(function (x, i) {
-      var fn = subForName(x.for);
-      return '<li><span><strong>' + esc(x.name) + "</strong> " + esc(x.time || "") + (fn ? " för " + esc(fn) : "") + (dl && x.dept != null && dl[x.dept] ? " · " + esc(dl[x.dept].name) : "") + '</span><button class="icon-btn" data-act="subdel" data-i="' + i + '" aria-label="Ta bort ' + esc(x.name) + '">' + ICON.close + "</button></li>";
+      // The same look as in Kollegor: name first, then hours, department and the one replaced.
+      var fn = subForName(x.for), info = [x.time ? dashes(x.time) : "Ingen tid", dl && x.dept != null && dl[x.dept] ? dl[x.dept].name : "", fn ? "för " + fn : ""].filter(Boolean).map(esc).join(" · ");
+      return '<li><button class="rp-sub" data-act="subopen" data-i="' + i + '"><span class="fd-i sub-i" aria-hidden="true">' + initials(x.name).charAt(0) + '</span><span class="rs-t"><strong>' + esc(x.name) + "</strong><small>" + info + "</small></span></button>" +
+        '<button class="icon-btn" data-act="subdel" data-i="' + i + '" aria-label="Ta bort ' + esc(x.name) + '">' + ICON.close + "</button></li>";
     }).join("");
     var fd = f.dept != null ? f.dept : mine;
     var text = reportText(me, d, state.reportNote), canShare = !!navigator.share;
@@ -1638,16 +1652,18 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       fold("abs", "Frånvaro", nAbs ? nAbs + (nAbs === 1 ? " person" : " personer") : "Ingen",
         same + (abs ? '<ul class="rp-list">' + abs + "</ul>" : "") + '<button class="btn primary" data-act="absadd">Lägg till frånvaro</button>') +
       fold("subs", "Vikarier idag", rec.subs.length ? rec.subs.length + (rec.subs.length === 1 ? " vikarie" : " vikarier") : "Inga",
-        (subs ? '<ul class="rp-list">' + subs + "</ul>" : "") +
-        (past.length ? '<div class="rp-past"><span class="hint">Tidigare vikarier</span><ul class="check-list rp-pastlist">' + past.slice(0, 6).map(function (x) {
-          return '<li><button data-act="subpast" data-n="' + esc(x.name) + '" aria-pressed="' + (norm(f.name || "") === norm(x.name)) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
-        }).join("") + "</ul></div>" : "") +
+        (subs ? '<ul class="rp-subs">' + subs + "</ul>" : "") +
+        // Adding a new one: its own block under a line, the earlier names as choices for the name field.
+        '<div class="rp-add"><h4>' + (subs ? "Lägg till en till" : "Lägg till vikarie") + "</h4>" +
+        (past.length ? '<div class="rp-past"><span class="hint">Tidigare vikarier</span><div class="chips">' + past.slice(0, 8).map(function (x) {
+          return '<button class="chip" data-act="subpast" data-n="' + esc(x.name) + '" aria-pressed="' + (norm(f.name || "") === norm(x.name)) + '">' + esc(x.name) + "</button>";
+        }).join("") + "</div></div>" : "") +
         '<div class="rp-form"><input id="sub-name" type="text" placeholder="Namn" autocomplete="off" value="' + esc(f.name || "") + '" aria-label="Vikariens namn">' +
         '<button class="time-btn sub-time" data-act="subtimeopen" aria-haspopup="dialog"><span class="tp-v">' + (f.s != null ? hhmm(f.s) + "–" + hhmm(f.e) : "Välj tid") + "</span>" + ICON.down + "</button></div>" +
         // Department as a fold-down: the chosen one on the button, the others listed when it is opened.
         (dl ? '<div class="rp-dd"><button class="time-btn rp-dd-btn" data-act="subdeptopen" aria-expanded="' + !!state.subDeptOpen + '"><span class="tp-t">Avdelning</span><span class="tp-v">' + (fd != null && dl[fd] ? esc(dl[fd].name) : "Välj") + "</span>" + ICON.down + "</button>" +
           (state.subDeptOpen ? '<ul class="check-list rp-dd-list">' + dl.map(function (x, i) { return '<li><button data-act="subdept" data-i="' + i + '" aria-pressed="' + (fd === i) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>"; }).join("") + "</ul>" : "") + "</div>" : "") +
-        '<button class="btn primary" data-act="subadd">Lägg till vikarie</button>') +
+        '<button class="btn primary" data-act="subadd">Lägg till vikarie</button></div>') +
       fold("note", "Övrigt", (state.reportNote != null ? state.reportNote : rec.note).trim().split("\n")[0] || "Inget",
         '<textarea id="report-note" class="rp-note" rows="3" maxlength="1000" placeholder="Till exempel utflykt, besök eller annat som kollegorna behöver veta">' + esc(state.reportNote != null ? state.reportNote : rec.note) + '</textarea><span class="hint">Kommer sist i texten.</span>') +
       fold("custom", "Anpassa texten", "",
