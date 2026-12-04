@@ -40,6 +40,8 @@
   --red-soft: #f8e1e5;
   --sub: #1d5f7d;
   --sub-soft: #dcebf2;
+  --field-edge: #c9bfd1;
+  --card-edge: rgba(51, 27, 63, 0.12);
   --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-body);
@@ -60,14 +62,14 @@
     --bg: #170d1c; --surface: #23152b; --ink: #efe9f1; --muted: #b4a7ba; --line: #3a2a44;
     --accent: #acc7b4; --accent-ink: #331b3f; --accent-soft: #2c3a31; --sage: #acc7b4; --sage-ink: #331b3f;
     --hl: #e8b04d; --hl-ink: #f0c26a; --head-bg: #331b3f; --head-ink: #f4eef6; --head-line: rgba(255, 255, 255, 0.16);
-    --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; color-scheme: dark;
+    --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; --field-edge: rgba(255, 255, 255, 0.24); --card-edge: rgba(255, 255, 255, 0.1); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #170d1c; --surface: #23152b; --ink: #efe9f1; --muted: #b4a7ba; --line: #3a2a44;
   --accent: #acc7b4; --accent-ink: #331b3f; --accent-soft: #2c3a31; --sage: #acc7b4; --sage-ink: #331b3f;
   --hl: #e8b04d; --hl-ink: #f0c26a; --head-bg: #331b3f; --head-ink: #f4eef6; --head-line: rgba(255, 255, 255, 0.16);
-  --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; color-scheme: dark;
+  --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; --field-edge: rgba(255, 255, 255, 0.24); --card-edge: rgba(255, 255, 255, 0.1); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -909,7 +911,9 @@ main { position: relative; z-index: 1; }
 .rp-ft svg { width: 24px !important; height: 24px !important; stroke: currentColor; transform: none !important; }
 .glass-report .rp-sum { color: var(--g-ink); opacity: 0.75; font-weight: 500; }
 .glass-report .rp-sec h4 { font-size: var(--fs-md); font-weight: 700; }
-.glass-report .rp-form input, .glass-report .rp-note, .glass-report .rp-edit, .glass-report .other-in, .glass-report .rp-preview, .glass-report .time-btn, .glass-report .rp-dd-btn { border-radius: 14px; border-color: var(--g-edge); }
+.glass-report .rp-form input, .glass-report .rp-note, .glass-report .rp-edit, .glass-report .other-in, .glass-report .rp-preview, .glass-report .time-btn, .glass-report .rp-dd-btn { border-radius: 14px; border: 1px solid var(--field-edge); }
+.glass-report .rp-dd-list { border-color: var(--field-edge); }
+.glass-report .rp-sec { border-color: var(--card-edge); }
 .glass-report .rp-preview { background: var(--surface); }
 .glass-report .rp-list li + li { border-top: 1px solid var(--line); }
 .glass-report .btn { border-radius: 14px; }
