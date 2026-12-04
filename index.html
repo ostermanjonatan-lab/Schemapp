@@ -888,6 +888,12 @@ main { position: relative; z-index: 1; }
 .kol2 .prow .pt { font-size: var(--fs-md); }
 .kol2 .prow .pt.now, .kol2 .prow .pt.work { color: var(--g-ink); font-weight: 600; }
 .kol2 .prow .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
+/* Working now: green time. Not working now: toned down. */
+.kol2 .prow .fd-i { position: relative; }
+.kol2 .plist li.is-now .prow .pt { color: var(--live); font-weight: 700; }
+.kol2 .plist li.off-now .prow .pn, .kol2 .plist li.off-now .prow .pt { color: var(--muted); font-weight: 500; }
+.kol2 .plist li.off-now .fd-i { opacity: 0.45; }
+.prow .pn .pstate { display: block; margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
 .kol2 .plist li.subst .prow { background: var(--sub-soft); border-radius: 12px; margin: 2px -8px; padding: 6px 8px; width: calc(100% + 16px); }
 .fd-i.sub-i { background: var(--sub); color: var(--surface); }
 .kol2 .tools .search { background: var(--g-tile); border-radius: 18px; color: var(--g-ink); }
@@ -2689,15 +2695,23 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // Those who have gone home: whoever left last comes first, whichever sort is chosen.
     function timeKey(x) { return x.st === 3 ? 0 : x.st === 2 ? -x.s.ranges[x.s.ranges.length - 1].e : sort === "end" ? x.s.ranges[x.s.ranges.length - 1].e : x.s.ranges[0].s; }
     function cmp(a, b) { return a.st - b.st || timeKey(a) - timeKey(b) || byName(a, b); }
+    // Whether someone works at the chosen moment. By department there are no headings saying so:
+    // those working have their time in green, the others say when they start or finished.
+    function stateCls(x) { return at == null || x.st === 3 ? "" : x.st === 0 ? "is-now" : "off-now"; }
+    function stateLine(x) {
+      if (!byDept || q || at == null || x.st === 0 || x.st === 3) return "";
+      var r = x.s.ranges, t = x.st === 1 ? "Börjar " + hhmm(r[0].s) : "Slutade " + hhmm(r[r.length - 1].e);
+      return '<small class="pstate">' + t + "</small>";
+    }
     function row(x) {
       if (x.sub) {
         var fn = subForName(x.sub.for);
-        return '<li class="subst" data-q="' + esc(norm(x.p.name)) + '"><button class="prow slim" data-act="subopen" data-i="' + x.subIdx + '"><span class="fd-i sub-i" aria-hidden="true">' + initials(x.p.name).charAt(0) + '</span><span class="pn">' + esc(x.p.name) + '<span class="sub-tag">Vikarie</span>' + (fn ? '<small class="sub-for">för ' + esc(fn) + "</small>" : "") + '</span><span class="pt ' + (x.st === 0 && at != null ? "now" : x.st === 2 ? "past" : "work") + '">' + x.txt + "</span></button></li>";
+        return '<li class="subst ' + stateCls(x) + '" data-q="' + esc(norm(x.p.name)) + '"><button class="prow slim" data-act="subopen" data-i="' + x.subIdx + '"><span class="fd-i sub-i" aria-hidden="true">' + initials(x.p.name).charAt(0) + '</span><span class="pn">' + esc(x.p.name) + '<span class="sub-tag">Vikarie</span>' + (fn ? '<small class="sub-for">för ' + esc(fn) + "</small>" : "") + stateLine(x) + '</span><span class="pt ' + (x.st === 0 && at != null ? "now" : x.st === 2 ? "past" : "work") + '">' + x.txt + "</span></button></li>";
       }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
-      var lc = [isMe ? "me" : "", cls === "now" ? "is-now" : ""].join(" ").trim();
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      var lc = [isMe ? "me" : "", stateCls(x)].join(" ").trim();
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + stateLine(x) + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
