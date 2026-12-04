@@ -38,6 +38,8 @@
   --bar-off: #e6ece7;
   --red: #b02a42;
   --red-soft: #f8e1e5;
+  --sub: #1d5f7d;
+  --sub-soft: #dcebf2;
   --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-body);
@@ -58,14 +60,14 @@
     --bg: #170d1c; --surface: #23152b; --ink: #efe9f1; --muted: #b4a7ba; --line: #3a2a44;
     --accent: #acc7b4; --accent-ink: #331b3f; --accent-soft: #2c3a31; --sage: #acc7b4; --sage-ink: #331b3f;
     --hl: #e8b04d; --hl-ink: #f0c26a; --head-bg: #331b3f; --head-ink: #f4eef6; --head-line: rgba(255, 255, 255, 0.16);
-    --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; color-scheme: dark;
+    --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #170d1c; --surface: #23152b; --ink: #efe9f1; --muted: #b4a7ba; --line: #3a2a44;
   --accent: #acc7b4; --accent-ink: #331b3f; --accent-soft: #2c3a31; --sage: #acc7b4; --sage-ink: #331b3f;
   --hl: #e8b04d; --hl-ink: #f0c26a; --head-bg: #331b3f; --head-ink: #f4eef6; --head-line: rgba(255, 255, 255, 0.16);
-  --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; color-scheme: dark;
+  --live: #9fd3ae; --live-soft: #22382a; --warn: #f0b259; --warn-soft: #3a2a12; --bar-off: #33243c; --red: #ff8b9c; --red-soft: #3d1b26; --sub: #8fcbe4; --sub-soft: #16303d; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -218,7 +220,7 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 /* Settings */
 .panel { border-top: 1px solid var(--line); padding: 16px 0 4px; display: flex; flex-direction: column; gap: 10px; }
 .panel h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
-.pend-h { margin: 10px 0 0; font-size: var(--fs-md); font-weight: 600; }
+.pend-h { margin: 14px 0 0; font-size: var(--fs-md); font-weight: 600; }
 .panel p { margin: 0; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: var(--fs-sm); }
 .kv dt { color: var(--muted); }
@@ -248,7 +250,9 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 .msg { border-radius: 10px; padding: 10px 12px; font-size: var(--fs-sm); }
 .msg.ok { background: var(--live-soft); color: var(--live); }
 .msg.err { background: var(--warn-soft); color: var(--warn); }
-.preview-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.pend-sum { margin: 0; }
+.pend-note { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.pend-note + .pend-note { border-top: 0; padding-top: 4px; }
 .help summary { font-weight: 600; cursor: pointer; padding-bottom: 6px; }
 .help ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
 .help code { font-size: 0.85em; background: var(--bar-off); padding: 1px 5px; border-radius: 4px; }
@@ -517,6 +521,22 @@ html.lock { overflow: hidden; }
 .sec-head h2 .cnt { font-weight: 500; color: var(--muted); font-size: var(--fs-md); margin-left: 4px; }
 .people-sec { display: flex; flex-direction: column; gap: var(--space-inner); }
 .prow .pn small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: var(--fs-sm); }
+/* Substitutes: a blue bar and a label, so they never pass for someone on the schedule. */
+.plist li.subst .prow { background: var(--sub-soft); border-radius: 0; box-shadow: inset 3px 0 0 var(--sub); }
+.sub-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: var(--sub); color: var(--surface); font-size: var(--fs-xs); font-weight: 600; vertical-align: 1px; }
+.prow .pn .sub-for { display: block; margin: 0; color: var(--sub); font-weight: 500; font-size: var(--fs-sm); }
+.add-sub { margin-top: var(--space-inner); width: 100%; }
+.sub-pop { max-height: 86vh; overflow-y: auto; }
+.sub-pop input[type=text] { font: inherit; font-size: 1rem; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-width: 0; }
+.sub-pop .sp-l { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 4px; }
+.sub-pop .sp-f { display: flex; flex-direction: column; }
+.sub-pop .text-btn.danger { color: var(--red); align-self: flex-start; }
+.time-pop.over { z-index: 33; }
+.pop-bg.over { z-index: 32; }
+.p-sub { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: var(--space-inner); padding: 10px 12px; border: 0; border-radius: 10px; background: var(--sub-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 var(--sub); }
+.p-sub .ps-t { flex: 1; min-width: 0; }
+.p-sub .ps-t small { display: block; color: var(--sub); font-size: var(--fs-sm); font-weight: 500; }
+.p-sub svg { width: 14px; height: 14px; stroke: var(--muted); flex: none; }
 .prow .pp { display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .prow .pt { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .prow .pt.work { color: var(--ink); }
@@ -854,6 +874,8 @@ main { position: relative; z-index: 1; }
 .kol2 .prow .pt { font-size: var(--fs-md); }
 .kol2 .prow .pt.now, .kol2 .prow .pt.work { color: var(--g-ink); font-weight: 600; }
 .kol2 .prow .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
+.kol2 .plist li.subst .prow { background: var(--sub-soft); border-radius: 12px; margin: 2px -8px; padding: 6px 8px; width: calc(100% + 16px); box-shadow: inset 3px 0 0 var(--sub); }
+.fd-i.sub-i { background: var(--sub); color: var(--surface); }
 .kol2 .tools .search { background: var(--g-tile); border-radius: 18px; color: var(--g-ink); }
 :root[data-theme="dark"] .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root[data-theme="dark"] .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root:not([data-theme="light"]) .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); } }
@@ -1084,6 +1106,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     rpOpen: {},
     reportText: null,
     subTimePop: false,
+    subPop: null,
     subDeptOpen: false,
     otherPop: null,
     favQ: "",
@@ -1520,7 +1543,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     rec.subs.forEach(function (x) {
       var sh = parseShift(x.time || ""), w = sh.kind === "work" && sh.ranges.length;
       if (!inScope(x.dept == null ? null : x.dept)) return;
-      rows.push({ name: x.name, s: w ? sh.ranges[0].s : 9999, e: w ? sh.ranges[sh.ranges.length - 1].e : 0, txt: w ? rangeText(sh) : "", dept: x.dept == null ? null : x.dept, sub: true });
+      rows.push({ name: x.name, s: w ? sh.ranges[0].s : 9999, e: w ? sh.ranges[sh.ranges.length - 1].e : 0, txt: w ? rangeText(sh) : "", dept: x.dept == null ? null : x.dept, sub: true, forName: subForName(x.for) });
     });
     var title = (state.reportTitle != null ? state.reportTitle : rec.title || "").trim() || reportTitle(d);
     var out = [BOLD + title + BOLD];
@@ -1532,7 +1555,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (o.close) out.push("Stänger: " + lastOut(timed, closersN()).map(function (r) { return r.name; }).join(", "));
     }
     var shown = rows.filter(function (r) { return r.sub ? o.subs : o.regular; }).sort(function (a, b) { return a.s - b.s || a.name.localeCompare(b.name, "sv"); });
-    var line = function (r) { return r.name + ((o.times || (r.sub && !r.extra)) && r.txt ? " " + r.txt : "") + (r.extra ? " (förstärkning)" : r.sub ? " (vikarie)" : ""); };
+    var line = function (r) { return r.name + ((o.times || (r.sub && !r.extra)) && r.txt ? " " + r.txt : "") + (r.extra ? " (förstärkning)" : r.sub ? (r.forName ? " (vikarie för " + r.forName + ")" : " (vikarie)") : ""); };
     // Who is away, as "Eva - VAB". Substitutes of the day always show their hours. Per department they stay in their own department, last.
     var awayRows = o.absent ? Object.keys(rec.absent).map(function (k) {
       var p = DATA.people.filter(function (x) { return keyOf(x) === k; })[0];
@@ -1562,6 +1585,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     try { (JSON.parse(lsGet("skift.subnames") || "[]") || []).forEach(add); } catch (e) {}
     return out.slice(0, 10);
   }
+  // The substitute form in use: the popup from Kollegor, or the one in the daily report.
+  function subForm() { return state.subPop ? state.subPop.f : state.reportForm; }
+  function kolDay() { return addDays(today(), state.view === "grid" ? state.peopleOff : 0); }
+  function subForName(k) { if (!k) return ""; var p = DATA.people.filter(function (x) { return keyOf(x) === k; })[0]; return p ? p.name : ""; }
   function rememberSub(x) {
     var list = [];
     try { list = JSON.parse(lsGet("skift.subnames") || "[]") || []; } catch (e) {}
@@ -1578,7 +1605,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       return '<li><span><strong>' + esc(p.name) + "</strong> - " + esc(w === "VAB" ? w : w.charAt(0).toLowerCase() + w.slice(1)) + '</span><button class="icon-btn" data-act="absdel" data-k="' + esc(k) + '" aria-label="Ta bort ' + esc(p.name) + '">' + ICON.close + "</button></li>";
     }).join("");
     var subs = rec.subs.map(function (x, i) {
-      return '<li><span><strong>' + esc(x.name) + "</strong> " + esc(x.time || "") + (dl && x.dept != null && dl[x.dept] ? " · " + esc(dl[x.dept].name) : "") + '</span><button class="icon-btn" data-act="subdel" data-i="' + i + '" aria-label="Ta bort ' + esc(x.name) + '">' + ICON.close + "</button></li>";
+      var fn = subForName(x.for);
+      return '<li><span><strong>' + esc(x.name) + "</strong> " + esc(x.time || "") + (fn ? " för " + esc(fn) : "") + (dl && x.dept != null && dl[x.dept] ? " · " + esc(dl[x.dept].name) : "") + '</span><button class="icon-btn" data-act="subdel" data-i="' + i + '" aria-label="Ta bort ' + esc(x.name) + '">' + ICON.close + "</button></li>";
     }).join("");
     var fd = f.dept != null ? f.dept : mine;
     var text = reportText(me, d, state.reportNote), canShare = !!navigator.share;
@@ -1671,16 +1699,38 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<div class="sheet-head"><div style="min-width:0"><h3 id="other-title">' + esc(p.name) + '</h3><div class="sub">Annan orsak, ' + DAYS[dow(t)].toLowerCase() + " " + shortDate(t) + '</div></div><button class="icon-btn" data-act="otherclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
       '<form class="dept-form" data-form="other">' + otherField("other-text", cur && !isAbsenceCode(cur) ? cur : "") + '<button class="btn primary" type="submit">Spara</button></form></div>';
   }
+  // Adding or changing a substitute from Kollegor or from the sheet of someone who is away.
+  function renderSubPop() {
+    var sp = state.subPop, f = sp.f, t = kolDay(), rec = dayEdit(t), dl = deptList(), editing = sp.i != null;
+    var past = editing ? [] : pastSubs(rec.subs.map(function (x) { return norm(x.name); }));
+    var awayKeys = Object.keys(rec.absent).filter(function (k) { return DATA.people.some(function (p) { return keyOf(p) === k; }); });
+    if (f.for && awayKeys.indexOf(f.for) < 0) awayKeys.push(f.for);
+    awayKeys.sort(function (a, b) { return subForName(a).localeCompare(subForName(b), "sv"); });
+    return '<div class="sheet-bg pop-bg" data-act="subpopclose"></div><div class="plan-pop sub-pop" role="dialog" aria-modal="true" aria-labelledby="subpop-title">' +
+      '<div class="sheet-head"><div style="min-width:0"><h3 id="subpop-title">' + (editing ? "Ändra vikarie" : "Lägg till vikarie") + '</h3><div class="sub">' + DAYS[dow(t)] + " " + shortDate(t) + '</div></div><button class="icon-btn" data-act="subpopclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
+      (state.reportErr ? '<div class="msg err" role="alert">' + esc(state.reportErr) + "</div>" : "") +
+      '<div class="sp-f"><input id="subp-name" type="text" placeholder="Vikariens namn" maxlength="40" autocomplete="off" value="' + esc(f.name || "") + '" aria-label="Vikariens namn"></div>' +
+      (past.length ? '<div class="rp-past"><span class="hint">Tidigare vikarier</span><div class="chips">' + past.map(function (x) {
+        return '<button class="chip" data-act="subpast" data-n="' + esc(x.name) + '" data-t="' + esc(x.time || "") + '" data-d="' + (x.dept == null ? "" : x.dept) + '">' + esc(x.name) + "</button>";
+      }).join("") + "</div></div>" : "") +
+      '<button class="time-btn" data-act="subtimeopen" aria-haspopup="dialog"><span class="tp-t">Tid</span><span class="tp-v">' + (f.s != null ? hhmm(f.s) + "–" + hhmm(f.e) : "Välj tid") + "</span>" + ICON.down + "</button>" +
+      (dl ? '<div class="sp-f"><span class="sp-l">Avdelning</span><div class="chips" role="group" aria-label="Avdelning">' + dl.map(function (x, i) { return '<button class="chip" data-act="subdept" data-i="' + i + '" aria-pressed="' + (f.dept === i) + '">' + esc(x.name) + "</button>"; }).join("") + "</div></div>" : "") +
+      (awayKeys.length ? '<div class="sp-f"><span class="sp-l">Ersätter</span><div class="chips" role="group" aria-label="Ersätter">' +
+        '<button class="chip" data-act="subforpick" data-k="" aria-pressed="' + !f.for + '">Ingen</button>' +
+        awayKeys.map(function (k) { return '<button class="chip" data-act="subforpick" data-k="' + esc(k) + '" aria-pressed="' + (f.for === k) + '">' + esc(subForName(k)) + "</button>"; }).join("") + "</div></div>" : "") +
+      '<div class="pop-btns"><button class="btn primary" data-act="subsave">' + (editing ? "Spara ändringar" : "Lägg till vikarie") + "</button></div>" +
+      (editing ? '<button class="text-btn danger" data-act="subremove">Ta bort vikarien</button>' : "") + "</div>";
+  }
   // A substitute's hours: two pairs of wheels, from and to, the same as choosing a time in Kollegor.
   function renderSubTimePop() {
-    var f = state.reportForm, hr = dayHours(addDays(today(), state.peopleOff)), hrs = [], mins = [];
+    var f = subForm(), hr = dayHours(kolDay()), hrs = [], mins = [], ov = state.subPop ? " over" : "";
     for (var h = Math.floor(hr.lo / 60); h <= Math.ceil(hr.hi / 60); h++) hrs.push(h);
     for (var m = 0; m < 60; m += 5) mins.push(m);
     var s = f.s != null ? f.s : 8 * 60, e = f.e != null ? f.e : 16 * 60;
     var pair = function (k, label, v) {
       return '<div class="wpair"><span class="wp-l">' + label + '</span><div class="wheels small">' + wheel("wh-" + k + "h", hrs, Math.floor(v / 60), label + ", timme") + '<span class="wsep">:</span>' + wheel("wh-" + k + "m", mins, Math.round(v % 60 / 5) * 5 % 60, label + ", minut") + "</div></div>";
     };
-    return '<div class="sheet-bg pop-bg" data-act="subtimeclose"></div><div class="plan-pop time-pop" role="dialog" aria-modal="true" aria-labelledby="subtime-title">' +
+    return '<div class="sheet-bg pop-bg' + ov + '" data-act="subtimeclose"></div><div class="plan-pop time-pop' + ov + '" role="dialog" aria-modal="true" aria-labelledby="subtime-title">' +
       '<div class="sheet-head"><div style="min-width:0"><h3 id="subtime-title">Vikariens tid</h3></div><button class="icon-btn" data-act="subtimeclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
       '<div class="wrange">' + pair("s", "Från", s) + '<span class="wdash">–</span>' + pair("e", "Till", e) + "</div>" +
       '<div class="pop-btns"><button class="btn" data-act="subtimeclear">Ingen tid</button><button class="btn primary" data-act="subtimeset">Spara tid</button></div></div>';
@@ -1852,7 +1902,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (state.weekOpen) n++;
     if (state.person) n++;
     if (state.edit) n++;
-    ["planOpen", "deptPop", "timePop", "absPop", "otherPop", "subTimePop"].forEach(function (k) { if (state[k]) n++; });
+    ["planOpen", "deptPop", "timePop", "absPop", "otherPop", "subPop", "subTimePop"].forEach(function (k) { if (state[k]) n++; });
     return n;
   }
   function syncHistory() {
@@ -1861,7 +1911,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (histLevel > l) { skipPops++; var back = histLevel - l; histLevel = l; history.go(-back); }
   }
   function closeTop() {
-    var pops = ["subTimePop", "absPop", "otherPop", "timePop", "planOpen", "deptPop"];
+    var pops = ["subTimePop", "subPop", "absPop", "otherPop", "timePop", "planOpen", "deptPop"];
     for (var i = 0; i < pops.length; i++) if (state[pops[i]]) { state[pops[i]] = pops[i] === "planOpen" || pops[i] === "deptPop" || pops[i] === "otherPop" ? null : false; return; }
     if (state.edit) { state.edit = null; return; }
     if (state.person) { state.person = null; return; }
@@ -1930,7 +1980,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (state.deptPop) html += renderDeptPop();
     if (state.otherPop && state.person) html += renderOtherPop();
     if (state.timePop && state.view === "grid") html += renderTimePop();
-    if (state.subTimePop && state.report) html += renderSubTimePop();
+    if (state.subPop) html += renderSubPop();
+    if (state.subTimePop && (state.report || state.subPop)) html += renderSubTimePop();
     if (state.report && state.view === "grid") { html += renderReport(me); state.reportFresh = false; }
     if (state.absPop && state.report && state.view === "grid") html += renderAbsPop();
     var focusId = document.activeElement && document.activeElement.id;
@@ -1938,7 +1989,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var oldSheet = app.querySelector(".sheet"), sheetTop = oldSheet ? oldSheet.scrollTop : 0, sheetKind = state.edit ? "edit" : state.person ? "person" : "";
     morph(app, html);
     syncHistory();
-    lockPage(!!(state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop));
+    lockPage(!!(state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop || state.subPop));
     var newDeck = document.getElementById("deck");
     if (newDeck && oldDeck) newDeck.scrollTop = deckTop;
     // Keep the sheet where it was scrolled when the page redraws behind it.
@@ -2604,17 +2655,25 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       } else txt = s.kind === "note" ? esc(s.label) : s.closed ? esc(s.closed) : "Ledig";
       return { p: p, s: s, st: st, txt: txt };
     });
-    // Today's substitutes from the daily report, in their department, marked as such.
-    dayEdit(t).subs.forEach(function (x) {
-      var sh = parseShift(x.time || ""), w = sh.kind === "work" && sh.ranges.length, st = w ? 0 : 3;
-      if (w && at != null) st = sh.ranges.some(function (r) { return at >= r.s && at < r.e; }) ? 0 : sh.ranges.some(function (r) { return at < r.s; }) ? 1 : 2;
-      all.push({ p: { name: x.name, orig: "vikarie:" + x.name, dept: x.dept == null ? null : x.dept, sub: true }, s: w ? sh : { kind: "note", label: "", ranges: [] }, st: st, txt: w ? rangeText(sh) : "Tid saknas" });
+    // The day's substitutes, sorted in with everyone else.
+    dayEdit(t).subs.forEach(function (x, i) {
+      var s = parseShift(x.time || ""), st = 0, txt = "Ingen tid";
+      if (s.kind === "work") {
+        txt = rangeText(s);
+        if (at != null) { var cur = s.ranges.some(function (r) { return now >= r.s && now < r.e; }), next = s.ranges.some(function (r) { return now < r.s; }); st = cur ? 0 : next ? 1 : 2; }
+      } else s = { kind: "work", ranges: [{ s: 0, e: 0 }] };
+      all.push({ p: { name: x.name }, s: s, st: st, txt: txt, sub: x, subIdx: i });
     });
+    function dOf(x) { return x.sub ? (x.sub.dept == null ? null : x.sub.dept) : deptOf(x.p); }
     function byName(a, b) { return a.p.name.localeCompare(b.p.name, "sv"); }
     // Those who have gone home: whoever left last comes first, whichever sort is chosen.
     function timeKey(x) { return x.st === 3 ? 0 : x.st === 2 ? -x.s.ranges[x.s.ranges.length - 1].e : sort === "end" ? x.s.ranges[x.s.ranges.length - 1].e : x.s.ranges[0].s; }
     function cmp(a, b) { return a.st - b.st || timeKey(a) - timeKey(b) || byName(a, b); }
     function row(x) {
+      if (x.sub) {
+        var fn = subForName(x.sub.for);
+        return '<li class="subst" data-q="' + esc(norm(x.p.name)) + '"><button class="prow slim" data-act="subopen" data-i="' + x.subIdx + '"><span class="fd-i sub-i" aria-hidden="true">' + initials(x.p.name).charAt(0) + '</span><span class="pn">' + esc(x.p.name) + '<span class="sub-tag">Vikarie</span>' + (fn ? '<small class="sub-for">för ' + esc(fn) + "</small>" : "") + '</span><span class="pt ' + (x.st === 0 && at != null ? "now" : x.st === 2 ? "past" : "work") + '">' + x.txt + "</span></button></li>";
+      }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
       var lc = [isMe ? "me" : "", cls === "now" ? "is-now" : ""].join(" ").trim();
@@ -2625,8 +2684,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var STATES = ["Jobbar" + atText, chosen ? "Börjar senare" : "Har inte börjat", chosen ? "Har redan gått" : "Har slutat", "Lediga och frånvarande"], list;
     if (q) list = '<ul class="plist">' + all.slice().sort(byName).map(row).join("") + "</ul>";
     else if (byDept) {
-      var groups = deptOrder(me, depts).map(function (i) { return { name: depts[i].name, idx: i, xs: all.filter(function (x) { return deptOf(x.p) === i; }) }; });
-      groups.push({ name: "Utan avdelning", xs: all.filter(function (x) { return deptOf(x.p) == null; }) });
+      var groups = deptOrder(me, depts).map(function (i) { return { name: depts[i].name, idx: i, xs: all.filter(function (x) { return dOf(x) === i; }) }; });
+      groups.push({ name: "Utan avdelning", xs: all.filter(function (x) { return dOf(x) == null; }) });
       list = groups.filter(function (g) { return g.xs.length; }).map(function (g) {
         var n = g.xs.filter(function (x) { return x.st === 0; }).length;
         return '<section class="pgroup">' + deptHead(g.name, closed ? g.xs.length + " personer" : n + " av " + g.xs.length + " jobbar" + atText) + ul(g.xs) + "</section>";
@@ -2653,7 +2712,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<button class="dn-arrow" data-act="peopleday" data-d="1" aria-label="Nästa dag">' + ICON.right + "</button></div>" +
       '<section class="people-sec">' + (searching ? '<div class="tools"><input id="people-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.peopleQ) + '" autocomplete="off" aria-label="Sök namn"></div>' : "") +
       (closed && !q ? '<p class="hint">' + esc(closed) + ", förskolan är stängd.</p>" : "") +
-      '<div id="people-list" data-pslide>' + list + '</div><p class="hint" id="people-none" hidden>Inget namn matchar.</p></section></div>';
+      '<div id="people-list" data-pslide>' + list + '</div><p class="hint" id="people-none" hidden>Inget namn matchar.</p>' +
+      (closed ? "" : '<button class="btn add-sub" data-act="subnew">Lägg till vikarie</button>') + "</section></div>";
   }
 
   function empText(p) {
@@ -2686,9 +2746,22 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<div class="mini-seg p-away" role="group" aria-label="Frånvaro"><button data-act="pabsent" data-w="" aria-pressed="' + !away + '">På plats</button>' +
       ABSENCE.map(function (a) { return '<button data-act="pabsent" data-w="' + a[0] + '" aria-pressed="' + (away === a[0]) + '">' + a[1] + "</button>"; }).join("") +
       '<button data-act="potherpop" aria-pressed="' + !!(away && !isAbsenceCode(away)) + '">Annat</button></div>' +
-      (line ? '<div class="row">' + line + "</div>" : "") + (ex && !away ? '<div class="extra-line">' + esc(ex) + "</div>" : "") + "</section>" +
+      (line ? '<div class="row">' + line + "</div>" : "") + (ex && !away ? '<div class="extra-line">' + esc(ex) + "</div>" : "") + subForBlock(p, t, away, sh) + "</section>" +
       weekBlock(p, ps.week, "pweek", true) +
       "</div></div>";
+  }
+
+  // In the sheet of someone who is away: their substitute, or a button to add one with their hours.
+  function subForBlock(p, t, away, sh) {
+    if (!away || closedDay(t)) return "";
+    var subs = dayEdit(t).subs, k = keyOf(p), out = "";
+    subs.forEach(function (x, i) {
+      if (x.for !== k) return;
+      out += '<button class="p-sub" data-act="subopen" data-i="' + i + '"><span class="ps-t"><strong>' + esc(x.name) + '</strong><span class="sub-tag">Vikarie</span><small>' + (x.time ? esc(dashes(x.time)) : "Ingen tid") + "</small></span>" + ICON.right + "</button>";
+    });
+    if (out) return out;
+    if (sh.kind !== "work") return "";
+    return '<button class="btn add-sub" data-act="subfor">Lägg till vikarie för ' + esc(p.name.split(" ")[0]) + "</button>";
   }
 
   // Settings: everyday choices on the first page, schedule and rules as rows that open their own page.
@@ -2753,23 +2826,27 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       out += '<section class="panel">';
       // The first time: what the app is for and the three steps, before the button.
       if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj Excel-filen med schemat.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
-      else if (DATA.people.length) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
+      else if (DATA.people.length && !state.pending) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
         "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Efter " + DATA.weeks + " veckor") + "</dd></dl>";
-      if (usingLocal && EMBEDDED.people.length) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
+      if (usingLocal && EMBEDDED.people.length && !state.pending) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
       if (state.pending) {
         var p = state.pending;
-        var info = state.pendingInfo || {}, layout = { grid: "dagarna som kolumner", rows: "dagarna som rader", list: "en rad per pass" }[info.kind];
-        out += (info.kind === "link" ? '<div class="msg ok">Schemat från länken har ' + p.people.length + " personer och " + p.weeks + (p.weeks === 1 ? " vecka." : " veckor.") + "</div>"
-          : '<div class="msg ok">Hittade ' + p.people.length + (p.people.length === 1 ? " person och " : " personer och ") + p.weeks + (p.weeks === 1 ? " vecka i " : " veckor i ") + esc(p.source) + (layout ? ", med " + layout : "") + ".</div>") +
-          '<div class="preview-names">' + p.people.map(function (x) { return '<span class="chip">' + esc(x.name) + "</span>"; }).join("") + "</div>" +
-          previewHtml(p) +
-          (info.notes && info.notes.length ? '<p class="hint">Text som inte är tider visas som den står: ' + info.notes.slice(0, 6).map(esc).join(", ") + (info.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
+        var info = state.pendingInfo || {};
+        // Only the names that differ from the schedule in use are worth reading through.
+        var oldKeys = DATA.people.map(keyOf), newNames = p.people.map(function (x) { return x.name; });
+        var added = DATA.people.length ? newNames.filter(function (n) { return oldKeys.indexOf(n) < 0; }) : [];
+        var gone = DATA.people.filter(function (x) { return newNames.indexOf(keyOf(x)) < 0; }).map(function (x) { return x.name; });
+        var nameList = function (l) { return l.slice().sort(function (x, y) { return x.localeCompare(y, "sv"); }).map(esc).join(", "); };
+        out += '<p class="pend-sum">' + p.people.length + (p.people.length === 1 ? " person och " : " personer och ") + p.weeks + (p.weeks === 1 ? " vecka" : " veckor") + (info.kind === "link" ? " från länken" : " i " + esc(p.source)) + ".</p>" +
           '<h3 class="pend-h">Vilken schemavecka är det nu?</h3><p class="hint">Vecka ' + isoWeek(today()) + " (" + weekRange(mondayOf(today())) + ").</p>" +
           '<div class="seg-ctl" role="group" aria-label="Schemavecka nu">' + (function () {
             var cw = rotOf(p, today()), b = "";
             for (var w = 0; w < p.weeks; w++) b += '<button data-act="pendweek" data-w="' + w + '" aria-pressed="' + (w === cw) + '">' + (w + 1) + "</button>";
             return b;
           })() + "</div>" +
+          (added.length ? '<p class="hint pend-note">Nya jämfört med nuvarande schema: ' + nameList(added) + ".</p>" : "") +
+          (gone.length ? '<p class="hint pend-note">Finns inte i den nya filen: ' + nameList(gone) + ".</p>" : "") +
+          (info.notes && info.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + info.notes.slice(0, 6).map(esc).join(", ") + (info.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
           '<div class="btn-row"><button class="btn primary" data-act="save"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara schemat") + '</button><button class="btn" data-act="cancel">Avbryt</button></div>';
       } else {
         out += '<div class="file-pick" id="drop"><label class="btn primary file-btn">' + (DATA.people.length ? "Välj ny Excel-fil" : "Välj Excel-fil") +
@@ -2825,22 +2902,6 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         "</ol></section>";
     }
     return out + "</div>";
-  }
-
-  // Week 1 for the first people in an uploaded file, to check it was read right before saving.
-  function previewHtml(data) {
-    var people = data.people.slice(0, 4), days = [];
-    for (var d = 0; d < 7; d++) if (d < 5 || people.some(function (p) { return parseShift(p.shifts[d]).kind !== "off"; })) days.push(d);
-    var head = '<tr><th></th>' + days.map(function (d) { return "<th><b>" + DAYS_SHORT[d] + "</b></th>"; }).join("") + "</tr>";
-    var body = people.map(function (p) {
-      return "<tr><th>" + esc(p.name) + "</th>" + days.map(function (d) {
-        var s = parseShift(p.shifts[d]);
-        if (s.kind === "work") return "<td><span>" + hhmm(s.ranges[0].s) + "</span><span>" + hhmm(s.ranges[s.ranges.length - 1].e) + "</span></td>";
-        if (s.kind === "note") return '<td class="note">' + esc(s.label.length > 6 ? s.label.slice(0, 5) + "." : s.label) + "</td>";
-        return '<td class="off">–</td>';
-      }).join("") + "</tr>";
-    }).join("");
-    return '<div class="group-label">Schemavecka 1, de första i filen</div><div class="fav-scroll"><table class="favs"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>";
   }
 
   function fmtStamp(iso) { var d = new Date(iso); if (isNaN(d)) return "–"; return d.getDate() + " " + MONTHS_LONG[d.getMonth()] + " " + d.getFullYear() + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
@@ -3492,7 +3553,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         var parsed = parseWorkbook(wb, file.name);
         if (!parsed) state.msg = { ok: false, text: "Hittade inget schema i " + file.name + ". Filen behöver en rubrikrad med veckodagar (Mån, Tis, Ons ...) och namnen i en egen kolumn. Se exemplet längre ner." };
         else {
-          state.pendingInfo = { kind: parsed.kind, notes: unreadNotes(parsed) };
+          state.pendingInfo = { notes: unreadNotes(parsed) };
           delete parsed.kind;
           state.pending = parsed;
         }
@@ -3876,21 +3937,54 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     else if (act === "subpast") {
       // A substitute from before: only the name is filled in; hours and department are chosen for today.
-      // Tapping the chosen name again clears it.
-      var pn2 = b.getAttribute("data-n");
-      state.reportForm = norm(state.reportForm.name || "") === norm(pn2) ? {} : { name: pn2 };
+      // Tapping the chosen name again clears it. In the popup the hours and the one replaced are kept.
+      var pn2 = b.getAttribute("data-n"), pf = subForm(), same = norm(pf.name || "") === norm(pn2);
+      if (state.subPop) pf.name = same ? "" : pn2;
+      else state.reportForm = same ? {} : { name: pn2 };
       render();
     }
     else if (act === "subtimeopen") { state.subTimePop = true; render(); }
     else if (act === "subtimeclose") { state.subTimePop = false; render(); }
-    else if (act === "subtimeclear") { state.reportForm.s = state.reportForm.e = null; state.subTimePop = false; render(); }
+    else if (act === "subtimeclear") { subForm().s = subForm().e = null; state.subTimePop = false; render(); }
     else if (act === "subtimeset") {
       var ts = wheelValue("wh-sh") * 60 + wheelValue("wh-sm"), te = wheelValue("wh-eh") * 60 + wheelValue("wh-em");
       if (te <= ts) { var t2 = ts; ts = te; te = t2; }
-      state.reportForm.s = ts; state.reportForm.e = te; state.subTimePop = false; buzz(); render();
+      subForm().s = ts; subForm().e = te; state.subTimePop = false; buzz(); render();
+    }
+    else if (act === "subdept") { subForm().dept = +b.getAttribute("data-i"); state.subDeptOpen = false; render(); }
+    else if (act === "subnew" || act === "subfor" || act === "subopen") {
+      var od2 = kolDay(), orec2 = dayEdit(od2), me2 = personByName(state.profile), nf = { dept: me2 ? deptOf(me2) : null }, oi2 = null;
+      if (act === "subopen") {
+        oi2 = +b.getAttribute("data-i"); var ox = orec2.subs[oi2]; if (!ox) return;
+        var ot = parseShift(ox.time || "");
+        nf = { name: ox.name, dept: ox.dept == null ? null : ox.dept, for: ox.for || "" };
+        if (ot.kind === "work") { nf.s = ot.ranges[0].s; nf.e = ot.ranges[ot.ranges.length - 1].e; }
+      } else if (act === "subfor" && state.person) {
+        // The one who is away: their hours and department are filled in.
+        var fp = personByName(state.person.name), fs = fp ? shiftOn(fp, od2) : null;
+        if (!fp) return;
+        nf = { dept: deptOf(fp), for: keyOf(fp) };
+        if (fs && fs.kind === "work") { nf.s = fs.ranges[0].s; nf.e = fs.ranges[fs.ranges.length - 1].e; }
+      }
+      state.subPop = { i: oi2, f: nf }; state.reportErr = null; render();
+      if (act !== "subopen") { var sni = document.getElementById("subp-name"); if (sni) sni.focus(); }
+    }
+    else if (act === "subpopclose") { state.subPop = null; state.subTimePop = false; render(); }
+    else if (act === "subforpick") { state.subPop.f.for = b.getAttribute("data-k"); render(); }
+    else if (act === "subsave" || act === "subremove") {
+      var sd2 = kolDay(), sr2 = dayEdit(sd2), sn2 = { absent: sr2.absent, subs: sr2.subs.slice(), note: sr2.note, title: sr2.title }, sp2 = state.subPop, sf2 = sp2.f;
+      if (act === "subremove") sn2.subs.splice(sp2.i, 1);
+      else {
+        var nm2 = (sf2.name || "").trim();
+        if (!nm2) { var ni2 = document.getElementById("subp-name"); if (ni2) ni2.focus(); return; }
+        var ns2 = { name: nm2.slice(0, 40), time: sf2.s != null ? hhmm(sf2.s) + "–" + hhmm(sf2.e) : "", dept: sf2.dept == null ? null : sf2.dept };
+        if (sf2.for) ns2.for = sf2.for;
+        if (sp2.i != null) sn2.subs[sp2.i] = ns2; else sn2.subs.push(ns2);
+        rememberSub(ns2);
+      }
+      state.subPop = null; state.subTimePop = false; state.reportCopied = false; buzz(); writeDay(sd2, sn2);
     }
     else if (act === "subdeptopen") { state.subDeptOpen = !state.subDeptOpen; render(); }
-    else if (act === "subdept") { state.reportForm.dept = +b.getAttribute("data-i"); state.subDeptOpen = false; render(); }
     else if (act === "rfold") { toggleFold(b); }
     else if (act === "rtextedit" || act === "rtextreset") {
       var ed = addDays(today(), state.peopleOff);
@@ -4018,6 +4112,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       return;
     }
     if (e.target.id === "sub-name") { state.reportForm.name = e.target.value; return; }
+    if (e.target.id === "subp-name") { if (state.subPop) state.subPop.f.name = e.target.value; return; }
     if (e.target.id === "abs-other") { state.absOther = e.target.value; return; }
     if (e.target.id === "abs-q") { state.absQ = e.target.value; filterList(state.absQ, "#abs-list", "abs-none"); return; }
     if (e.target.id === "fav-q") { state.favQ = e.target.value; filterList(state.favQ, "#fav-list", "fav-none"); return; }
@@ -4027,6 +4122,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   app.addEventListener("keydown", function (e) {
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.classList && e.target.classList.contains("wheel")) { e.preventDefault(); e.target.scrollTop += (e.key === "ArrowDown" ? 1 : -1) * WHEEL_ROW; return; }
     if (e.key === "Escape" && state.subTimePop) { state.subTimePop = false; render(); return; }
+    if (e.key === "Escape" && state.subPop) { state.subPop = null; render(); return; }
     if (e.key === "Escape" && state.otherPop) { state.otherPop = null; render(); return; }
     if (e.key === "Escape" && state.absPop) { state.absPop = false; render(); return; }
     if (e.key === "Escape" && state.report) { state.report = false; render(); return; }
