@@ -11,7 +11,7 @@
 <body>
 <title>Schemapp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style id="app-style">
 /* Layout: one narrow column (max 34rem), plum header band, bottom tab bar; works down to the ~300px cover screen of a flip phone */
 /* Palette: plum #331B3F (ink, header, actions), sage #ACC7B4 (highlights), ochre #E3A33B (accent: now, today, live) */
@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; }
 @keyframes sk-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
 
-main { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: calc(var(--nav-h) + 24px); overflow-x: clip; }
+main { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: calc(var(--nav-h) + 44px); overflow-x: clip; }
 main .wrap { display: flex; flex-direction: column; gap: var(--space-section); padding-block: 4px 8px; }
 .view, .slide-body { display: flex; flex-direction: column; gap: var(--space-section); }
 .week-sec { display: flex; flex-direction: column; gap: var(--space-inner); }
@@ -210,7 +210,7 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 .favs thead th.cur { border-radius: 8px 8px 0 0; }
 .favs thead th.cur b { color: inherit; }
 .favs tbody tr:last-child .cur { border-radius: 0 0 8px 8px; }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; font-size: var(--fs-sm); }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: var(--fs-sm); }
 .chip.me { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .chip em { font-style: normal; color: var(--warn); margin-left: 4px; }
 .group-label { font-size: var(--fs-md); color: var(--ink); font-weight: 600; margin-bottom: 6px; }
@@ -234,7 +234,17 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 .theme-btn svg { width: 22px; height: 22px; stroke: currentColor; }
 .seg-ctl button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .drop { position: relative; border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px 14px; text-align: center; color: var(--muted); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop.over, .file-pick.over { border-color: var(--accent); background: var(--accent-soft); }
+.file-pick { display: flex; flex-direction: column; align-items: stretch; gap: 6px; border-radius: 12px; }
+.file-btn { position: relative; width: 100%; min-height: 52px; font-size: var(--fs-md); }
+.file-btn input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.file-btn:focus-within { outline: 2px solid var(--hl); outline-offset: 2px; }
+.file-pick .hint { text-align: center; }
+.link-btn { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: var(--fs-sm); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lead { font-size: var(--fs-md); }
+.steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: var(--fs-sm); }
+.share-sched { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; margin-top: 6px; border-top: 1px solid var(--line); }
+.view.settings.first .sec-head h2 { font-size: var(--fs-xl); }
 .drop input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; z-index: 1; }
 .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .msg { border-radius: 10px; padding: 10px 12px; font-size: var(--fs-sm); }
@@ -341,7 +351,9 @@ a.btn { text-decoration: none; color: var(--ink); }
 /* Bottom sheet: grab handle, slides in, can be dragged down */
 .sheet-grab { display: grid; place-items: center; height: 22px; margin-bottom: -6px; cursor: grab; touch-action: none; }
 .sheet-grab span { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
-.sheet { will-change: transform; overflow-x: hidden; }
+.sheet { will-change: transform; overflow-x: hidden; overscroll-behavior: contain; }
+html.lock { overflow: hidden; }
+.plan-pop, .abs-list { overscroll-behavior: contain; }
 
 /* Settings: rows that open a page each, large enough to tap */
 .set-list { list-style: none; margin: 0; padding: 0; }
@@ -378,7 +390,7 @@ a.btn { text-decoration: none; color: var(--ink); }
 .day-nav { position: relative; display: flex; align-items: center; gap: 4px; margin-top: calc(var(--space-inner) - var(--space-section)); }
 /* The date slides with a swipe and fades out before it reaches the arrows. */
 .day-nav .dn-mid { flex: 1; min-width: 0; overflow: hidden; }
-.day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+.day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 .day-nav .dn-label { display: block; text-align: center; white-space: nowrap; font-weight: 600; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
 .day-nav .dn-arrow { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--accent-soft); cursor: pointer; }
 .day-nav .dn-arrow svg { width: 16px; height: 16px; stroke: var(--ink); }
@@ -386,7 +398,32 @@ a.btn { text-decoration: none; color: var(--ink); }
 .head-tools { display: flex; align-items: center; gap: 6px; }
 .kol-head { flex-wrap: wrap; row-gap: 8px; }
 .kol-head .head-tools { margin-left: auto; }
-.report-btn { width: 40px; height: 40px; }
+.kol-head { flex-wrap: nowrap; }
+.plain-ic { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.plain-ic svg { width: 22px; height: 22px; stroke: var(--ink); }
+.plain-ic:active, .plain-ic[aria-pressed="true"] { background: var(--accent-soft); }
+.plain-ic.with-text { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.plain-ic.with-text svg { width: 20px; height: 20px; }
+.view-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 12px; background: var(--accent-soft); margin-top: calc(var(--space-inner) - var(--space-section)); }
+.view-seg button { height: 38px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; }
+.view-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(23, 13, 28, 0.2); }
+.report-btn { width: auto; min-width: 40px; height: 40px; padding: 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.report-btn .rb-t { display: none; }
+@media (min-width: 420px) { .report-btn .rb-t { display: inline; } }
+.head-ic { width: 40px; height: 40px; }
+.head-ic svg { width: 19px; height: 19px; }
+.head-ic[aria-pressed="true"] { background: var(--accent); }
+.head-ic[aria-pressed="true"] svg { stroke: var(--accent-ink); }
+.dn-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dn-col .dn-mid { width: 100%; }
+.dn-time { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; cursor: pointer; }
+.dn-time svg { width: 12px; height: 12px; stroke: currentColor; }
+.dn-time:active { background: var(--accent-soft); }
+.tp-sort { display: flex; flex-direction: column; gap: 6px; }
+.tp-sort .mini-seg { height: 40px; }
+.tp-sort .mini-seg button { flex: 1; }
+.plist li.is-now .prow { box-shadow: inset 3px 0 0 var(--live); border-radius: 0 10px 10px 0; }
+.plist li.me.is-now .prow { border-radius: 0 10px 10px 0; }
 .report-btn svg { width: 20px; height: 20px; }
 .time-pick { display: flex; align-items: center; gap: 8px; }
 .time-btn { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
@@ -412,14 +449,22 @@ a.btn { text-decoration: none; color: var(--ink); }
 .wheels.small .wv, .wheels.small .wsep { font-size: 1.5rem; }
 .sub-time { flex: none; min-height: 44px; padding: 0 10px 0 12px; }
 .sub-time .tp-v { white-space: nowrap; }
-.rp-past { display: flex; flex-direction: column; gap: 6px; }
+.rp-past { display: flex; flex-direction: column; gap: 2px; }
+.rp-pastlist { margin-top: -2px; }
+.rp-dd { display: flex; flex-direction: column; }
+.rp-dd-btn { min-height: 44px; }
+.rp-dd-btn svg { transition: transform 0.15s; }
+.rp-dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rp-dd-btn[aria-expanded="true"] { border-radius: 12px 12px 0 0; }
+.rp-dd-list { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; padding: 0 10px; background: var(--surface); }
 .mini-seg.p-away { margin: 4px 0 2px; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
 .p-away button { height: 38px; padding: 0 8px; white-space: nowrap; }
 .p-big.away { color: var(--warn); }
 .other-in { font: inherit; font-size: 1rem; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
 .other-hints { gap: 6px; }
 /* Daily report */
-.sheet.report { max-height: 92%; }
+.sheet.report { max-height: 92%; background: var(--bg); }
+.sheet.report .rp-bar { background: var(--bg); }
 .rp-sec { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .rp-sec h4 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
 .rp-list { list-style: none; margin: 0; padding: 0; }
@@ -433,12 +478,15 @@ a.btn { text-decoration: none; color: var(--ink); }
 .rp-first { border-top: 0; padding-top: 0; }
 .home-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 16px; margin-top: calc(var(--space-inner) - var(--space-section)); border-radius: var(--radius); border: 0; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: var(--fs-md); cursor: pointer; box-shadow: 0 1px 2px rgba(51, 27, 63, 0.06); }
 .home-link svg { width: 16px; height: 16px; stroke: var(--muted); }
-.rp-preview { position: relative; max-height: 150px; overflow: hidden; }
-.rp-preview:not(.full)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: linear-gradient(transparent, var(--bg)); }
-.rp-preview.full { max-height: none; }
 .rp-more { align-self: flex-start; }
+.rp-edit { width: 100%; font: inherit; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
 .rp-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink); cursor: pointer; }
-.rp-fold svg { width: 16px; height: 16px; stroke: var(--muted); transition: transform 0.15s; }
+.rp-fold svg { width: 16px; height: 16px; stroke: var(--muted); transition: transform 0.15s; flex: none; }
+.rp-fold > span:first-child { flex: none; }
+.rp-sum { flex: 1; min-width: 0; margin: 0 8px 0 12px; text-align: right; font-weight: 400; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
+.rp-body > .btn, .rp-body > .rp-same { align-self: flex-start; }
+.rp-sec:has(> .rp-fold) { gap: 4px; padding-top: 4px; }
 .rp-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
 .rp-bar { position: sticky; bottom: 0; margin: 4px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) -20px; padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); }
 .rp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -446,10 +494,10 @@ a.btn { text-decoration: none; color: var(--ink); }
 .rp-same { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .rp-scope { align-self: flex-start; height: 40px; }
 .rp-note { width: 100%; font: inherit; font-size: 1rem; line-height: 1.4; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
-.rp-preview { font-size: var(--fs-sm); line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.rp-preview { font-size: var(--fs-sm); line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
 .rp-preview b { font-weight: 700; }
 .rp-copy { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.rp-text { width: 100%; font: inherit; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+.rp-text { width: 100%; font: inherit; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
 .abs-pop { max-height: 80vh; }
 .abs-why { height: 40px; }
 .mini-seg.abs-why { height: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -598,6 +646,343 @@ button, [data-act] { -webkit-tap-highlight-color: transparent; }
 
 button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
+
+/* ---------- Mitt schema: glass tiles over coloured shapes ---------- */
+:root { --g-tile: rgba(255, 255, 255, 0.55); --g-edge: rgba(255, 255, 255, 0.8); --g-sun: linear-gradient(160deg, rgba(250, 216, 110, 0.7), rgba(243, 186, 79, 0.58)); --g-sage: linear-gradient(160deg, rgba(190, 216, 197, 0.68), rgba(150, 186, 162, 0.58));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.86), rgba(51, 27, 63, 0.84) 60%, rgba(38, 20, 48, 0.86)); --g-team: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
+  --g-page: linear-gradient(180deg, #f7f2e9 0%, #eef3ef 55%, #efeaf4 100%); --g-shape: 1; --g-ink: #331b3f; --g-sheet: rgba(250, 248, 244, 0.86); --font-fun: "Bricolage Grotesque", var(--font-display); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(232, 176, 77, 0.34), rgba(200, 140, 50, 0.26)); --g-sage: linear-gradient(160deg, rgba(172, 199, 180, 0.3), rgba(120, 160, 135, 0.22));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.8), rgba(45, 24, 56, 0.8)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); } }
+:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(232, 176, 77, 0.34), rgba(200, 140, 50, 0.26)); --g-sage: linear-gradient(160deg, rgba(172, 199, 180, 0.3), rgba(120, 160, 135, 0.22));
+  --g-hero: linear-gradient(140deg, rgba(84, 46, 102, 0.8), rgba(45, 24, 56, 0.8)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); }
+.bg-shapes { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--g-page); pointer-events: none; }
+.bg-move { position: absolute; inset: 0; transform: translateY(calc(var(--py, 0) * -0.4px)); will-change: transform; opacity: var(--g-shape); }
+.bg-move span { position: absolute; display: block; filter: blur(44px); }
+.bg-move .s1 { right: -70px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: #f3c74f; }
+.bg-move .s2 { left: -60px; top: 380px; width: 220px; height: 220px; border-radius: 48px; transform: rotate(18deg); background: #c9b6e4; }
+.bg-move .s3 { right: -50px; top: 640px; width: 200px; height: 200px; border-radius: 50%; background: #acc7b4; }
+.bg-move .s4 { left: 40px; top: 900px; width: 160px; height: 160px; border-radius: 40px; transform: rotate(-12deg); background: #f2a48a; }
+@media (prefers-reduced-motion: reduce) { .bg-move { transform: none; } }
+.home2 { display: flex; flex-direction: column; gap: 12px; color: var(--g-ink); }
+.home2 svg { stroke: currentColor; flex: none; }
+.glass, .h2-tile, .h2-hero { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); }
+.glass { background: var(--g-tile); }
+.h2-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 4px 2px; }
+.h2-title { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.h2-head h1 { margin: 0; font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.h2-sub { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
+.h2-sub svg { width: 16px; height: 16px; }
+.h2-me { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-size: 1.25rem; font-weight: 800; color: var(--g-ink); background: var(--g-tile); border: 1px solid var(--g-edge); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer; }
+.h2-hero { background: var(--g-hero); color: #fff; border-radius: 26px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; border-color: rgba(255, 255, 255, 0.14); }
+.h2-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.h2-label { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #acc7b4; }
+.h2-label svg { width: 28px; height: 28px; }
+.h2-side { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+.h2-big { font-family: var(--font-fun); font-size: clamp(2.4rem, 13vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; white-space: nowrap; }
+.h2-big.multi { font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; }
+.h2-big.off { white-space: normal; }
+.h2-info { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); margin-top: 4px; }
+.h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
+.h2-seg span { display: block; height: 100%; background: #acc7b4; }
+.h2-now { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #f3c74f; }
+.h2-axis { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 600; color: rgba(255, 255, 255, 0.8); margin-top: -6px; }
+.nw { white-space: nowrap; }
+.h2-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.h2-tile { min-height: 172px; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; color: var(--g-ink); text-align: left; font: inherit; overflow: hidden; min-width: 0; }
+.h2-tile.wide { grid-column: span 2; min-height: 0; }
+.h2-th { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 700; min-width: 0; }
+.h2-th svg { width: 28px; height: 28px; }
+.h2-th > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A day name that slides when swiping stays inside its own space: it never passes over the icon or the bars. */
+.h2-clip { display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.h2-clip.moving { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); }
+/* Let the day name travel out to the tile's edge (into its padding), fading on the way. */
+.h2-oc .h2-clip { margin-right: -14px; padding-right: 14px; margin-left: -44px; padding-left: 44px; position: relative; z-index: 0; text-align: right; }
+.h2-oc .h2-clip.moving { -webkit-mask-image: linear-gradient(90deg, transparent 6px, #000 46px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(90deg, transparent 6px, #000 46px, #000 calc(100% - 20px), transparent 100%); }
+/* The door sits on a small solid tile, so the day name can slide in under it and fade there. */
+.h2-icbg { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -4px; border-radius: 12px; background: #c3d9ca; }
+:root[data-theme="dark"] .h2-icbg { background: #37343a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .h2-icbg { background: #37343a; } }
+.h2-day .h2-clip { margin-left: -16px; padding-left: 16px; }
+.h2-clip > span { display: inline-block; }
+.h2-day > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.h2-next { background: var(--g-sun); cursor: pointer; }
+.h2-times { display: flex; flex-direction: column; font-family: var(--font-fun); font-size: 2.1rem; font-weight: 800; line-height: 1; }
+.h2-times .end { padding-left: 16px; }
+.h2-when { font-size: var(--fs-md); font-weight: 600; margin-top: -4px; }
+.h2-none { font-weight: 600; }
+.h2-more { display: flex; align-items: center; gap: 4px; margin-top: auto; font-size: var(--fs-sm); font-weight: 700; }
+.h2-more svg { width: 16px; height: 16px; }
+.h2-oc { background: var(--g-sage); }
+.h2-oc .oc-body { display: flex; flex-direction: column; gap: 8px; }
+.h2-ocrow { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.h2-ocrow .k { font-size: var(--fs-sm); font-weight: 600; }
+.h2-ocrow .n { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.h2-bars { display: flex; gap: 5px; margin-top: auto; flex: none; }
+.h2-bars span { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.3; transition: width 0.2s; }
+.h2-bars span.on { width: 20px; opacity: 1; }
+.h2-link { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; font: inherit; font-weight: 700; color: var(--g-ink); cursor: pointer; }
+.h2-link span { flex: 1; text-align: left; }
+.h2-link svg { width: 22px; height: 22px; }
+.h2-link svg:last-child { width: 16px; height: 16px; }
+.h2-team { background: var(--g-team); border-radius: 22px; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.h2-team .h2-bars { margin-top: 0; }
+.h2-day { font-size: var(--fs-md); font-weight: 700; padding-top: 2px; }
+.h2-team .fav-day { list-style: none; margin: 0; padding: 0; }
+.h2-team .fav-day li { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; border-top: 1px solid var(--line); }
+.h2-team .fav-day li:first-child { border-top: 0; }
+.h2-team .fd-n { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h2-team .fd-you { font-weight: 500; color: var(--muted); }
+.h2-team .fd-t { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h2-team .fd-t.off, .h2-team .fd-t.note { color: var(--muted); font-weight: 500; }
+.fd-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-weight: 800; color: #331b3f; }
+.fd-i.c0 { background: #acc7b4; } .fd-i.c1 { background: #f3c74f; } .fd-i.c2 { background: #c9b6e4; } .fd-i.c3 { background: #f2a48a; }
+.fd-i.cme { background: #331b3f; color: #fff; }
+:root[data-theme="dark"] .fd-i.cme { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-i.cme { background: #acc7b4; color: #331b3f; } }
+.glass-sheet { background: var(--surface); }
+.glass-sheet .sheet-in { position: relative; }
+.glass-close { position: absolute; top: 0; right: max(16px, env(safe-area-inset-right, 0px)); z-index: 1; }
+.glass-sheet .week-sec .sec-head { padding-right: 52px; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-sheet { background: var(--g-sheet); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+}
+/* Bottom menu: frosted glass; icons only, the current tab also named. */
+nav.tabs { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-tile); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); padding: 6px; max-width: calc(34rem - 8px); margin: 0 auto; }
+nav.tabs .wrap { display: flex; gap: 6px; height: auto; padding: 0; max-width: none; position: relative; }
+nav.tabs .tab-ind { position: absolute; left: 0; top: 0; height: 52px; width: var(--tab-w, 0); transform: translateX(var(--tab-x, 0)); opacity: var(--tab-o, 0); border-radius: 16px; background: rgba(51, 27, 63, 0.82); }
+nav.tabs button { position: relative; z-index: 1; }
+nav.tabs button { flex: 1; flex-direction: row; gap: 8px; height: 52px; border-radius: 16px; color: var(--g-ink); }
+nav.tabs button[aria-current="page"] { flex: 1.7; color: #fff; font-size: var(--fs-md); font-weight: 700; }
+nav.tabs button[aria-current="page"]::before { content: none; }
+nav.tabs button[aria-current="page"] span { font-size: var(--fs-md); }
+nav.tabs svg { width: 28px; height: 28px; }
+:root[data-theme="dark"] nav.tabs button[aria-current="page"] { color: #331b3f; }
+:root[data-theme="dark"] nav.tabs .tab-ind { background: #acc7b4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabs button[aria-current="page"] { color: #331b3f; } :root:not([data-theme="light"]) nav.tabs .tab-ind { background: #acc7b4; } }
+@media (prefers-reduced-motion: no-preference) {
+  nav.tabs .tab-ind { transition: transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s; }
+  nav.tabs button { transition: flex-grow 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), color 0.2s; }
+  nav.tabs .still .tab-ind, nav.tabs .still button { transition: none; }
+  nav.tabs button[aria-current="page"] span { animation: tab-label 0.35s ease-out; }
+  @keyframes tab-label { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  nav.tabs button[aria-current="page"] svg { animation: tab-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes tab-pop { 0% { transform: scale(0.7); } 100% { transform: none; } }
+  .view.enter-r { animation: view-r 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .view.enter-l { animation: view-l 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes view-r { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+  @keyframes view-l { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tiles and rows give a little when pressed. */
+  .h2-tile, .h2-link, .h2-me, .h2-team .fav-day li, .week li, .wk-row { transition: transform 0.15s ease; }
+  .h2-next:active, .h2-link:active, .h2-me:active { transform: scale(0.96); }
+  .h2-team .fav-day li:active, .week li:active, .wk-row:active { transform: scale(0.98); }
+  /* The days of the week come in one after another when the week opens. */
+  .rows-in .wk-row { animation: row-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .rows-in .wk-row:nth-child(1) { animation-delay: 0.14s; } .rows-in .wk-row:nth-child(2) { animation-delay: 0.18s; }
+  .rows-in .wk-row:nth-child(3) { animation-delay: 0.22s; } .rows-in .wk-row:nth-child(4) { animation-delay: 0.26s; }
+  .rows-in .wk-row:nth-child(5) { animation-delay: 0.3s; } .rows-in .wk-row:nth-child(6) { animation-delay: 0.34s; }
+  .rows-in .wk-row:nth-child(7) { animation-delay: 0.38s; }
+  @keyframes row-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  /* Sheets that slide up: their content follows a moment later. */
+  .sheet.in .sheet-in > * { animation: row-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0.08s; }
+}
+
+/* The week sheet in the Mitt schema look */
+.wk-sheet { display: flex; flex-direction: column; gap: 10px; color: var(--g-ink); }
+.wk-head { padding-right: 52px; }
+.wk-head h2 { margin: 0; font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.wk-sub { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; }
+.wk-bars { margin-top: 0; }
+.wk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wk-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 20px; background: var(--g-tile); border: 1px solid var(--g-edge); cursor: pointer; }
+.wk-row.past > * { opacity: 0.6; }
+.wk-row.is-now { background: rgba(51, 27, 63, 0.84); color: #fff; border-color: transparent; }
+.wk-chip { flex: none; width: 52px; height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #331b3f; }
+.wk-chip span { font-size: var(--fs-xs); font-weight: 700; }
+.wk-chip b { font-family: var(--font-fun); font-size: 1.25rem; font-weight: 800; line-height: 1; }
+/* One colour per weekday: Mån grön, Tis blå, Ons vit, Tor brun, Fre gul (helg lila och korall). */
+.wk-chip.wd0 { background: #acc7b4; } .wk-chip.wd1 { background: #9fc6e0; } .wk-chip.wd2 { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(51, 27, 63, 0.14); } .wk-chip.wd3 { background: #c9a27e; } .wk-chip.wd4 { background: #f3c74f; } .wk-chip.wd5 { background: #c9b6e4; } .wk-chip.wd6 { background: #f2a48a; }
+.wk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wk-time { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-row.off .wk-time { font-weight: 600; opacity: 0.75; }
+.wk-hrs { font-size: var(--fs-sm); font-weight: 600; opacity: 0.8; white-space: nowrap; }
+.wk-track { position: relative; height: 8px; border-radius: 4px; background: rgba(51, 27, 63, 0.1); }
+.wk-track span { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #331b3f; }
+.wk-row.is-now .wk-track { background: rgba(255, 255, 255, 0.2); }
+.wk-row.is-now .wk-track span { background: #acc7b4; }
+.wk-line { font-size: var(--fs-sm); font-weight: 600; }
+.wk-sum { display: flex; align-items: center; gap: 8px; padding: 2px 4px; font-size: var(--fs-md); font-weight: 600; }
+.wk-sum svg { width: 20px; height: 20px; stroke: currentColor; }
+.wk-sum span:last-child { margin-left: auto; }
+.wk-back { align-self: flex-start; }
+:root[data-theme="dark"] .wk-track { background: rgba(255, 255, 255, 0.12); } :root[data-theme="dark"] .wk-track span { background: #efe9f1; }
+:root[data-theme="dark"] .wk-row.is-now { background: #acc7b4; color: #331b3f; } :root[data-theme="dark"] .wk-row.is-now .wk-track { background: rgba(51, 27, 63, 0.15); } :root[data-theme="dark"] .wk-row.is-now .wk-track span { background: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wk-track { background: rgba(255, 255, 255, 0.12); } :root:not([data-theme="light"]) .wk-track span { background: #efe9f1; }
+  :root:not([data-theme="light"]) .wk-row.is-now { background: #acc7b4; color: #331b3f; } :root:not([data-theme="light"]) .wk-row.is-now .wk-track { background: rgba(51, 27, 63, 0.15); } :root:not([data-theme="light"]) .wk-row.is-now .wk-track span { background: #331b3f; } }
+
+/* Vem är du? in the Mitt schema look */
+.pick2 { gap: 12px; color: var(--g-ink); }
+.freeze { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+main { position: relative; z-index: 1; }
+.pick2 .h2-head h1 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.pick2 .h2-sub { font-weight: 500; }
+.pick2 .h2-me svg { width: 18px; height: 18px; stroke: currentColor; }
+.pick2 .glass { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); background: var(--g-team); }
+.pick-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; }
+.pick-search svg { width: 20px; height: 20px; stroke: currentColor; flex: none; }
+.pick-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1rem; color: var(--g-ink); outline: none; min-height: 48px; }
+.pick-search:focus-within { box-shadow: 0 0 0 2px var(--g-ink); }
+.pick2 .plist { list-style: none; margin: 0; padding: 4px 12px; border-radius: 22px; }
+.pick2 .plist li + li { border-top: 1px solid var(--line); }
+.pick2 .prow { min-height: 56px; padding: 8px 0; border-radius: 0; color: var(--g-ink); font: inherit; }
+.pick2 .prow .pn { font-size: 1rem; font-weight: 600; }
+.pick2 .prow .cur-l { font-weight: 700; color: var(--g-ink); }
+.pick2 .prow:active { background: none; }
+
+/* Kollegor in the Mitt schema look */
+.kol2 { color: var(--g-ink); }
+.kol2 .kol-head h2 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.kol2 .view-seg, .kol2 .day-nav, .kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist, .kol2 .tools .search { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--g-edge); }
+.kol2 .view-seg { background: var(--g-tile); border-radius: 18px; padding: 5px; gap: 5px; }
+.kol2 .view-seg button { border-radius: 14px; background: none; color: var(--g-ink); border: 0; }
+.kol2 .view-seg button[aria-pressed="true"] { background: rgba(51, 27, 63, 0.84); color: #fff; }
+.kol2 .day-nav { background: var(--g-sun); border-radius: 22px; padding: 8px; }
+.kol2 .dn-label { font-family: var(--font-fun); font-weight: 800; font-size: var(--fs-lg); color: var(--g-ink); }
+.kol2 .dn-time { color: var(--g-ink); font-weight: 600; }
+.kol2 .dn-arrow { background: rgba(255, 255, 255, 0.45); border: 0; color: var(--g-ink); border-radius: 14px; }
+.kol2 .dn-arrow svg { stroke: currentColor; }
+/* The date may travel all the way out under the arrows, fading as it passes them, instead of stopping at their edge. */
+.kol2 .day-nav .dn-arrow { position: relative; z-index: 1; background: #fbe9b0; }
+:root[data-theme="dark"] .kol2 .day-nav .dn-arrow { background: #3d2c33; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kol2 .day-nav .dn-arrow { background: #3d2c33; } }
+.kol2 .day-nav .dn-col { margin: 0 -44px; position: relative; z-index: 0; }
+.kol2 .day-nav .dn-mid.moving { -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 52px, #000 calc(100% - 52px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, transparent 4px, #000 52px, #000 calc(100% - 52px), transparent calc(100% - 4px)); }
+.kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist { background: var(--g-team); border-radius: 22px; padding: 12px 14px 4px; overflow: hidden; }
+.kol2 #people-list { display: flex; flex-direction: column; gap: 12px; }
+.kol2 .people-sec { margin-top: calc(var(--space-inner) - var(--space-section)); }
+.kol2 .pgroup .sec-head h2 { font-size: var(--fs-md); font-weight: 700; }
+.kol2 .pgroup .sec-head .sub { color: var(--g-ink); font-weight: 600; }
+.kol2 .plist li + li { border-top: 1px solid var(--line); }
+.kol2 .plist li .prow, .kol2 .plist li.me .prow, .kol2 .plist li.is-now .prow { background: none; box-shadow: none; border-radius: 0; color: var(--g-ink); min-height: 52px; padding: 6px 0; gap: 12px; }
+.kol2 .plist li.me .prow .pn small, .kol2 .plist li.me .prow .pt { color: inherit; }
+.kol2 .prow .pn { font-size: 1rem; font-weight: 600; }
+.kol2 .prow .pt { font-size: var(--fs-md); }
+.kol2 .prow .pt.now, .kol2 .prow .pt.work { color: var(--g-ink); font-weight: 600; }
+.kol2 .prow .fd-i { width: 34px; height: 34px; font-size: var(--fs-sm); }
+.kol2 .plist li.subst .prow { background: var(--sub-soft); border-radius: 12px; margin: 2px -8px; padding: 6px 8px; width: calc(100% + 16px); box-shadow: inset 3px 0 0 var(--sub); }
+.fd-i.sub-i { background: var(--sub); color: var(--surface); }
+.kol2 .tools .search { background: var(--g-tile); border-radius: 18px; color: var(--g-ink); }
+:root[data-theme="dark"] .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root[data-theme="dark"] .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kol2 .view-seg button[aria-pressed="true"] { background: #acc7b4; color: #331b3f; } :root:not([data-theme="light"]) .kol2 .dn-arrow { background: rgba(255, 255, 255, 0.1); } }
+
+/* Dagsrapport in the Mitt schema look: glass sheet, each part a tile of its own */
+.glass-report { color: var(--g-ink); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sheet.glass-report { background: var(--g-sheet); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  .sheet.glass-report .rp-bar { background: var(--g-sheet); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-top-color: var(--g-edge); }
+}
+.glass-report .sheet-head h3 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.glass-report .sheet-head .sub { color: var(--g-ink); font-weight: 600; }
+.glass-report .rp-sec { border: 1px solid var(--g-edge); border-top: 1px solid var(--g-edge); border-radius: 20px; background: var(--g-team); padding: 12px 14px; }
+.glass-report .sheet-in { gap: 10px; }
+.glass-report .rp-sec:has(> .rp-fold) { padding: 4px 14px; }
+.glass-report .rp-fold { min-height: 52px; color: var(--g-ink); font-weight: 700; }
+.glass-report .rp-fold svg { stroke: currentColor; }
+.rp-ft { display: flex; align-items: center; gap: 10px; flex: none; }
+.rp-ft svg { width: 24px !important; height: 24px !important; stroke: currentColor; transform: none !important; }
+.glass-report .rp-sum { color: var(--g-ink); opacity: 0.75; font-weight: 500; }
+.glass-report .rp-sec h4 { font-size: var(--fs-md); font-weight: 700; }
+.glass-report .rp-form input, .glass-report .rp-note, .glass-report .rp-edit, .glass-report .other-in, .glass-report .rp-preview, .glass-report .time-btn, .glass-report .rp-dd-btn { border-radius: 14px; border-color: var(--g-edge); }
+.glass-report .rp-preview { background: var(--surface); }
+.glass-report .rp-list li + li { border-top: 1px solid var(--line); }
+.glass-report .btn { border-radius: 14px; }
+.glass-report .btn.primary { background: rgba(51, 27, 63, 0.86); border-color: transparent; color: #fff; }
+:root[data-theme="dark"] .glass-report .btn.primary { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glass-report .btn.primary { background: #acc7b4; color: #331b3f; } }
+
+/* Inställningar in the Mitt schema look */
+.settings { color: var(--g-ink); }
+.settings > .sec-head h2 { font-family: var(--font-fun); font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.settings .panel { border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-team); padding: 16px 16px 8px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.settings .panel + .panel { margin-top: 12px; }
+.view.settings > .sec-head { margin-bottom: 10px; }
+.settings .panel h3 { font-size: var(--fs-md); font-weight: 700; }
+.settings .set-row { color: var(--g-ink); }
+.settings .set-row .sr-t { font-weight: 600; }
+.settings .set-row .sr-v, .settings .si-s, .settings .panel .hint { color: var(--g-ink); opacity: 0.75; }
+.settings .set-row svg { stroke: currentColor; }
+.settings .set-row:active { background: none; }
+.settings .si-t { font-weight: 600 !important; }
+.settings .mini-seg { background: rgba(51, 27, 63, 0.08); border-radius: 14px; }
+.settings .mini-seg button { color: var(--g-ink); border-radius: 11px; }
+.settings .mini-seg button[aria-pressed="true"], .settings .seg-ctl button[aria-pressed="true"] { background: rgba(51, 27, 63, 0.86); border-color: transparent; color: #fff; }
+.settings .seg-ctl button { border-radius: 14px; border-color: var(--g-edge); background: var(--g-tile); color: var(--g-ink); }
+.settings .btn { border-radius: 14px; border-color: var(--g-edge); background: var(--g-tile); color: var(--g-ink); }
+.settings .btn.primary { background: rgba(51, 27, 63, 0.86); color: #fff; border-color: transparent; }
+.settings .back-btn { color: var(--g-ink); }
+:root[data-theme="dark"] .settings .mini-seg { background: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .settings .mini-seg button[aria-pressed="true"], :root[data-theme="dark"] .settings .seg-ctl button[aria-pressed="true"], :root[data-theme="dark"] .settings .btn.primary { background: #acc7b4; color: #331b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .settings .mini-seg { background: rgba(255, 255, 255, 0.08); }
+  :root:not([data-theme="light"]) .settings .mini-seg button[aria-pressed="true"], :root:not([data-theme="light"]) .settings .seg-ctl button[aria-pressed="true"], :root:not([data-theme="light"]) .settings .btn.primary { background: #acc7b4; color: #331b3f; } }
+
+/* Performance: the coloured shapes are blurred once; tiles over them do not blur again (that re-ran on
+   every scroll and animation frame). Sheets keep their frost, except while they move. */
+.h2-hero, .h2-tile, .glass, .h2-me, .h2-team, .wk-row, .kol2 .view-seg, .kol2 .day-nav, .kol2 .pgroup, .kol2 > .people-sec > #people-list > .plist, .kol2 .tools .search, .settings .panel, .pick2 .glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root { --g-tile: rgba(255, 255, 255, 0.62); }
+.sheet.in, .sheet.moving-sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--surface) !important; }
+.bg-move { contain: strict; }
+.circle-wipe { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none; background: #f3f1ec; will-change: transform, opacity; }
+:root[data-theme="dark"] .circle-wipe { background: #1a0f20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .circle-wipe { background: #1a0f20; } }
+
+/* Performance, step 2: no live blur anywhere. The shapes are soft by their own gradients instead of a
+   blur filter, and the menu and sheets are nearly opaque instead of frosted. */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bg-move span { filter: none !important; border-radius: 50% !important; transform: none !important; }
+.bg-move .s1 { background: radial-gradient(closest-side, #f3c74f 35%, rgba(243, 199, 79, 0) 100%) !important; width: 360px !important; height: 360px !important; right: -120px !important; top: -110px !important; }
+.bg-move .s2 { background: radial-gradient(closest-side, #c9b6e4 35%, rgba(201, 182, 228, 0) 100%) !important; width: 320px !important; height: 320px !important; left: -110px !important; top: 330px !important; }
+.bg-move .s3 { background: radial-gradient(closest-side, #acc7b4 35%, rgba(172, 199, 180, 0) 100%) !important; width: 300px !important; height: 300px !important; right: -100px !important; top: 590px !important; }
+.bg-move .s4 { background: radial-gradient(closest-side, #f2a48a 35%, rgba(242, 164, 138, 0) 100%) !important; width: 260px !important; height: 260px !important; left: -10px !important; top: 850px !important; }
+nav.tabs { background: rgba(255, 255, 255, 0.9); }
+.glass-sheet, .sheet.glass-report { background: #faf8f4 !important; }
+.sheet.glass-report .rp-bar { background: #faf8f4 !important; }
+:root[data-theme="dark"] nav.tabs { background: rgba(35, 21, 43, 0.92); } :root[data-theme="dark"] .glass-sheet, :root[data-theme="dark"] .sheet.glass-report, :root[data-theme="dark"] .sheet.glass-report .rp-bar { background: #23152b !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabs { background: rgba(35, 21, 43, 0.92); } :root:not([data-theme="light"]) .glass-sheet, :root:not([data-theme="light"]) .sheet.glass-report, :root:not([data-theme="light"]) .sheet.glass-report .rp-bar { background: #23152b !important; } }
+
+/* The background repeats: one 1200 px tile of soft colour spots, drawn as gradients and moved by whole tiles. */
+.bg-move { transform: translateY(calc(var(--py, 0) * -1px)) !important; height: calc(100% + 1200px) !important; bottom: auto !important;
+  background:
+    radial-gradient(circle 190px at calc(100% + 10px) 60px, #f3c74f 0, #f3c74f 30%, rgba(243, 199, 79, 0) 100%),
+    radial-gradient(circle 170px at -10px 500px, #c9b6e4 0, #c9b6e4 30%, rgba(201, 182, 228, 0) 100%),
+    radial-gradient(circle 160px at calc(100% + 10px) 760px, #acc7b4 0, #acc7b4 30%, rgba(172, 199, 180, 0) 100%),
+    radial-gradient(circle 140px at 110px 1010px, #f2a48a 0, #f2a48a 30%, rgba(242, 164, 138, 0) 100%);
+  background-size: 100% 1200px; background-repeat: repeat-y; }
+.bg-move span { display: none !important; }
+/* No lines between people in the lists. */
+.h2-team .fav-day li, .kol2 .plist, .kol2 .plist li, .pick2 .plist, .pick2 .plist li { border-top: 0 !important; border-bottom: 0 !important; }
+.kol2 .pgroup { gap: 4px; }
+
+.h2-in { display: flex; flex-direction: column; gap: 12px; }
+.h2-nx { display: flex; flex-direction: column; gap: 10px; }
+.h2-title { overflow: hidden; flex: 1; min-width: 0; }
+.home2 .h2-head h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(1.7rem, 8.4vw, 2.2rem); line-height: 1.1; }
+.h2-head .h2-back svg { width: 22px; height: 22px; stroke: currentColor; }
+.h2-head .h2-back.keep-space { visibility: hidden; }
+.h2-head { gap: 8px; }
+
+.home2 { padding-bottom: 28px; }
+.day-dots { position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; pointer-events: none; color: var(--g-ink); }
+.dd-today { justify-self: start; pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid rgba(51, 27, 63, 0.12); border-radius: 12px; background: #ffffff; color: var(--g-ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+.dd-today svg { width: 18px; height: 18px; stroke: currentColor; }
+:root[data-theme="dark"] .dd-today { background: #3a2a44; border-color: rgba(255, 255, 255, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dd-today { background: #3a2a44; border-color: rgba(255, 255, 255, 0.14); } }
+.dd-today.off { opacity: 0; transform: translateX(-6px); pointer-events: none; }
+.day-dots .h2-bars { margin: 0; padding: 6px 10px; border-radius: 10px; background: var(--g-tile); }
 /* Small and short screens (flip phone cover screen) */
 @media (max-width: 360px) {
   body { font-size: 14px; }
@@ -640,7 +1025,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   "use strict";
 
   // ---------- Page source (used when the page saves a new version of itself) ----------
-  var PAGE_TOP = '<title>Schemapp</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n';
+  var PAGE_TOP = '<title>Schemapp</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n';
   var XLSX_SRC = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
   var FALLBACK_RESET = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
 
@@ -702,6 +1087,9 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     daySort: lsGet("skift.daysort") === "end" ? "end" : "start",
     peopleOff: 0,
     peopleAt: null,
+    peopleSearch: false,
+    pendingEdit: null,
+    shareMsg: null,
     timePop: false,
     report: false,
     reportFresh: false,
@@ -715,10 +1103,11 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     absSel: [],
     reportNote: null,
     reportTitle: null,
-    reportCustom: false,
-    reportFull: false,
+    rpOpen: {},
+    reportText: null,
     subTimePop: false,
     subPop: null,
+    subDeptOpen: false,
     otherPop: null,
     favQ: "",
     planQ: "",
@@ -726,6 +1115,9 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     profile: lsGet("skift.profile"),
     picking: false,
     weekOffset: 0,
+    weekOpen: false,
+    homeOff: 0,
+    weekFresh: false,
     pending: null,
     msg: null,
     saving: false,
@@ -928,7 +1320,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       }, function () {});
       db.collection("days").onSnapshot(function (snap) {
         var m = {};
-        snap.docs.forEach(function (doc) { var x = doc.data(); if (x && x.date) m[x.date] = { absent: x.absent || {}, subs: Array.isArray(x.subs) ? x.subs : [], note: typeof x.note === "string" ? x.note : "", title: typeof x.title === "string" ? x.title : "" }; });
+        snap.docs.forEach(function (doc) { var x = doc.data(); if (x && x.date) m[x.date] = { absent: x.absent || {}, subs: Array.isArray(x.subs) ? x.subs : [], note: typeof x.note === "string" ? x.note : "", title: typeof x.title === "string" ? x.title : "", text: typeof x.text === "string" ? x.text : "" }; });
         DAY_EDIT = m;
         render();
       }, function () {});
@@ -949,19 +1341,30 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   }
 
   // ---------- Who opens and closes ----------
+  // How many close: the ones who end last, even if one goes five minutes earlier. Set under Inställningar.
+  function closersN() { return DATA.closers == null ? 2 : DATA.closers; }
+  function lastOut(list, n) {
+    var sorted = list.slice().sort(function (a, b) { return b.e - a.e; });
+    if (!sorted.length) return [];
+    var cut = sorted[Math.min(n, sorted.length) - 1].e;
+    return sorted.filter(function (x) { return x.e >= cut; });
+  }
   function openClose(d) {
-    var open = null, close = null, working = 0;
+    var open = null, ends = [], working = 0;
     DATA.people.forEach(function (p) {
       var s = shiftOn(p, d);
       if (s.kind !== "work") return;
       working++;
       var st = s.ranges[0].s, en = s.ranges[s.ranges.length - 1].e;
       if (!open || st < open.min) open = { min: st, names: [p.name] }; else if (st === open.min) open.names.push(p.name);
-      if (!close || en > close.min) close = { min: en, names: [p.name] }; else if (en === close.min) close.names.push(p.name);
+      ends.push({ name: p.name, e: en });
     });
     if (!open) return null;
+    var hi = Math.max.apply(null, ends.map(function (x) { return x.e; }));
+    var atHi = ends.filter(function (x) { return x.e === hi; });
     // When most of the staff end at the same time it is a staff meeting (APT), not a closing shift.
-    close.apt = close.names.length >= Math.max(5, working / 2);
+    var apt = atHi.length >= Math.max(5, working / 2);
+    var close = { min: hi, apt: apt, names: (apt ? atHi : lastOut(ends, closersN())).map(function (x) { return x.name; }) };
     return { open: open, close: close };
   }
   function closeNames(close, me) { return close.apt ? "APT (" + close.names.length + " personer)" : namesText(close.names, me); }
@@ -1032,9 +1435,11 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       '<div class="chips other-hints">' + OTHER_HINTS.map(function (h) { return '<button type="button" class="chip" data-act="otherhint" data-for="' + id + '" data-v="' + h + '">' + h + "</button>"; }).join("") + "</div>";
   }
   function absenceName(w) { var a = ABSENCE.filter(function (x) { return x[0] === w; })[0]; return a ? a[1] : w; }
-  function dayEdit(d) { var r = DAY_EDIT[ymd(d)] || {}; return { absent: r.absent || {}, subs: r.subs || [], note: r.note || "", title: r.title || "" }; }
+  function dayEdit(d) { var r = DAY_EDIT[ymd(d)] || {}; return { absent: r.absent || {}, subs: r.subs || [], note: r.note || "", title: r.title || "", text: r.text || "" }; }
   function writeDay(d, rec, quiet) {
     var k = ymd(d);
+    // Fields not given (for example a hand-edited text) are kept as they were.
+    rec = Object.assign({}, dayEdit(d), rec);
     DAY_EDIT[k] = rec;
     if (!quiet) { buzz(); render(); }
     if (!dbRef) {
@@ -1043,7 +1448,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       Object.keys(DAY_EDIT).forEach(function (x) { if (x < old) delete DAY_EDIT[x]; });
       lsSet("skift.days", JSON.stringify(DAY_EDIT)); return;
     }
-    dbRef.collection("days").doc("d" + k).set({ date: k, absent: rec.absent, subs: rec.subs, note: rec.note || "", title: rec.title || "" }).then(null, function () {
+    dbRef.collection("days").doc("d" + k).set({ date: k, absent: rec.absent, subs: rec.subs, note: rec.note || "", title: rec.title || "", text: rec.text || "" }).then(null, function () {
       state.reportErr = "Ändringen kunde inte sparas. Försök igen."; render();
     });
   }
@@ -1074,7 +1479,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // a small popup with the choices. Picking one saves it and closes the popup.
   function planSelect(p) {
     var cur = PLAN_OF[keyOf(p)], g = planOf(p), ok = dbState === "ready";
-    var val = cur != null ? numText(cur) + "\u00a0h" : g.auto ? "Auto " + hours(g.h * 60) : "Ingen";
+    var val = cur != null ? numText(cur) + "\u00a0h" : g.auto ? "Ca " + hours(g.h * 60) : "Ingen";
     return '<button class="plan-btn" data-act="planopen" data-name="' + esc(p.name) + '" aria-haspopup="dialog" aria-label="Planeringstid för ' + esc(p.name) + ", " + val + '"' + (ok ? "" : " disabled") + ">" + val + ICON.down + "</button>";
   }
   function renderDeptPop() {
@@ -1103,10 +1508,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   }
   // ---------- Daily report ----------
   // Today's staff as text for Teams: who works and when, substitutes, who is away, who opens and closes.
-  var REPORT_OPTS = [["times", "Tider"], ["regular", "Ordinarie personal"], ["subs", "Vikarier och förstärkning"], ["absent", "Frånvarande"], ["oc", "Öppning och stängning"], ["depts", "Dela upp per avdelning"]];
+  var REPORT_OPTS = [["times", "Tider"], ["regular", "Ordinarie personal"], ["subs", "Vikarier och förstärkning"], ["absent", "Frånvarande"], ["open", "Öppning"], ["close", "Stängning"], ["depts", "Dela upp per avdelning"]];
   function reportOpts() {
-    var o = { times: true, regular: true, subs: true, absent: true, oc: true, depts: true, scope: "all", titleBase: "" };
-    try { var x = JSON.parse(lsGet("skift.report") || "null"); if (x) Object.keys(o).forEach(function (k) { if (x[k] != null) o[k] = x[k]; }); } catch (e) {}
+    var o = { times: true, regular: true, subs: true, absent: true, open: true, close: true, depts: true, scope: "all", titleBase: "" };
+    try {
+      var x = JSON.parse(lsGet("skift.report") || "null");
+      if (x) { if (x.oc != null && x.open == null) { x.open = x.close = x.oc; } Object.keys(o).forEach(function (k) { if (x[k] != null) o[k] = x[k]; }); }
+    } catch (e) {}
     return o;
   }
   // Department names are bold when the report is pasted into Teams. The text carries a marker
@@ -1118,6 +1526,11 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   }
   function reportDate(d) { return DAYS[dow(d)].toLowerCase() + " " + d.getDate() + " " + MONTHS_LONG[d.getMonth()]; }
   function reportTitle(d) { return (reportOpts().titleBase || "Dagsrapport") + " " + reportDate(d); }
+  // A hand-edited text: the heading and department names (and the group headings) stay bold.
+  function customHtml(t) {
+    var heads = (deptList() || []).map(function (x) { return x.name; }).concat(["Utan avdelning", "På jobbet", "Frånvarande"]);
+    return t.split("\n").map(function (l, i) { return i === 0 || heads.indexOf(l.trim()) >= 0 ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>");
+  }
   function reportText(me, d, note) {
     var o = reportOpts(), rec = dayEdit(d), dl = deptList(), mine = me ? deptOf(me) : null;
     var inScope = function (dept) { return o.scope !== "mine" || mine == null || dept === mine; };
@@ -1134,16 +1547,12 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     });
     var title = (state.reportTitle != null ? state.reportTitle : rec.title || "").trim() || reportTitle(d);
     var out = [BOLD + title + BOLD];
-    // Your own text right under the heading, where it is seen.
-    note = (note != null ? note : rec.note || "").trim();
-    if (note) out.push(note);
-    if (o.oc) {
-      var timed = rows.filter(function (r) { return r.s < 9999; });
-      if (timed.length) {
-        var lo = Math.min.apply(null, timed.map(function (r) { return r.s; })), hi = Math.max.apply(null, timed.map(function (r) { return r.e; }));
-        var names = function (f) { return timed.filter(f).map(function (r) { return r.name; }).join(", "); };
-        out.push("", "Öppnar: " + names(function (r) { return r.s === lo; }), "Stänger: " + names(function (r) { return r.e === hi; }));
-      }
+    var timed = rows.filter(function (r) { return r.s < 9999; });
+    if ((o.open || o.close) && timed.length) {
+      var lo = Math.min.apply(null, timed.map(function (r) { return r.s; }));
+      out.push("");
+      if (o.open) out.push("Öppnar: " + timed.filter(function (r) { return r.s === lo; }).map(function (r) { return r.name; }).join(", "));
+      if (o.close) out.push("Stänger: " + lastOut(timed, closersN()).map(function (r) { return r.name; }).join(", "));
     }
     var shown = rows.filter(function (r) { return r.sub ? o.subs : o.regular; }).sort(function (a, b) { return a.s - b.s || a.name.localeCompare(b.name, "sv"); });
     var line = function (r) { return r.name + ((o.times || (r.sub && !r.extra)) && r.txt ? " " + r.txt : "") + (r.extra ? " (förstärkning)" : r.sub ? (r.forName ? " (vikarie för " + r.forName + ")" : " (vikarie)") : ""); };
@@ -1163,6 +1572,9 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (shown.length) out.push("", "På jobbet", shown.map(line).join("\n"));
       if (awayRows.length) out.push("", "Frånvarande", awayRows.map(function (r) { return r.text; }).join("\n"));
     }
+    // Your own text last.
+    note = (note != null ? note : rec.note || "").trim();
+    if (note) out.push("", note);
     return out.join("\n");
   }
   // Substitutes used before, newest first: from earlier daily reports and this phone's own list.
@@ -1206,38 +1618,57 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       var newSubs = pr.subs.filter(function (x) { return have.indexOf(norm(x.name)) < 0; }).length;
       if (!newAbs && !newSubs) return "";
       var when = pv === state.peopleOff - 1 ? (state.peopleOff === 0 ? "igår" : "dagen innan") : DAYS[dow(addDays(today(), pv))].toLowerCase();
-      return '<section class="rp-sec rp-same"><button class="btn" data-act="sameprev" data-o="' + pv + '">Hämta från ' + when + "</button>" +
+      return '<section class="rp-sec rp-same"><button class="btn primary" data-act="sameprev" data-o="' + pv + '">Hämta från ' + when + "</button>" +
         '<span class="hint">' + [newAbs ? newAbs + " frånvarande" : "", newSubs ? newSubs + (newSubs === 1 ? " vikarie" : " vikarier") : ""].filter(Boolean).join(" och ") + "</span></section>";
     })();
     var past = pastSubs(rec.subs.map(function (x) { return norm(x.name); }));
-    return '<div class="sheet-bg' + (state.reportFresh ? " in" : "") + '" data-act="reportclose"></div><div class="sheet report' + (state.reportFresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="report-title"><div class="wrap sheet-in">' +
+    var nAbs = Object.keys(rec.absent).length;
+    var RP_ICON = { head: ICON.pen, abs: ICON.moon, subs: ICON.team, note: ICON.report, custom: ICON.list };
+    function fold(k, title, sum, body, first) {
+      var open = !!state.rpOpen[k];
+      return '<section class="rp-sec' + (first ? " rp-first" : "") + '"><button class="rp-fold" data-act="rfold" data-k="' + k + '" aria-expanded="' + open + '"><span class="rp-ft">' + (RP_ICON[k] || "") + "<span>" + title + '</span></span><span class="rp-sum">' + esc(sum) + "</span>" + ICON.down + "</button>" +
+        (open ? '<div class="rp-body">' + body + "</div>" : "") + "</section>";
+    }
+    return '<div class="sheet-bg' + (state.reportFresh ? " in" : "") + '" data-act="reportclose"></div><div class="sheet report glass-report' + (state.reportFresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="report-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
       '<div class="sheet-head"><div style="min-width:0"><h3 id="report-title">Dagsrapport</h3><div class="sub">' + DAYS[dow(d)] + " " + shortDate(d) + '</div></div><button class="icon-btn" data-act="reportclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
       (state.reportErr ? '<div class="msg err" role="alert">' + esc(state.reportErr) + "</div>" : "") +
-      '<section class="rp-sec rp-first"><h4>Rubrik</h4><input id="report-head" class="other-in" type="text" maxlength="80" value="' + esc(state.reportTitle != null ? state.reportTitle : rec.title || reportTitle(d)) + '" autocomplete="off" aria-label="Rubrik"></section>' +
-      '<section class="rp-sec"><h4>Övrigt</h4><textarea id="report-note" class="rp-note" rows="2" maxlength="1000" placeholder="Till exempel utflykt, besök eller annat som kollegorna behöver veta">' + esc(state.reportNote != null ? state.reportNote : rec.note) + '</textarea><span class="hint">Kommer direkt under rubriken.</span></section>' +
-      same +
-      '<section class="rp-sec"><h4>Frånvaro</h4>' + (abs ? '<ul class="rp-list">' + abs + "</ul>" : "") + '<button class="btn" data-act="absadd">Lägg till frånvaro</button></section>' +
-      '<section class="rp-sec"><h4>Vikarier idag</h4>' + (subs ? '<ul class="rp-list">' + subs + "</ul>" : "") +
+      // Everything that can be changed sits in folds that open one at a time; only the finished text is always shown.
+      fold("head", "Rubrik", state.reportTitle != null ? state.reportTitle : rec.title || reportTitle(d),
+        '<input id="report-head" class="other-in" type="text" maxlength="80" value="' + esc(state.reportTitle != null ? state.reportTitle : rec.title || reportTitle(d)) + '" autocomplete="off" aria-label="Rubrik">', true) +
+      fold("abs", "Frånvaro", nAbs ? nAbs + (nAbs === 1 ? " person" : " personer") : "Ingen",
+        same + (abs ? '<ul class="rp-list">' + abs + "</ul>" : "") + '<button class="btn primary" data-act="absadd">Lägg till frånvaro</button>') +
+      fold("subs", "Vikarier idag", rec.subs.length ? rec.subs.length + (rec.subs.length === 1 ? " vikarie" : " vikarier") : "Inga",
+        (subs ? '<ul class="rp-list">' + subs + "</ul>" : "") +
+        (past.length ? '<div class="rp-past"><span class="hint">Tidigare vikarier</span><ul class="check-list rp-pastlist">' + past.slice(0, 6).map(function (x) {
+          return '<li><button data-act="subpast" data-n="' + esc(x.name) + '" aria-pressed="' + (norm(f.name || "") === norm(x.name)) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
+        }).join("") + "</ul></div>" : "") +
         '<div class="rp-form"><input id="sub-name" type="text" placeholder="Namn" autocomplete="off" value="' + esc(f.name || "") + '" aria-label="Vikariens namn">' +
         '<button class="time-btn sub-time" data-act="subtimeopen" aria-haspopup="dialog"><span class="tp-v">' + (f.s != null ? hhmm(f.s) + "–" + hhmm(f.e) : "Välj tid") + "</span>" + ICON.down + "</button></div>" +
-        (past.length ? '<div class="rp-past"><span class="hint">Tidigare vikarier</span><div class="chips">' + past.map(function (x) {
-          return '<button class="chip" data-act="subpast" data-n="' + esc(x.name) + '" data-t="' + esc(x.time || "") + '" data-d="' + (x.dept == null ? "" : x.dept) + '">' + esc(x.name) + "</button>";
-        }).join("") + "</div></div>" : "") +
-        (dl ? '<div class="chips rp-depts" role="group" aria-label="Avdelning">' + dl.map(function (x, i) { return '<button class="chip" data-act="subdept" data-i="' + i + '" aria-pressed="' + (fd === i) + '">' + esc(x.name) + "</button>"; }).join("") + "</div>" : "") +
-        '<button class="btn" data-act="subadd">Lägg till vikarie</button></section>' +
-      // Choices made once and then left: folded away.
-      '<section class="rp-sec"><button class="rp-fold" data-act="rcustom" aria-expanded="' + !!state.reportCustom + '"><span>Anpassa texten</span>' + ICON.down + "</button>" +
-      (state.reportCustom ? '<ul class="check-list">' + REPORT_OPTS.map(function (x) {
+        // Department as a fold-down: the chosen one on the button, the others listed when it is opened.
+        (dl ? '<div class="rp-dd"><button class="time-btn rp-dd-btn" data-act="subdeptopen" aria-expanded="' + !!state.subDeptOpen + '"><span class="tp-t">Avdelning</span><span class="tp-v">' + (fd != null && dl[fd] ? esc(dl[fd].name) : "Välj") + "</span>" + ICON.down + "</button>" +
+          (state.subDeptOpen ? '<ul class="check-list rp-dd-list">' + dl.map(function (x, i) { return '<li><button data-act="subdept" data-i="' + i + '" aria-pressed="' + (fd === i) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>"; }).join("") + "</ul>" : "") + "</div>" : "") +
+        '<button class="btn primary" data-act="subadd">Lägg till vikarie</button>') +
+      fold("note", "Övrigt", (state.reportNote != null ? state.reportNote : rec.note).trim().split("\n")[0] || "Inget",
+        '<textarea id="report-note" class="rp-note" rows="3" maxlength="1000" placeholder="Till exempel utflykt, besök eller annat som kollegorna behöver veta">' + esc(state.reportNote != null ? state.reportNote : rec.note) + '</textarea><span class="hint">Kommer sist i texten.</span>') +
+      fold("custom", "Anpassa texten", "",
+        '<ul class="check-list">' + REPORT_OPTS.map(function (x) {
           if (x[0] === "depts" && !dl) return "";
           return '<li><button data-act="ropt" data-k="' + x[0] + '" aria-pressed="' + !!o[x[0]] + '"><span>' + x[1] + "</span>" + ICON.check + "</button></li>";
         }).join("") + "</ul>" +
         (dl && mine != null ? '<div class="mini-seg rp-scope" role="group" aria-label="Vilka"><button data-act="rscope" data-s="all" aria-pressed="' + (o.scope !== "mine") + '">Hela förskolan</button><button data-act="rscope" data-s="mine" aria-pressed="' + (o.scope === "mine") + '">' + esc(dl[mine].name) + "</button></div>" : "") +
         '<div class="rp-row"><span class="hint">' + (o.titleBase ? "Rubrik varje dag: " + esc(o.titleBase) + " och datum" : "Rubrik varje dag: Dagsrapport och datum") + "</span>" +
-        '<button class="text-btn" data-act="titlesave">Använd rubriken ovan varje dag</button>' + (o.titleBase ? '<button class="text-btn" data-act="titlereset">Återställ</button>' : "") + "</div>" : "") + "</section>" +
+        '<button class="text-btn" data-act="titlesave">Använd rubriken varje dag</button>' + (o.titleBase ? '<button class="text-btn" data-act="titlereset">Återställ</button>' : "") + "</div>") +
       // The finished text last, and the copy button always in reach at the bottom.
-      '<section class="rp-sec"><h4>Färdig text</h4><div class="rp-preview' + (state.reportFull ? " full" : "") + '" id="report-preview">' + reportHtml(text) + "</div>" +
-        '<button class="text-btn rp-more" data-act="rfull">' + (state.reportFull ? "Visa mindre" : "Visa hela") + "</button>" +
-        '<textarea id="report-text" class="rp-copy" readonly tabindex="-1" aria-hidden="true">' + esc(reportPlain(text)) + "</textarea></section>" +
+      (rec.text ?
+        // Edited by hand: this text is what is sent, and the choices above no longer change it.
+        '<section class="rp-sec"><h4>Färdig text</h4><p class="hint">Redigerad för hand. Ändringar ovan påverkar inte texten.</p>' +
+          '<textarea id="report-custom" class="rp-edit" rows="14">' + esc(state.reportText != null ? state.reportText : rec.text) + "</textarea>" +
+          '<button class="text-btn rp-more" data-act="rtextreset">Återställ till automatisk text</button>' +
+          '<div id="report-preview" hidden>' + customHtml(state.reportText != null ? state.reportText : rec.text) + "</div>" +
+          '<textarea id="report-text" class="rp-copy" readonly tabindex="-1" aria-hidden="true">' + esc(state.reportText != null ? state.reportText : rec.text) + "</textarea></section>"
+      : '<section class="rp-sec"><h4>Färdig text</h4><div class="rp-preview" id="report-preview">' + reportHtml(text) + "</div>" +
+        '<div class="rp-row"><button class="text-btn" data-act="rtextedit">Redigera texten</button></div>' +
+        '<textarea id="report-text" class="rp-copy" readonly tabindex="-1" aria-hidden="true">' + esc(reportPlain(text)) + "</textarea></section>") +
       '<div class="rp-bar pop-btns"><button class="btn' + (canShare ? "" : " primary") + '" data-act="rcopy">' + (state.reportCopied ? "Kopierad" : "Kopiera text") + "</button>" + (canShare ? '<button class="btn primary" data-act="rshare">Dela</button>' : "") + "</div>" +
       "</div></div>";
   }
@@ -1313,6 +1744,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     for (var m = 0; m < 60; m += 5) mins.push(m);
     return '<div class="sheet-bg pop-bg" data-act="timeclose"></div><div class="plan-pop time-pop" role="dialog" aria-modal="true" aria-labelledby="time-title">' +
       '<div class="sheet-head"><div style="min-width:0"><h3 id="time-title">Visa vilka som jobbar</h3><div class="sub">' + (off === 0 ? "Idag" : DAYS[dow(t)] + " " + shortDate(t)) + '</div></div><button class="icon-btn" data-act="timeclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
+      '<div class="tp-sort"><span class="hint">Ordning</span><div class="mini-seg" role="group" aria-label="Sortera på"><button data-act="daysort" data-s="start" aria-pressed="' + (state.daySort !== "end") + '">Efter starttid</button><button data-act="daysort" data-s="end" aria-pressed="' + (state.daySort === "end") + '">Efter sluttid</button></div></div>' +
       '<div class="wheels big">' + wheel("wh-h", hrs, Math.floor(val / 60), "Timme") + '<span class="wsep">:</span>' + wheel("wh-m", mins, Math.round(val % 60 / 5) * 5 % 60, "Minut") + "</div>" +
       '<div class="pop-btns"><button class="btn" data-act="timeclear">' + (off === 0 ? "Nu" : "Hela dagen") + '</button><button class="btn primary" data-act="timeset">Visa tid</button></div></div>';
   }
@@ -1387,12 +1819,20 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // Grey placeholders shaped like Mitt schema, shown until the app has drawn itself.
   var SKELETON = app.innerHTML;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // One of four colours per name, the same everywhere in the app.
+  function tint(n) { var h = 0; n = String(n); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return h % 4; }
+  function badge(n, isMe) { return '<span class="fd-i c' + (isMe ? "me" : tint(n)) + '" aria-hidden="true">' + initials(n).charAt(0) + "</span>"; }
   function initials(n) {
     var p = String(n).replace(/[^A-Za-zÀ-ɏ\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     return esc(((p[0] || "?")[0]) + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
   }
 
   var ICON = {
+    work: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    nextday: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M10 15.5h5M13 13.5l2 2-2 2"/></svg>',
+    // In and out: one arrow each way, with room between them.
+    door: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>',
+    cycle: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg>',
     today: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.5H8"/></svg>',
     down: '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>',
     left: '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>',
@@ -1401,6 +1841,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     home: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     check: '<svg viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
     report: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4M4 20l1-4.5L15.8 4.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1L8.5 19 4 20z"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
     groups: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.8"/></svg>',
@@ -1449,6 +1890,65 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     }
     patchChildren(a, b);
   }
+  // ---------- The phone's back button ----------
+  // Each open layer (a tab other than Mitt schema, a settings page, a sheet, a popup) gets a place in
+  // the browser history, so the back button closes the top one instead of leaving the app.
+  var histLevel = 0, skipPops = 0;
+  function uiLevel() {
+    var n = 0;
+    if (state.view !== "home") n++;
+    if (state.view === "settings" && state.sub) n += state.sub === "dept" ? 2 : 1;
+    if (state.report) n++;
+    if (state.weekOpen) n++;
+    if (state.person) n++;
+    if (state.edit) n++;
+    ["planOpen", "deptPop", "timePop", "absPop", "otherPop", "subPop", "subTimePop"].forEach(function (k) { if (state[k]) n++; });
+    return n;
+  }
+  function syncHistory() {
+    var l = uiLevel();
+    while (histLevel < l) { history.pushState({ schemapp: ++histLevel }, ""); }
+    if (histLevel > l) { skipPops++; var back = histLevel - l; histLevel = l; history.go(-back); }
+  }
+  function closeTop() {
+    var pops = ["subTimePop", "subPop", "absPop", "otherPop", "timePop", "planOpen", "deptPop"];
+    for (var i = 0; i < pops.length; i++) if (state[pops[i]]) { state[pops[i]] = pops[i] === "planOpen" || pops[i] === "deptPop" || pops[i] === "otherPop" ? null : false; return; }
+    if (state.edit) { state.edit = null; return; }
+    if (state.person) { state.person = null; return; }
+    if (state.weekOpen) { state.weekOpen = false; return; }
+    if (state.report) { state.report = false; return; }
+    if (state.view === "settings" && state.sub) { state.sub = state.sub === "dept" ? "depts" : null; state.msg = null; return; }
+    if (state.view !== "home") { state.view = "home"; state.sub = null; lsSet("skift.view", "home"); }
+  }
+  window.addEventListener("popstate", function () {
+    if (skipPops) { skipPops--; return; }
+    histLevel = Math.max(0, histLevel - 1);
+    closeTop();
+    render();
+  });
+
+  // While a sheet or popup is open the page behind it stays still, and where it was.
+  var lockedAt = null;
+  function lockPage(on) {
+    var bs = document.body.style;
+    if (on && lockedAt == null) {
+      lockedAt = window.scrollY;
+      bs.position = "fixed"; bs.top = -lockedAt + "px"; bs.left = "0"; bs.right = "0";
+      document.documentElement.classList.add("lock");
+    } else if (!on && lockedAt != null) {
+      var y = lockedAt; lockedAt = null;
+      bs.position = ""; bs.top = ""; bs.left = ""; bs.right = "";
+      document.documentElement.classList.remove("lock");
+      window.scrollTo(0, y);
+    }
+  }
+  // Coloured shapes behind Mitt schema. They move at a fraction of the scroll speed, for depth.
+  var BG_SHAPES = '<div class="bg-shapes" aria-hidden="true"><div class="bg-move"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span></div></div>';
+  window.addEventListener("resize", function () { steadyOc(); placeTabInd(false); });
+  // The shapes repeat every 1200 px, so however far you scroll there is always colour behind.
+  function moveShapes() { var y = (lockedAt != null ? lockedAt : window.scrollY) * 0.4; document.documentElement.style.setProperty("--py", (y % 1200).toFixed(1)); }
+  window.addEventListener("scroll", function () { if (!reduceMotion) requestAnimationFrame(moveShapes); }, { passive: true });
+
   function render() {
     applyNames();
     var me = state.profile && personByName(state.profile);
@@ -1459,14 +1959,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var glance = glanceActive(me), html;
     if (glance) html = renderGlance(me);
     else {
-      html = '<main><div class="wrap">';
+      html = BG_SHAPES + '<main><div class="wrap">';
       if (needPick && state.view !== "settings") html += renderPicker(me);
       else if (state.view === "grid") html += renderPeople(me);
       else if (state.view === "settings") html += renderSettings(me);
       else html += renderHome(me);
       html += "</div></main>";
-      if (!empty && (!needPick || state.view === "settings")) html += renderNav();
+      if (!empty && (!needPick || state.view === "settings")) {
+        // Mitt schema: which weekday is shown, as bars just above the menu. They stay put while the page is swiped.
+        if (state.view === "home" && !needPick) html += '<div class="day-dots"><span></span>' + dayBars(addDays(today(), state.homeOff || 0)) +
+          '<button class="dd-today' + (state.homeOff !== homeBase() ? "" : " off") + '" data-act="home0" aria-label="Tillbaka"' + (state.homeOff !== homeBase() ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + ICON.today + "</button></div>";
+        html += renderNav();
+      }
     }
+    if (state.weekOpen && state.view === "home" && !glance && !needPick) { html += renderWeekSheet(me); state.weekFresh = false; }
+    else state.weekOpen = false;
     if (state.edit) { html += renderEditor(me); state.edit.fresh = false; }
     else if (state.person) { html += renderPersonSheet(me); state.person.fresh = false; }
     if (state.planOpen && state.view === "settings") html += renderPlanPop();
@@ -1481,6 +1988,8 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var oldDeck = document.getElementById("deck"), deckTop = oldDeck ? oldDeck.scrollTop : 0;
     var oldSheet = app.querySelector(".sheet"), sheetTop = oldSheet ? oldSheet.scrollTop : 0, sheetKind = state.edit ? "edit" : state.person ? "person" : "";
     morph(app, html);
+    syncHistory();
+    lockPage(!!(state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop || state.subPop));
     var newDeck = document.getElementById("deck");
     if (newDeck && oldDeck) newDeck.scrollTop = deckTop;
     // Keep the sheet where it was scrolled when the page redraws behind it.
@@ -1501,14 +2010,57 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (state.pickQ) filterPicker(state.pickQ);
       if (focusId === "pick-q") { var q = document.getElementById("pick-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     }
-    if (slideDir) { var sc = slideDir > 0 ? "from-r" : "from-l"; app.querySelectorAll(slideSel).forEach(function (el) { el.classList.add(sc); if (slideFar) el.classList.add("far"); }); slideDir = 0; }
+    if (slideDir) {
+      var sc = slideDir > 0 ? "from-r" : "from-l", sd = slideDir;
+      app.querySelectorAll(slideSel).forEach(function (el) {
+        // Mitt schema moves as one page: the new day slides in whole, tiles and all.
+        if (el.classList.contains("home2")) {
+          // The new day comes in small, then grows back to full size once it is in place.
+          if (!reduceMotion && el.animate) {
+            el.style.transformOrigin = "50% " + Math.round(window.innerHeight / 2 - el.getBoundingClientRect().top) + "px";
+            el.animate([
+              { transform: "translateX(" + sd * 70 + "vw) scale(0.93)", opacity: 0 },
+              { transform: "translateX(0) scale(0.93)", opacity: 1, offset: 0.6, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+              { transform: "none", opacity: 1 }
+            ], { duration: 520, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "backwards" });
+          }
+          return;
+        }
+        // Lists on Mitt schema and in the week come in row by row, each a little after the one above,
+        // with a soft overshoot; other parts slide in whole.
+        var rows = !reduceMotion && el.animate && el.closest(".home2, .glass-sheet") && (el.tagName === "UL" || el.classList.contains("oc-body")) && el.children.length > 1 ? el.children : null;
+        if (rows) {
+          Array.prototype.forEach.call(rows, function (c, i) {
+            c.animate([{ transform: "translateX(" + sd * 48 + "px) scale(0.97)", opacity: 0 }, { transform: "none", opacity: 1 }],
+              { duration: 460, delay: i * 40, easing: "cubic-bezier(0.22, 1.25, 0.4, 1)", fill: "backwards" });
+          });
+          return;
+        }
+        if (!reduceMotion && el.animate && el.closest(".home2, .glass-sheet")) {
+          var clip = el.parentNode && el.parentNode.classList.contains("h2-clip") ? el.parentNode : null;
+          if (clip) { clip.classList.add("moving"); setTimeout(function () { clip.classList.remove("moving"); }, 400); }
+          el.animate([{ transform: "translateX(" + sd * 36 + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(0.22, 1.25, 0.4, 1)", fill: "backwards" });
+          return;
+        }
+        el.classList.add(sc); if (slideFar) el.classList.add("far");
+      });
+      // The tile that changed gives a small nudge, as if it was pushed.
+      if (!reduceMotion) app.querySelectorAll(".glass-sheet .wk-sheet").forEach(function (t) {
+        if (t.querySelector(slideSel) && t.animate) t.animate([{ transform: "scale(1)" }, { transform: "scale(0.985)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+      });
+      slideDir = 0;
+    }
     slideFar = false; slideSel = "[data-slide]";
     steadyOc();
     placeWheels();
     if (document.getElementById("file-input")) loadXlsx(function () {});
     // Animate only when switching view, not on every redraw.
     var key = (needPick ? "pick" : state.view);
-    if (key !== lastViewKey) { var v = app.querySelector(".view"); if (v) v.classList.add("enter"); }
+    if (key !== lastViewKey) {
+      var v = app.querySelector(".view"), order = ["home", "grid", "settings"], from = order.indexOf(lastViewKey), to = order.indexOf(key);
+      if (v) v.classList.add(from >= 0 && to >= 0 && from !== to ? (to > from ? "enter-r" : "enter-l") : "enter");
+    }
+    placeTabInd(lastViewKey != null && key !== lastViewKey);
     lastViewKey = key;
   }
 
@@ -1517,24 +2069,81 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     return '<div class="example-note">Exempelschema. <button data-act="sub" data-s="file">Ladda upp er Excel-fil</button>.</div>';
   }
 
+  // The dark highlight in the bottom menu sits behind the current tab and slides to a new one.
+  // The tabs share the width 1 : 1 : 1.7 (the current one also shows its name), so the place is computed, not measured mid-change.
+  function placeTabInd(animate) {
+    var nav = app.querySelector("nav.tabs .wrap"), ind = nav && nav.querySelector(".tab-ind");
+    if (!ind) return;
+    var btns = nav.querySelectorAll("button"), cur = -1;
+    btns.forEach(function (b, i) { if (b.getAttribute("aria-current") === "page") cur = i; });
+    var root = document.documentElement.style;
+    if (cur < 0) { root.setProperty("--tab-o", "0"); return; }
+    var gap = 6, unit = (nav.clientWidth - gap * (btns.length - 1)) / (btns.length - 1 + 1.7);
+    var x = 0;
+    for (var i = 0; i < cur; i++) x += unit + gap;
+    root.setProperty("--tab-x", x.toFixed(1) + "px"); root.setProperty("--tab-w", (unit * 1.7).toFixed(1) + "px"); root.setProperty("--tab-o", "1");
+    nav.classList.toggle("still", !animate);
+  }
+
   function renderNav() {
     var tabs = [["home", "Mitt schema", ICON.home], ["grid", "Kollegor", ICON.team], ["settings", "Inställningar", ICON.gear]];
-    return '<nav class="tabs" aria-label="Huvudmeny"><div class="wrap">' + tabs.map(function (t) {
-      return '<button data-act="go" data-view="' + t[0] + '"' + (state.view === t[0] && !state.picking ? ' aria-current="page"' : "") + ">" + t[2] + "<span>" + t[1] + "</span></button>";
+    return '<nav class="tabs" aria-label="Huvudmeny"><div class="wrap"><span class="tab-ind" aria-hidden="true"></span>' + tabs.map(function (t) {
+      var cur = state.view === t[0] && !state.picking;
+      return '<button data-act="go" data-view="' + t[0] + '"' + (cur ? ' aria-current="page"' : ' aria-label="' + t[1] + '"') + ">" + t[2] + (cur ? "<span>" + t[1] + "</span>" : "") + "</button>";
     }).join("") + "</div></nav>";
   }
 
+  // Tapping your initial: the list grows out of the round button as a circle that fills the screen,
+  // the initial turns into the close button, and the names come in one after another.
+  // Closing runs it backwards, into the button again.
+  // A plain circle that grows from (or shrinks into) a point. Only transform and opacity change,
+  // which phones can animate smoothly.
+  function circleWipe(at, open, mid, done) {
+    if (reduceMotion || !document.body.animate) { if (mid) mid(); if (done) done(); return; }
+    var cx = at.left + at.width / 2, cy = at.top + at.height / 2;
+    var R = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) + 8, k = at.width / 2 / R;
+    var c = document.createElement("div");
+    c.className = "circle-wipe";
+    c.style.cssText = "left:" + (cx - R) + "px;top:" + (cy - R) + "px;width:" + 2 * R + "px;height:" + 2 * R + "px";
+    document.body.appendChild(c);
+    var ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+    if (open) {
+      c.animate([{ transform: "scale(" + k + ")" }, { transform: "scale(1)" }], { duration: 340, easing: ease, fill: "forwards" }).onfinish = function () {
+        if (mid) mid();
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
+      };
+    } else {
+      // Cover the list at once, draw Mitt schema underneath, let the phone finish that work for two
+      // frames, and only then shrink the circle, so the movement itself has nothing heavy to wait for.
+      c.style.opacity = "1";
+      if (mid) mid();
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var nb = document.querySelector(".home2 .h2-me"), tx = 0, ty = 0;
+        if (nb) { var r2 = nb.getBoundingClientRect(); tx = r2.left + r2.width / 2 - cx; ty = r2.top + r2.height / 2 - cy; }
+        c.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + k + ")", opacity: 0 }],
+          { duration: 340, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).onfinish = function () { c.remove(); if (done) done(); };
+      }); });
+    }
+  }
+  function pickerIn() {
+    var v = app.querySelector(".pick2"); if (!v || reduceMotion || !v.animate) return;
+    var x = v.querySelector(".h2-me");
+    if (x) x.animate([{ transform: "rotate(-90deg) scale(0.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(0.3, 1.4, 0.5, 1)", fill: "backwards" });
+    Array.prototype.slice.call(v.querySelectorAll(".h2-title, .pick-search, .plist li"), 0, 10).forEach(function (el, i) {
+      el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 25, easing: "ease-out", fill: "backwards" });
+    });
+  }
   function renderPicker(me) {
     var names = DATA.people.map(function (p) { return p.name; }).sort(function (a, b) { return a.localeCompare(b, "sv"); });
-    return '<section class="picker view">' + exampleNote() +
-      "<h1>Vem är du?</h1><p>Valet sparas på den här telefonen.</p>" +
-      '<input id="pick-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.pickQ) + '" autocomplete="off" enterkeyhint="go" aria-label="Sök namn">' +
-      '<ul class="plist">' + names.map(function (n) {
+    return '<section class="picker pick2 view">' + exampleNote() +
+      '<header class="h2-head"><div class="h2-title"><h1>Vem är du?</h1><div class="h2-sub"><span>Valet sparas på den här telefonen.</span></div></div>' +
+      (me ? '<button class="h2-me" data-act="unpick" aria-label="Avbryt">' + ICON.close + "</button>" : "") + "</header>" +
+      '<label class="pick-search glass">' + ICON.search + '<input id="pick-q" type="search" placeholder="Sök namn" value="' + esc(state.pickQ) + '" autocomplete="off" enterkeyhint="go" aria-label="Sök namn"></label>' +
+      '<ul class="plist glass">' + names.map(function (n, i) {
         var cur = me && me.name === n;
-        return '<li data-q="' + esc(norm(n)) + '"><button class="prow" data-act="choose" data-name="' + esc(n) + '"' + (cur ? ' aria-current="true"' : "") + '><span class="initials">' + initials(n) + '</span><span class="pn">' + esc(n) + "</span>" + (cur ? '<span class="cur-l">Vald</span>' : "") + "</button></li>";
+        return '<li data-q="' + esc(norm(n)) + '"><button class="prow" data-act="choose" data-name="' + esc(n) + '"' + (cur ? ' aria-current="true"' : "") + '>' + badge(n, cur) + '<span class="pn">' + esc(n) + "</span>" + (cur ? '<span class="cur-l">Du</span>' : "") + "</button></li>";
       }).join("") + "</ul>" +
       '<p class="hint" id="pick-none" hidden>Inget namn matchar.</p>' +
-      (me ? '<div class="btn-row"><button class="btn" data-act="unpick">Avbryt</button></div>' : "") +
       "</section>";
   }
   function filterPicker(q) { filterList(q, ".picker .plist", "pick-none"); }
@@ -1603,25 +2212,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (!body) return;
     var probe = document.createElement("div"), t = today(), html = "";
     probe.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + body.clientWidth + "px";
-    for (var i = -7; i < DATA.weeks * 7 + 7; i++) { var oc = openClose(addDays(t, i)); if (oc) html += "<div>" + ocGrid(oc, ocMe) + "</div>"; }
+    for (var i = -7; i < DATA.weeks * 7 + 7; i++) { var oc = openClose(addDays(t, i)); if (oc) html += '<div class="oc-body">' + ocBody(oc, ocMe) + "</div>"; }
     probe.innerHTML = html;
     body.parentNode.appendChild(probe);
     var h = 0;
-    for (var c = probe.firstChild; c; c = c.nextSibling) h = Math.max(h, c.offsetHeight);
+    for (var c = probe.firstChild; c; c = c.nextSibling) h = Math.max(h, Math.ceil(c.getBoundingClientRect().height));
     probe.remove();
     body.style.minHeight = h + "px";
-  }
-  function openCloseHtml(me) {
-    ocMe = me;
-    if (state.ocOffset == null) state.ocOffset = ocDayFrom(0, 1);
-    if (state.ocOffset == null) return "";
-    var t = today(), off = state.ocOffset, d = addDays(t, off), oc = openClose(d);
-    if (!oc) return "";
-    var rel = off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "";
-    var when = rel + (rel ? DAYS[dow(d)].toLowerCase() : DAYS[dow(d)]) + " " + shortDate(d);
-    return '<section class="oc oc-card" aria-label="Öppning och stängning"><div class="sec-head"><div><h2>Öppning och stängning</h2><div class="sub" data-ocslide>' + esc(when) + '</div></div><div class="stepper">' + todayBtn("oc0", off !== ocDayFrom(0, 1)) + "</div></div>" +
-      '<div class="oc-body" data-ocslide>' + ocGrid(oc, me) + "</div>" +
-      swipeHint("ocday", dow(d) > 4 ? 7 : 5, dow(d), "dag") + "</section>";
   }
   function ocGrid(oc, me) {
     return '<ul class="oc-list"><li class="' + (me && oc.open.names.indexOf(me.name) >= 0 ? "mine" : "") + '"><span class="oc-k">Öppnar</span><span class="oc-t">' + hhmm(oc.open.min) + '</span><span class="oc-n">' + esc(namesText(oc.open.names, me)) + "</span></li>" +
@@ -1678,13 +2275,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var d = me && DATA.depts ? deptOf(me) : null;
     return d == null ? [] : DATA.people.filter(function (p) { return deptOf(p) === d && p.name !== me.name; }).map(function (p) { return p.name; });
   }
-  function favNames(me) { return state.favs.length ? state.favs : favAuto(me); }
-  function favPeople(me) { return favNames(me).map(personByName).filter(function (p) { return p && !(me && p.name === me.name); }); }
+  // Each name once, even if the saved list got it twice (for example after a rename made two names alike).
+  function favNames(me) {
+    var src = state.favs.length ? state.favs : favAuto(me), seen = {};
+    return src.filter(function (n) { if (seen[n]) return false; seen[n] = 1; return true; });
+  }
+  function favPeople(me) {
+    var seen = {};
+    return favNames(me).map(personByName).filter(function (p) { if (!p || (me && p.name === me.name) || seen[p.name]) return false; seen[p.name] = 1; return true; });
+  }
   function isFav(n) { return favNames(personByName(state.profile)).indexOf(n) >= 0; }
   function toggleFav(n) {
     if (!state.favs.length) state.favs = favAuto(personByName(state.profile)).slice();
-    var i = state.favs.indexOf(n);
-    if (i >= 0) state.favs.splice(i, 1); else state.favs.push(n);
+    var had = state.favs.indexOf(n) >= 0;
+    state.favs = state.favs.filter(function (x, k, all) { return x !== n && all.indexOf(x) === k; });
+    if (!had) state.favs.push(n);
     lsSet("skift.favs", state.favs.length ? JSON.stringify(state.favs) : null);
   }
 
@@ -1692,22 +2297,19 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // Avdelningskollegor shows one day at a time, the same days as the open/close card.
   function favsHtml(me) {
     var fp = favPeople(me);
-    if (!fp.length) return '<section class="fav-sec" aria-label="Avdelningskollegor"><div class="sec-head"><h2>Avdelningskollegor</h2></div><p class="hint">Välj kollegor du vill se här.</p><div class="btn-row"><button class="text-btn" data-act="gofavs">Välj avdelningskollegor</button></div></section>';
+    if (!fp.length) return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor"><h2 class="h2-th">' + ICON.team + '<span>Avdelningskollegor</span></h2><p class="hint">Välj kollegor du vill se här.</p><div class="btn-row"><button class="text-btn" data-act="gofavs">Välj avdelningskollegor</button></div></section>';
     var first = ocDayFrom(0, 1);
-    if (state.favOffset == null) state.favOffset = first == null ? 0 : first;
-    var off = state.favOffset, t = today(), d = addDays(t, off);
-    var rel = off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "";
-    var when = rel + (rel ? DAYS[dow(d)].toLowerCase() : DAYS[dow(d)]) + " " + shortDate(d);
-    var rows = (me ? [me] : []).concat(fp).map(function (p) {
+    var off = state.favOffset || 0, t = today(), d = addDays(t, off);
+    var rows = (me ? [me] : []).concat(fp).map(function (p, i) {
       var isMe = me && p.name === me.name, s = shiftOn(p, d), txt;
       if (s.kind === "work") txt = '<span class="fd-t">' + rangeText(s) + "</span>";
       else if (s.kind === "note") txt = '<span class="fd-t note">' + esc(s.label) + "</span>";
       else txt = '<span class="fd-t off">Ledig</span>';
-      return '<li class="' + (isMe ? "me" : "") + '" data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(p.name + ", " + baseText(s)) + '"><span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
+      return '<li class="' + (isMe ? "me" : "") + '" data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(p.name + ", " + baseText(s)) + '">' +
+        '<span class="fd-n">' + esc(p.name) + (isMe ? ' <span class="fd-you">du</span>' : "") + "</span>" + txt + "</li>";
     }).join("");
-    return '<section class="fav-sec" aria-label="Avdelningskollegor"><div class="sec-head"><div><h2>Avdelningskollegor</h2><div class="sub" data-favslide>' + when + "</div></div>" +
-      '<div class="stepper">' + todayBtn("fav0", off !== first) + "</div></div>" +
-      '<ul class="fav-day" data-favslide>' + rows + "</ul>" + swipeHint("favweek", dow(d) > 4 ? 7 : 5, dow(d), "dag") + "</section>";
+    return '<section class="fav-sec h2-team glass" aria-label="Avdelningskollegor, ' + esc(relDay(off, d)) + '. Svep för att byta dag"><h2 class="h2-th">' + ICON.team + "<span>Avdelningskollegor</span></h2>" +
+      '<ul class="fav-day" data-hslide>' + rows + "</ul></section>";
   }
 
   // Saturday and Sunday are only shown when the uploaded schedule has shifts on them.
@@ -1738,7 +2340,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       '<div class="stepper">' + todayBtn(act + "0", offset !== 0) +
       (act === "week" ? "" : '<button class="icon-btn" data-act="' + act + '" data-d="-1" aria-label="Föregående vecka">' + ICON.left + '</button><button class="icon-btn" data-act="' + act + '" data-d="1" aria-label="Nästa vecka">' + ICON.right + "</button>") + "</div></div>" +
       '<ul class="week" data-slide>' + rows + "</ul>" +
-      (act === "week" ? swipeHint(act, DATA.weeks, rotWeek(mon), "vecka") : '<div class="week-sum" data-slide><span>' + count + ' pass</span><span>Totalt <strong>' + hours(total) + "</strong></span></div>") + "</section>";
+      (act === "week" ? swipeHint(act, DATA.weeks, rotWeek(mon), "vecka") : "") + '<div class="week-sum" data-slide><span>' + count + ' pass</span><span>Totalt <strong>' + hours(total) + "</strong></span></div></section>";
   }
   // Under a swipeable card: light arrows around one dot per step, the current one filled.
   // Den här veckan has one dot per schemavecka, Avdelningskollegor one per weekday.
@@ -1748,18 +2350,159 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     return '<div class="swipe-hint"><button data-act="' + act + '" data-d="-1" aria-label="Föregående ' + unit + '">' + ICON.left + '</button><span class="dots" aria-hidden="true">' + dots + '</span><button data-act="' + act + '" data-d="1" aria-label="Nästa ' + unit + '">' + ICON.right + "</button></div>";
   }
 
-  function renderHome(me, noCard) {
-    var t = today();
-    var out = '<div class="view">' + exampleNote();
-    if (!noCard) out += '<section class="today" aria-label="Idag">' + todayCard(me, false) + "</section>";
+  // Mitt schema: today's shift, the next one, who opens and closes, and the department's day,
+  // as glass tiles over coloured shapes. The week opens in a sheet from the next-shift tile.
+  // Swipe anywhere on the page to change day: every tile follows. Days when nobody works are skipped.
+  function stepHome(n) {
+    var next = ocDayFrom(state.homeOff + n, n);
+    if (next == null) return;
+    state.homeOff = next; slideSel = ".home2"; slideDir = n; render(); buzz();
+  }
+  // The page's starting day: today, or the next working day when nobody works today (a weekend).
+  function homeBase() { if (openClose(today())) return 0; var f = ocDayFrom(0, 1); return f == null ? 0 : f; }
+  function renderHome(me) {
+    // Opened on a weekend or another day when nobody works: start on the next working day instead.
+    if (!state.homeInit) { state.homeInit = true; state.homeOff = homeBase(); }
+    var off = state.homeOff || 0, t = addDays(today(), off);
+    state.ocOffset = off; state.favOffset = off;
+    var out = '<div class="view home2" aria-label="Svep åt sidan för att byta dag">' + exampleNote();
+    out += '<header class="h2-head"><div class="h2-title"><h1 data-hslide>' + (off === 1 || off === -1 ? (off === 1 ? "Imorgon, " : "Igår, ") + DAYS_SHORT[dow(t)].toLowerCase() + " " + shortDate(t) : DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()]) + "</h1>" +
+      '<div class="h2-sub" data-hslide><span>Schemavecka ' + (rotWeek(t) + 1) + " av " + DATA.weeks + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
+      "</header>";
+    out += heroHtml(me, t, off);
+    out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
     // In the morning: a way straight to today's report.
-    if (nowMinutes() < 12 * 60 && openClose(t)) out += '<button class="home-link" data-act="reportgo"><span>Dagsrapport för idag</span>' + ICON.right + "</button>";
-    out += openCloseHtml(me);
-
-    out += '<div class="home-card">' + weekBlock(me, state.weekOffset, "week", false) + "</div>";
-    out += '<div class="home-card">' + favsHtml(me) + "</div>";
-
+    // Today's report: all day, unless turned off in Inställningar (kept on this phone).
+    if (off === 0 && openClose(t) && lsGet("skift.homeReport") !== "0") out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
+    out += favsHtml(me);
     return out + "</div>";
+  }
+
+  // Today: the shift on a timeline over the day's working hours, how far it has come, and where we are now.
+  function heroHtml(me, t, off) {
+    var sh = shiftOn(me, t), st = off ? null : statusFor(me, t), info = sh.closed ? null : dayInfo(t), now = off ? -1 : nowMinutes();
+    var work = sh.kind === "work", done = off < 0 || (st && st.cls === "done");
+    var label = work ? (off ? "Ditt pass" : done ? "Passet är slut" : "Ditt pass idag") : "Ditt pass";
+    var big = work ? rangeText(sh) : sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig";
+    var side = work ? hours(workMinutes(sh)) : "";
+    var out = '<section class="h2-hero" aria-label="' + esc(relDay(off, t)) + '"><div class="h2-in" data-hslide><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + "</span></span>" +
+      '<span class="h2-side">' + side + (sh.changed ? (side ? " · " : "") + "Ändrat" : "") + "</span></div>" +
+      '<div class="h2-big' + (work ? "" : " off") + (sh.ranges && sh.ranges.length > 1 ? " multi" : "") + '">' + big + "</div>";
+    if (info) out += '<div class="h2-info">' + esc(info.name) + "</div>";
+    if (work) {
+      var dh = dayHours(t), lo = Math.min(dh.lo, sh.ranges[0].s), hi = Math.max(dh.hi, sh.ranges[sh.ranges.length - 1].e), span = Math.max(60, hi - lo);
+      var pct = function (m) { return (Math.max(0, Math.min(1, (m - lo) / span)) * 100).toFixed(2) + "%"; };
+      var bars = sh.ranges.map(function (r) {
+        var left = pct(r.s), w = ((r.e - r.s) / span * 100).toFixed(2) + "%";
+        var gone = done || now >= r.e ? 1 : now <= r.s ? 0 : (now - r.s) / (r.e - r.s);
+        return '<span class="h2-seg" style="left:' + left + ";width:" + w + '"><span style="width:' + (gone * 100).toFixed(1) + '%"></span></span>';
+      }).join("");
+      var live = st && st.cls === "live" && now > lo && now < hi;
+      var mid = Math.round((lo + hi) / 2 / 60);
+      out += '<div class="h2-track" role="img" aria-label="' + esc("Ditt pass " + rangeText(sh) + (live ? ", klockan är " + hhmm(now) : "")) + '">' + bars + (live ? '<span class="h2-now" style="left:' + pct(now) + '"></span>' : "") + "</div>" +
+        '<div class="h2-axis" aria-hidden="true"><span>' + hhmm(lo).slice(0, 2) + "</span><span>" + (mid < 10 ? "0" : "") + mid + "</span><span>" + hhmm(hi).slice(0, 2) + "</span></div>";
+    }
+    var ex = extraOn(me, t);
+    if (ex) out += '<div class="h2-info">' + esc(ex) + "</div>";
+    return out + "</div></section>";
+  }
+
+  // The next shift. Tapping it opens the whole week.
+  function nextTile(me, t) {
+    var nx = nextShift(me, t), rel = nx ? dayNum(nx.d) - dayNum(today()) : 0;
+    var when = nx ? (rel === 1 ? "Imorgon" : DAYS_SHORT[dow(nx.d)] + " " + shortDate(nx.d)) : "";
+    var first = nx ? nx.sh.ranges[0] : null, last = nx ? nx.sh.ranges[nx.sh.ranges.length - 1] : null;
+    var times = nx ? '<span class="h2-times"><span>' + hhmm(first.s) + '</span><span class="end">' + hhmm(last.e) + "</span></span>" : '<span class="h2-none">Inget pass inlagt</span>';
+    return '<button class="h2-tile h2-next" data-act="weekopen" aria-haspopup="dialog" aria-label="' + esc(nx ? "Nästa pass " + when + " " + rangeText(nx.sh) + ". Visa hela veckan" : "Visa hela veckan") + '">' +
+      '<span class="h2-th">' + ICON.nextday + "<span>Nästa pass</span></span>" + '<span class="h2-nx" data-hslide>' + times + (nx ? '<span class="h2-when">' + when + "</span>" : "") + "</span>" +
+      '<span class="h2-more">Visa hela veckan' + ICON.right + "</span></button>";
+  }
+
+  // Thin bars under a swipeable tile: one per weekday, the shown one longer.
+  function dayBars(d) {
+    var n = dow(d) > 4 ? 7 : 5, out = "";
+    for (var i = 0; i < n; i++) out += '<span class="' + (i === dow(d) ? "on" : "") + '"></span>';
+    return '<span class="h2-bars" aria-hidden="true">' + out + "</span>";
+  }
+  function relDay(off, d) { return off === 0 ? "Idag" : off === 1 ? "Imorgon" : off === -1 ? "Igår" : DAYS_SHORT[dow(d)] + " " + shortDate(d); }
+
+  // Who opens and closes. Swipe the tile to see other days; days when nobody works are skipped.
+  function openCloseTile(me) {
+    ocMe = me;
+    var off = state.ocOffset || 0, d = addDays(today(), off), oc = openClose(d);
+    return '<section class="h2-tile h2-oc oc-card" aria-label="Öppning och stängning, ' + esc(relDay(off, d)) + '">' +
+      '<span class="h2-th">' + ICON.door + "</span>" +
+      '<div class="oc-body" data-hslide>' + (oc ? ocBody(oc, me) : '<div class="h2-ocrow"><span class="n">Ingen arbetar</span></div>') + "</div></section>";
+  }
+  // Each name is kept whole: a long list wraps between names, never inside one ("Emelie G").
+  function keepNames(t) { return t.split(", ").map(function (n) { return '<span class="nw">' + esc(n) + "</span>"; }).join(", "); }
+  function ocBody(oc, me) {
+    return '<div class="h2-ocrow"><span class="k">Öppnar</span><span class="n">' + keepNames(namesText(oc.open.names, me)) + "</span></div>" +
+      '<div class="h2-ocrow"><span class="k">Stänger</span><span class="n">' + keepNames(closeNames(oc.close, me)) + "</span></div>";
+  }
+
+  // The week in a sheet, opened from the next-shift tile. Swipe sideways for other weeks.
+  // The week grows out of the tile that was tapped: the sheet starts in the tile's place and size
+  // and expands to its own, while the days come in one after another.
+  var weekFrom = null;
+  function growFrom(sheet, from) {
+    if (!sheet || !from || reduceMotion || !sheet.animate) return;
+    var to = sheet.getBoundingClientRect();
+    var sx = from.width / to.width, sy = from.height / to.height;
+    var dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    sheet.classList.add("moving-sheet");
+    var g = sheet.animate([
+      { transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")", opacity: 0.4 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 380, easing: "cubic-bezier(0.2, 0.9, 0.25, 1.05)" });
+    g.onfinish = function () { sheet.classList.remove("moving-sheet"); };
+    var inner = sheet.querySelector(".sheet-in");
+    if (inner) inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+    sheet.classList.add("rows-in");
+  }
+  // The week in the Mitt schema look: a coloured date tile per day, the time, the hours and
+  // a thin bar showing where in the day the shift lies. Today is the dark row.
+  function weekSheetBlock(p, offset) {
+    var t = today(), mon = addDays(mondayOf(t), offset * 7), weekend = hasWeekend(), days = [], total = 0, count = 0, lo = 24 * 60, hi = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(mon, i), sh = shiftOn(p, d);
+      if (i >= 5 && !weekend && sh.kind === "off") continue;
+      days.push({ i: i, d: d, sh: sh });
+      total += workMinutes(sh);
+      if (sh.kind === "work") { count++; lo = Math.min(lo, sh.ranges[0].s); hi = Math.max(hi, sh.ranges[sh.ranges.length - 1].e); }
+    }
+    if (hi <= lo) { lo = 6 * 60; hi = 18 * 60; } else { lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60; }
+    var span = Math.max(60, hi - lo);
+    var rows = days.map(function (x, k) {
+      var d = x.d, s = x.sh, isT = dayNum(d) === dayNum(t), past = dayNum(d) < dayNum(t), info = s.closed ? null : dayInfo(d), lines = "";
+      var time = s.kind === "work" ? rangeText(s) : s.kind === "note" ? esc(s.label) : s.closed ? esc(s.closed) : "Ledig";
+      if (s.kind === "work" && s.label) lines += '<span class="wk-line">' + esc(s.label) + "</span>";
+      if (s.kind === "off" && s.label) lines += '<span class="wk-line">' + esc(s.label) + "</span>";
+      if (info) lines += '<span class="wk-line">' + esc(info.name) + "</span>";
+      var dx = extraOn(p, d);
+      if (dx) lines += '<span class="wk-line">' + esc(dx) + "</span>";
+      if (s.changed) lines += '<span class="wk-line">Ändrat · ordinarie ' + esc(baseText(s.base)) + "</span>";
+      var track = s.kind === "work" ? '<span class="wk-track">' + s.ranges.map(function (r) {
+        return '<span style="left:' + ((r.s - lo) / span * 100).toFixed(1) + "%;width:" + ((r.e - r.s) / span * 100).toFixed(1) + '%"></span>';
+      }).join("") + "</span>" : "";
+      return '<li class="wk-row' + (isT ? " is-now" : past ? " past" : "") + (s.kind === "work" ? "" : " off") + '"' + (isT ? ' aria-current="date"' : "") + ' data-act="edit" data-name="' + esc(p.name) + '" data-date="' + ymd(d) + '" tabindex="0" role="button" aria-label="' + esc(DAYS[x.i] + " " + shortDate(d) + ", " + baseText(s) + ", visa") + '">' +
+        '<span class="wk-chip wd' + x.i + '"><span>' + DAYS_SHORT[x.i] + "</span><b>" + d.getDate() + "</b></span>" +
+        '<span class="wk-main"><span class="wk-top"><span class="wk-time">' + time + '</span><span class="wk-hrs">' + (s.kind === "work" ? hours(workMinutes(s)) : "") + "</span></span>" + track + lines + "</span></li>";
+    }).join("");
+    var label = offset === 0 ? "Den här veckan" : offset === 1 ? "Nästa vecka" : offset === -1 ? "Förra veckan" : "Vecka " + isoWeek(mon);
+    var bars = "";
+    for (var w = 0; w < DATA.weeks; w++) bars += '<span class="' + (w === rotWeek(mon) ? "on" : "") + '"></span>';
+    return '<section class="week-sec wk-sheet" aria-label="' + label + '. Svep för att byta vecka"><div class="wk-head" data-slide><h2>' + label + '</h2><div class="wk-sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · schemavecka\u00a0" + (rotWeek(mon) + 1) + "</div></div>" +
+      '<span class="h2-bars wk-bars" aria-hidden="true">' + bars + "</span>" +
+      '<ul class="wk-list" data-slide>' + rows + "</ul>" +
+      '<div class="wk-sum" data-slide>' + ICON.work + "<span>" + count + " pass</span><span>Totalt <strong>" + hours(total) + "</strong></span></div>" +
+      '<button class="text-btn wk-back' + (offset ? "" : " keep-space") + '" data-act="week0"' + (offset ? "" : ' tabindex="-1" aria-hidden="true"') + ">Tillbaka till den här veckan</button></section>";
+  }
+  function renderWeekSheet(me) {
+    var anim = state.weekFresh && !weekFrom ? " in" : "";
+    return '<div class="sheet-bg' + (state.weekFresh ? " in" : "") + '" data-act="weekclose"></div><div class="sheet glass-sheet' + anim + '" role="dialog" aria-modal="true" aria-label="Veckan"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
+      '<button class="icon-btn glass-close" data-act="weekclose" aria-label="Stäng">' + ICON.close + "</button>" +
+      weekSheetBlock(me, state.weekOffset) + "</div></div>";
   }
 
   // ---------- Change editor (bottom sheet) ----------
@@ -1929,10 +2672,12 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     function row(x) {
       if (x.sub) {
         var fn = subForName(x.sub.for);
-        return '<li class="subst" data-q="' + esc(norm(x.p.name)) + '"><button class="prow slim" data-act="subopen" data-i="' + x.subIdx + '"><span class="pn">' + esc(x.p.name) + '<span class="sub-tag">Vikarie</span>' + (fn ? '<small class="sub-for">för ' + esc(fn) + "</small>" : "") + '</span><span class="pt ' + (x.st === 0 && at != null ? "now" : x.st === 2 ? "past" : "work") + '">' + x.txt + "</span></button></li>";
+        return '<li class="subst" data-q="' + esc(norm(x.p.name)) + '"><button class="prow slim" data-act="subopen" data-i="' + x.subIdx + '"><span class="fd-i sub-i" aria-hidden="true">' + initials(x.p.name).charAt(0) + '</span><span class="pn">' + esc(x.p.name) + '<span class="sub-tag">Vikarie</span>' + (fn ? '<small class="sub-for">för ' + esc(fn) + "</small>" : "") + '</span><span class="pt ' + (x.st === 0 && at != null ? "now" : x.st === 2 ? "past" : "work") + '">' + x.txt + "</span></button></li>";
       }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (isMe ? ' class="me"' : "") + '><button class="prow slim" data-act="person" data-name="' + esc(x.p.name) + '"><span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      // Working right now: a thin green edge on the left of the row.
+      var lc = [isMe ? "me" : "", cls === "now" ? "is-now" : ""].join(" ").trim();
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (isMe ? "<small>du</small>" : x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
@@ -1952,17 +2697,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     }).join("");
 
     if (listOnly) return list;
-    var slider = closed ? "" : '<div class="time-pick"><button class="time-btn" data-act="timeopen" aria-haspopup="dialog"><span class="tp-t">Tid</span><span class="tp-v">' +
-      (chosen ? "Kl. " + hhmm(at) : isToday ? "Nu, " + hhmm(at) : "Hela dagen") + "</span>" + ICON.down + "</button>" +
-      (chosen ? '<button class="text-btn" data-act="peopleat0">' + (isToday ? "Nu" : "Hela dagen") + "</button>" : "") + "</div>";
-    return '<div class="view">' + exampleNote() +
-      '<div class="sec-head kol-head"><h2>Kollegor</h2><div class="head-tools">' + '<button class="icon-btn report-btn" data-act="reportopen" aria-label="Dagsrapport" title="Dagsrapport">' + ICON.report + "</button>" + (isToday ? "" : todayBtn("people0", true)) + (depts ? modeSwitch("peoplemode", byDept) : "") + "</div></div>" +
+    // The time sits under the date and opens the wheels (and the sort order).
+    var timeChip = closed ? "" : '<button class="dn-time" data-act="timeopen" aria-haspopup="dialog" aria-label="Välj tid och ordning">' +
+      (chosen ? "Kl. " + hhmm(at) : isToday ? "Nu " + hhmm(at) : "Hela dagen") + " · " + (sort === "end" ? "efter sluttid" : "efter starttid") + ICON.down + "</button>";
+    var searching = state.peopleSearch || !!q;
+    return '<div class="view kol2">' + exampleNote() +
+      // Three calm rows: the heading with two plain icons, all or by department, and the day.
+      '<div class="sec-head kol-head"><h2>Kollegor</h2><div class="head-tools">' + (isToday ? "" : '<button class="plain-ic" data-act="people0" aria-label="Gå till idag">' + ICON.today + "</button>") +
+      '<button class="plain-ic" data-act="searchtoggle" aria-label="Sök namn" aria-pressed="' + searching + '">' + ICON.search + "</button>" +
+      '<button class="plain-ic with-text" data-act="reportopen" aria-label="Dagsrapport">' + ICON.report + "<span>Rapport</span></button></div></div>" +
+      (depts ? '<div class="view-seg" role="group" aria-label="Visa"><button data-act="peoplemode" data-m="all" aria-pressed="' + !byDept + '">Alla</button><button data-act="peoplemode" data-m="dept" aria-pressed="' + !!byDept + '">Avdelningar</button></div>' : "") +
       '<div class="day-nav"><button class="dn-arrow" data-act="peopleday" data-d="-1" aria-label="Föregående dag">' + ICON.left + "</button>" +
-      '<span class="dn-mid"><span class="dn-label" data-pslide>' + (off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "") + (off >= -1 && off <= 1 ? DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + "</span></span>" +
+      '<span class="dn-col"><span class="dn-mid"><span class="dn-label" data-pslide>' + (off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "") + (off >= -1 && off <= 1 ? DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + "</span></span>" + timeChip + "</span>" +
       '<button class="dn-arrow" data-act="peopleday" data-d="1" aria-label="Nästa dag">' + ICON.right + "</button></div>" +
-      '<section class="people-sec"><div class="tools"><input id="people-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.peopleQ) + '" autocomplete="off" aria-label="Sök namn">' +
-      '<div class="mini-seg" role="group" aria-label="Sortera på"><button data-act="daysort" data-s="start" aria-pressed="' + (sort === "start") + '" aria-label="Sortera på starttid">Start</button><button data-act="daysort" data-s="end" aria-pressed="' + (sort === "end") + '" aria-label="Sortera på sluttid">Slut</button></div></div>' +
-      (closed && !q ? '<p class="hint">' + esc(closed) + ", förskolan är stängd.</p>" : "") + (q ? "" : slider) +
+      '<section class="people-sec">' + (searching ? '<div class="tools"><input id="people-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.peopleQ) + '" autocomplete="off" aria-label="Sök namn"></div>' : "") +
+      (closed && !q ? '<p class="hint">' + esc(closed) + ", förskolan är stängd.</p>" : "") +
       '<div id="people-list" data-pslide>' + list + '</div><p class="hint" id="people-none" hidden>Inget namn matchar.</p>' +
       (closed ? "" : '<button class="btn add-sub" data-act="subnew">Lägg till vikarie</button>') + "</section></div>";
   }
@@ -2032,13 +2781,15 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var fn = favNames(me), autoF = !state.favs.length && fn.length;
     out += '<section class="panel"><h3>För dig</h3><ul class="set-list">' + setRow("pick", null, "Profil", me ? me.name : "Ingen vald") +
       setRow("sub", "favs", "Avdelningskollegor", autoF ? "Din avdelning" : fn.length ? fn.length + " valda" : "Inga valda") + "</ul>" +
+      '<div class="set-inline"><div class="si-l"><span class="si-t">Dagsrapport</span><span class="si-s">Genväg på Mitt schema</span></div><div class="mini-seg" role="group" aria-label="Dagsrapport på Mitt schema">' +
+      ["1", "0"].map(function (v) { return '<button data-act="sethomerep" data-v="' + v + '" aria-pressed="' + ((lsGet("skift.homeReport") !== "0") === (v === "1")) + '">' + (v === "1" ? "Visa" : "Dölj") + "</button>"; }).join("") + "</div></div>" +
       '<div class="set-item"><span class="si-t">Utseende</span><div class="seg-ctl" role="group" aria-label="Utseende">';
     [["auto", "Automatiskt", ICON.auto], ["light", "Ljust", ICON.sun], ["dark", "Mörkt", ICON.moon]].forEach(function (o) { out += '<button class="theme-btn" data-act="settheme" data-t="' + o[0] + '" aria-pressed="' + (themePref() === o[0]) + '">' + o[2] + "<span>" + o[1] + "</span></button>"; });
     out += "</div></div>";
     if (me) {
-      out += '<div class="set-item"><span class="si-t">Kalender</span><p class="hint">Dina pass 8 veckor framåt, som fil för Google Kalender.</p>' +
+      out += '<div class="set-item"><span class="si-t">Kalender</span><p class="hint">Dina pass de kommande 8 veckorna, som en fil du kan lägga in i Google Kalender.</p>' +
         (state.homeMsg ? '<div class="msg ' + (state.homeMsg.ok ? "ok" : "err") + '" role="status">' + esc(state.homeMsg.text) + "</div>" : "") +
-        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara pass för kalendern</button></div></div>';
+        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara kalenderfil</button></div></div>';
     }
     out += "</section>";
 
@@ -2046,13 +2797,15 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var chosen = Object.keys(PLAN_OF).length, dl = deptList(), up = new Date(DATA.updated);
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
       setRow("sub", "file", "Schemafil", isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
-      setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Automatisk") +
-      (dl ? setRow("sub", "depts", "Avdelningar", dl.length + " st") : "") +
+      setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
+      (dl ? setRow("sub", "depts", "Avdelningar", dl.length + " avdelningar") : "") +
       setRow("sub", "extras", "Förstärkning", Object.keys(DEPT_EDIT.extra).length ? Object.keys(DEPT_EDIT.extra).length + " valda" : "Inga valda") + "</ul>" +
-      '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka</span><span class="si-s">Vecka ' + isoWeek(t) + " just nu</span></div>" +
+      '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka nu</span><span class="si-s">Vilken av schemats veckor v.\u00a0' + isoWeek(t) + " är</span></div>" +
       '<div class="mini-seg" role="group" aria-label="Schemavecka nu">';
     for (var w = 0; w < DATA.weeks; w++) out += '<button data-act="setweek" data-w="' + w + '" aria-pressed="' + (w === curW) + '">' + (w + 1) + "</button>";
-    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Rast</span><span class="si-s">Minuter per pass</span></div><div class="mini-seg" role="group" aria-label="Rast i minuter">';
+    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Stängning</span><span class="si-s">Hur många som stänger varje dag</span></div><div class="mini-seg" role="group" aria-label="Antal som stänger">';
+    [1, 2, 3].forEach(function (n) { out += '<button data-act="setclosers" data-n="' + n + '" aria-pressed="' + (n === closersN()) + '"' + ' aria-label="' + n + (n === 1 ? " person" : " personer") + '">' + n + "</button>"; });
+    out += '</div></div><div class="set-inline"><div class="si-l"><span class="si-t">Rast</span><span class="si-s">Minuter som dras av per pass</span></div><div class="mini-seg" role="group" aria-label="Rast i minuter">';
     [0, 30, 45, 60].forEach(function (m) { out += '<button data-act="setbreak" data-m="' + m + '" aria-pressed="' + (m === breakMin()) + '"' + (m ? ' aria-label="' + m + ' minuter"' : "") + ">" + (m ? m : "Ingen") + "</button>"; });
     out += "</div></div></section>";
 
@@ -2064,14 +2817,17 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     SUBS.forEach(function (x) { if (x[0] === sub) title = x[1]; });
     var dl3 = deptList();
     if (sub === "dept") title = dl3 && dl3[state.deptIdx] ? dl3[state.deptIdx].name : "Avdelning";
-    var out = '<div class="view settings sub">' + (DATA.people.length || sub !== "file" ? '<button class="back-btn" data-act="subback">' + ICON.left + "<span>" + (sub === "dept" ? "Avdelningar" : "Inställningar") + "</span></button>" : "") +
+    var first = sub === "file" && !DATA.people.length;
+    if (first) title = "Schemapp";
+    var out = '<div class="view settings sub' + (first ? " first" : "") + '">' + (DATA.people.length || sub !== "file" ? '<button class="back-btn" data-act="subback">' + ICON.left + "<span>" + (sub === "dept" ? "Avdelningar" : "Inställningar") + "</span></button>" : "") +
       '<div class="sec-head"><h2>' + esc(title) + "</h2>" + (sub === "dept" ? '<button class="text-btn" data-act="deptrename" data-i="' + state.deptIdx + '">Byt namn</button>' : "") + "</div>" + settingsMsg();
 
     if (sub === "file") {
       out += '<section class="panel">';
-      if (state.pending) {} else if (!DATA.people.length) out += "<p>Ladda upp schemat som Excel-fil för att börja.</p>";
-      else out += '<dl class="kv"><dt>Källa</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
-        "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Var " + DATA.weeks + ":e vecka") + "</dd></dl>";
+      // The first time: what the app is for and the three steps, before the button.
+      if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj Excel-filen med schemat.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
+      else if (DATA.people.length && !state.pending) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
+        "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Efter " + DATA.weeks + " veckor") + "</dd></dl>";
       if (usingLocal && EMBEDDED.people.length && !state.pending) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
       if (state.pending) {
         var p = state.pending;
@@ -2081,7 +2837,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
         var added = DATA.people.length ? newNames.filter(function (n) { return oldKeys.indexOf(n) < 0; }) : [];
         var gone = DATA.people.filter(function (x) { return newNames.indexOf(keyOf(x)) < 0; }).map(function (x) { return x.name; });
         var nameList = function (l) { return l.slice().sort(function (x, y) { return x.localeCompare(y, "sv"); }).map(esc).join(", "); };
-        out += '<p class="pend-sum">' + p.people.length + (p.people.length === 1 ? " person och " : " personer och ") + p.weeks + (p.weeks === 1 ? " vecka i " : " veckor i ") + esc(p.source) + ".</p>" +
+        out += '<p class="pend-sum">' + p.people.length + (p.people.length === 1 ? " person och " : " personer och ") + p.weeks + (p.weeks === 1 ? " vecka" : " veckor") + (info.kind === "link" ? " från länken" : " i " + esc(p.source)) + ".</p>" +
           '<h3 class="pend-h">Vilken schemavecka är det nu?</h3><p class="hint">Vecka ' + isoWeek(today()) + " (" + weekRange(mondayOf(today())) + ").</p>" +
           '<div class="seg-ctl" role="group" aria-label="Schemavecka nu">' + (function () {
             var cw = rotOf(p, today()), b = "";
@@ -2093,15 +2849,19 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
           (info.notes && info.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + info.notes.slice(0, 6).map(esc).join(", ") + (info.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
           '<div class="btn-row"><button class="btn primary" data-act="save"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara schemat") + '</button><button class="btn" data-act="cancel">Avbryt</button></div>';
       } else {
-        out += '<div class="drop" id="drop"><span>Excel-fil (.xlsx) eller CSV</span><span class="btn primary" aria-hidden="true">Ladda upp schema</span>' +
-          '<input id="file-input" type="file" aria-label="Ladda upp schema" accept=".xlsx,.xls,.xlsm,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>' +
-          '<div class="btn-row"><button class="btn" data-act="sub" data-s="help">Vilka Excel-filer fungerar?</button></div>';
+        out += '<div class="file-pick" id="drop"><label class="btn primary file-btn">' + (DATA.people.length ? "Välj ny Excel-fil" : "Välj Excel-fil") +
+          '<input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>' +
+          '<span class="hint">Excel (.xlsx) eller CSV</span></div>' +
+          '<button class="link-btn" data-act="sub" data-s="help">Vilka Excel-filer fungerar?</button>';
+        // Outside claude.ai each phone keeps its own copy: a link carries the schedule to a colleague.
+        if (DATA.people.length && !(window.claude && window.claude.use)) out += '<div class="share-sched"><h3>Dela med kollegor</h3><p class="hint">Den som öppnar länken får schemat direkt, utan Excel-filen.</p>' +
+          '<div class="btn-row"><button class="btn" data-act="sharesched">' + (state.shareMsg || "Dela schemat med en länk") + "</button></div></div>";
       }
       out += "</section>";
     } else if (sub === "plan") {
-      out += '<section class="panel"><p class="hint">Timmar per vecka utanför schemat. Räknas in i procenten. Utan val gissar appen utifrån schemat.</p>' +
+      out += '<section class="panel"><p class="hint">Planeringstid som inte står i schemat, i timmar per vecka. Den räknas in i tjänstgöringsgraden. Om inget är valt uppskattar appen tiden utifrån schemat.</p>' +
         (state.planErr ? '<div class="msg err" role="alert">' + esc(state.planErr) + "</div>" : "") +
-        (dbState === "ready" ? "" : '<p class="hint">Planeringstid kan bara ändras när appen är öppen via claude.ai.</p>') +
+        (dbState === "ready" ? "" : '<p class="hint">Planeringstid går bara att ändra i den delade versionen av appen, den som öppnas via claude.ai.</p>') +
         '<input id="plan-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.planQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="role-list" id="plan-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><span class="rl-n">' + esc(x.name) + "<small>" + employment(x).pct + "\u00a0%</small></span>" + planSelect(x) + "</li>";
@@ -2113,21 +2873,21 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
         (loose.length ? '<p class="hint">Utan avdelning: ' + loose.map(function (x) { return esc(x.name); }).join(", ") + ".</p>" : "") + "</section>";
     } else if (sub === "favs") {
       var auto = !state.favs.length, mine = me ? deptOf(me) : null;
-      out += '<section class="panel"><p class="hint">Visas under din vecka på startsidan och på yttre skärmen.</p>' +
+      out += '<section class="panel"><p class="hint">Kollegorna du väljer visas på Mitt schema och på telefonens yttre skärm.</p>' +
         (mine != null && dl3 ? '<ul class="check-list"><li><button data-act="favauto" aria-pressed="' + auto + '"><span>Din avdelning (' + esc(dl3[mine].name) + ")</span>" + ICON.check + "</button></li></ul>" : "") +
         '<input id="fav-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.favQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="check-list" id="fav-list">' + DATA.people.filter(function (x) { return !(me && x.name === me.name); }).sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="fav" data-name="' + esc(x.name) + '" aria-pressed="' + isFav(x.name) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
         }).join("") + '</ul><p class="hint" id="fav-none" hidden>Inget namn matchar.</p></section>';
     } else if (sub === "extras") {
-      out += '<section class="panel"><p class="hint">Personer i schemat som är extra förstärkning. De markeras som förstärkning i dagsrapporten och i Kollegor.</p>' +
+      out += '<section class="panel"><p class="hint">Välj vilka i schemat som är förstärkning. De märks som förstärkning i Kollegor och i dagsrapporten.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
         '<ul class="check-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li><button data-act="extra" data-name="' + esc(x.name) + '" aria-pressed="' + isExtra(x) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
         }).join("") + "</ul></section>";
     } else if (sub === "dept") {
       var members = DATA.people.filter(function (x) { return deptOf(x) === state.deptIdx; }).sort(byPersonName);
-      out += '<section class="panel"><p class="hint">Tryck på ett namn för att flytta personen till en annan avdelning.</p>' +
+      out += '<section class="panel"><p class="hint">Tryck på Flytta för att flytta en person till en annan avdelning.</p>' +
         (state.deptErr ? '<div class="msg err" role="alert">' + esc(state.deptErr) + "</div>" : "") +
         (members.length ? '<ul class="set-list">' + members.map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">Ingen här.</p>') + "</section>";
     } else if (sub === "help") {
@@ -2730,7 +3490,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       var cw = DATA.weeks === pick.weeks ? rotWeek(today()) : 0;
       anchor = ymd(addDays(mondayOf(today()), -cw * 7));
     }
-    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind };
+    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), closers: DATA.closers, minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind };
   }
   function joinWeeks(results) {
     var names = [], map = {}, xmap = {};
@@ -2849,6 +3609,32 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
   // ---------- Motion and touch ----------
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Report folds: the body grows from zero height on open and shrinks back before it is removed on close.
+  // The section's 4px gap is folded into the animation via a negative top margin so nothing jumps.
+  var FOLD_MS = 220, FOLD_EASE = "cubic-bezier(0.2, 0, 0, 1)";
+  function toggleFold(btn) {
+    var k = btn.getAttribute("data-k"), sec = btn.parentNode, body = sec.querySelector(":scope > .rp-body");
+    if (sec.getAttribute("data-anim")) return;
+    var canAnim = !reduceMotion && typeof sec.animate === "function";
+    if (state.rpOpen[k]) {
+      if (!canAnim || !body) { state.rpOpen[k] = false; render(); return; }
+      sec.setAttribute("data-anim", "1");
+      btn.setAttribute("aria-expanded", "false");
+      var h = body.offsetHeight;
+      body.style.overflow = "hidden";
+      var an = body.animate([{ height: h + "px", opacity: 1, marginTop: "0px" }, { height: "0px", opacity: 0, marginTop: "-4px" }], { duration: FOLD_MS, easing: FOLD_EASE, fill: "forwards" });
+      an.onfinish = function () { sec.removeAttribute("data-anim"); state.rpOpen[k] = false; render(); };
+    } else {
+      state.rpOpen[k] = true; render();
+      if (!canAnim) return;
+      var nb = document.querySelector('.rp-fold[data-k="' + k + '"]');
+      nb = nb && nb.parentNode.querySelector(":scope > .rp-body");
+      if (!nb) return;
+      var nh = nb.offsetHeight;
+      nb.style.overflow = "hidden";
+      nb.animate([{ height: "0px", opacity: 0, marginTop: "-4px" }, { height: nh + "px", opacity: 1, marginTop: "0px" }], { duration: FOLD_MS, easing: FOLD_EASE }).onfinish = function () { nb.style.overflow = ""; };
+    }
+  }
   // A short vibration on Android. Some browsers block it inside embedded pages; then nothing happens.
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
   function stepWeek(n) { state.weekOffset += n; slideDir = n; render(); buzz(); }
@@ -2857,11 +3643,13 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   function stepPersonWeek(n) { if (!state.person) return; state.person.week += n; slideDir = n; render(); buzz(); }
   // Closes the top sheet. An editor opened from a colleague's sheet goes back to that sheet.
   function closeSheet() {
-    if ((!state.edit && !state.person) || closing) return;
-    function done() { closing = false; if (state.edit) state.edit = null; else state.person = null; render(); }
-    var sh = app.querySelector(".sheet"), bg = app.querySelector(".sheet-bg");
+    if ((!state.edit && !state.person && !state.report && !state.weekOpen) || closing) return;
+    function done() { closing = false; if (state.edit) state.edit = null; else if (state.person) state.person = null; else if (state.weekOpen) state.weekOpen = false; else { state.report = false; state.absPop = false; } render(); }
+    // The top sheet is the last one; an editor can lie over the week.
+    var all = app.querySelectorAll(".sheet"), bgs = app.querySelectorAll(".sheet-bg"), sh = all[all.length - 1], bg = bgs[bgs.length - 1];
     if (reduceMotion || !sh || (state.edit && state.edit.back && state.person)) { done(); return; }
     closing = true;
+    sh.classList.add("moving-sheet");
     sh.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)"; sh.style.transform = "translateY(100%)";
     if (bg) { bg.style.transition = "opacity 0.2s"; bg.style.opacity = "0"; }
     setTimeout(done, 200);
@@ -2873,20 +3661,36 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   function swipeEls(kind) {
     if (kind === "people") return Array.prototype.slice.call(app.querySelectorAll("[data-pslide]"));
     if (kind === "cday" || kind === "cweek" || kind === "cteam") return Array.prototype.slice.call(app.querySelectorAll(kind === "cday" ? "[data-cs0]" : kind === "cweek" ? "[data-cs1]" : "[data-cs2]"));
+    if (kind === "home") return Array.prototype.slice.call(app.querySelectorAll(".home2"));
     if (kind === "oc") return Array.prototype.slice.call(app.querySelectorAll(".oc-card [data-ocslide]"));
     if (kind === "fav") return Array.prototype.slice.call(app.querySelectorAll(".fav-sec [data-favslide]"));
-    var scope = state.person ? app.querySelector(".sheet") : app.querySelector("main") || app.querySelector("#deck");
+    var scope = state.person ? app.querySelector(".sheet") : state.weekOpen ? app.querySelector(".glass-sheet") : app.querySelector("main") || app.querySelector("#deck");
     return scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-slide]")) : [];
   }
   function swipeMove(els, x, fade, ease) {
     els.forEach(function (el) {
       el.classList.remove("from-l", "from-r", "far");
+      // A tile's day name has little room: it follows the finger at under half the speed and fades
+      // slowly, so it stays readable for most of the swipe instead of vanishing at once.
+      var head = el.parentNode && el.parentNode.classList.contains("h2-clip");
+      if (head) el.parentNode.classList.toggle("moving", !!x);
       el.style.transition = ease || "none";
-      el.style.transform = x ? "translateX(" + x + "px)" : "";
+      // Mitt schema: the page first shrinks a little, like a card being picked up, then follows the finger.
+      if (el.classList.contains("home2")) {
+        var sc = x ? 1 - 0.07 * Math.min(1, Math.abs(x) / 70) : 1, rr = el.getBoundingClientRect();
+        el.style.transformOrigin = "50% " + Math.round(window.innerHeight / 2 - rr.top) + "px";
+        el.style.transition = ease || "transform 0.12s ease-out";
+        el.style.transform = x ? "translateX(" + x + "px) scale(" + sc.toFixed(3) + ")" : "";
+        el.style.opacity = fade == null ? "" : String(fade);
+        return;
+      }
+      var full = head && el.closest(".h2-oc");
+      el.style.transform = x ? "translateX(" + (head && !full ? x * 0.25 : x) + "px)" : "";
+      if (head) { el.style.opacity = fade == null ? "" : String(Math.min(fade, Math.max(0, 1 - Math.abs(x) / (full ? 400 : 320)))); return; }
       // The date in Kollegor has little room between the arrows: it fades out over a short distance.
       if (el.classList.contains("dn-label")) {
         el.parentNode.classList.toggle("moving", !!x);
-        if (fade != null && x) fade = Math.min(fade, Math.max(0, 1 - Math.abs(x) / 130));
+        if (fade != null && x) fade = Math.min(fade, Math.max(0, 1 - Math.abs(x) / 400));
       }
       el.style.opacity = fade == null ? "" : String(fade);
     });
@@ -2908,7 +3712,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     // Each part of Mitt schema swipes on its own: the open/close card by day, the week and the colleagues by week.
     var kind = "week";
     if (!state.person) {
-      kind = state.view === "grid" ? (e.target.closest("#people-list, .day-nav") ? "people" : null) : e.target.closest(".oc-card") ? "oc" : e.target.closest(".fav-sec") ? "fav" : e.target.closest(".week-sec") ? "week" : null;
+      kind = state.view === "grid" ? (e.target.closest("#people-list, .day-nav") ? "people" : null) : e.target.closest(".week-sec") ? "week" : e.target.closest(".home2") && !state.weekOpen ? "home" : null;
       if (!kind) return;
     }
     var t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY, t: Date.now(), axis: null, dx: 0, els: [], kind: kind };
@@ -2926,7 +3730,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (!reduceMotion) swipeMove(swipe.els, dx, 1 - Math.min(0.5, Math.abs(dx) / 700));
   }, { passive: false });
   // The arrows move the week out the same way a swipe does.
-  function stepFor(kind, dir) { if (/^c(day|week|team)$/.test(kind)) stepCover(kind, dir); else if (kind === "people") stepPeople(dir); else if (kind === "oc") stepOc(dir); else if (kind === "fav") stepFav(dir); else if (state.person) stepPersonWeek(dir); else stepWeek(dir); }
+  function stepFor(kind, dir) { if (/^c(day|week|team)$/.test(kind)) stepCover(kind, dir); else if (kind === "people") stepPeople(dir); else if (kind === "home") stepHome(dir); else if (kind === "oc") stepOc(dir); else if (kind === "fav") stepFav(dir); else if (state.person) stepPersonWeek(dir); else stepWeek(dir); }
   function slideWeek(dir, kind) {
     var step = function () { stepFor(kind, dir); };
     if (kind === "people" && ocDayFrom(state.peopleOff + dir, dir) == null || kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null) return;
@@ -2941,7 +3745,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var fast = Math.abs(sw.dx) > 40 && Math.abs(sw.dx) / Math.max(1, Date.now() - sw.t) > 0.4;
     if (Math.abs(sw.dx) < w * 0.25 && !fast) { swipeMove(sw.els, 0, null, "transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s"); return; }
     var dir = sw.dx < 0 ? 1 : -1;
-    if (sw.kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || sw.kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null ||
+    if (sw.kind === "home" && ocDayFrom(state.homeOff + dir, dir) == null || sw.kind === "oc" && ocDayFrom(state.ocOffset + dir, dir) == null || sw.kind === "fav" && ocDayFrom(state.favOffset + dir, dir) == null ||
         sw.kind === "people" && ocDayFrom(state.peopleOff + dir, dir) == null || sw.kind === "cday" && ocDayFrom(cover.day + dir, dir) == null || sw.kind === "cteam" && ocDayFrom(cover.team + dir, dir) == null) { swipeMove(sw.els, 0, null, "transform 0.22s"); return; }
     if (reduceMotion) { stepFor(sw.kind, dir); return; }
     // Finish the movement out of view, then bring the new week in from the other side.
@@ -2979,6 +3783,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     var sh = e.target.closest(".sheet"); drag = null;
     if (!sh || closing) return;
     if (sh.scrollTop > 0 && !e.target.closest(".sheet-grab")) return;
+    if (e.target.closest("input, textarea, .wheel")) return;
     drag = { sh: sh, bg: app.querySelector(".sheet-bg"), x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dy: 0 };
   }, { passive: true });
   app.addEventListener("touchmove", function (e) {
@@ -2990,7 +3795,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (dy <= 0 || Math.abs(dx) >= Math.abs(dy)) { drag = null; return; }
     }
     drag.dy = Math.max(0, dy);
-    drag.sh.style.transition = "none"; drag.sh.style.transform = "translateY(" + drag.dy + "px)";
+    drag.sh.style.transition = "none"; drag.sh.style.transform = "translateY(" + drag.dy + "px)"; drag.sh.classList.add("moving-sheet");
     if (drag.bg) drag.bg.style.opacity = String(Math.max(0, 1 - drag.dy / 400));
     e.preventDefault();
   }, { passive: false });
@@ -3000,7 +3805,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (!d.dy) return;
     var fast = d.dy / Math.max(1, Date.now() - d.t) > 0.5;
     if (d.dy > 110 || (fast && d.dy > 40)) { closeSheet(); return; }
-    d.sh.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)"; d.sh.style.transform = "";
+    d.sh.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)"; d.sh.style.transform = ""; setTimeout(function () { d.sh.classList.remove("moving-sheet"); }, 220);
     if (d.bg) { d.bg.style.transition = "opacity 0.2s"; d.bg.style.opacity = ""; }
   });
 
@@ -3010,6 +3815,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   // The note is saved when you leave the field, so typing is not interrupted.
   app.addEventListener("change", function (e) {
     var id = e.target.id;
+    if (id === "report-custom") { writeDay(addDays(today(), state.peopleOff), { text: e.target.value.slice(0, 5000) }, true); return; }
     if (id !== "report-note" && id !== "report-head") return;
     var nd = addDays(today(), state.peopleOff), cur = dayEdit(nd), v = e.target.value.slice(0, id === "report-note" ? 1000 : 80);
     var rec2 = { absent: cur.absent, subs: cur.subs, note: cur.note, title: cur.title };
@@ -3055,21 +3861,39 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     if (act === "daysort") { state.daySort = b.getAttribute("data-s"); lsSet("skift.daysort", state.daySort === "end" ? "end" : null); render(); return; }
     if (act === "peoplemode") { state.peopleMode = b.getAttribute("data-m"); lsSet("skift.peoplemode", state.peopleMode === "dept" ? "dept" : null); render(); return; }
     if (act === "go") { state.view = b.getAttribute("data-view"); state.picking = false; state.sub = null; if (state.view !== "settings") state.msg = null; lsSet("skift.view", state.view); render(); window.scrollTo(0, 0); }
-    else if (act === "pick") { state.picking = true; if (state.view === "settings") state.view = "home"; render(); window.scrollTo(0, 0); }
-    else if (act === "unpick") { state.picking = false; render(); }
+    else if (act === "pick") {
+      var openPick = function () { state.picking = true; if (state.view === "settings") state.view = "home"; render(); window.scrollTo(0, 0); };
+      // From your initial: a circle grows out of it and covers the page, then the list appears.
+      if (b.classList.contains("h2-me")) circleWipe(b.getBoundingClientRect(), true, function () { openPick(); pickerIn(); });
+      else openPick();
+    }
+    else if (act === "unpick") {
+      // Back: the circle covers the list and shrinks into the initial on Mitt schema.
+      if (b.classList.contains("h2-me")) circleWipe(b.getBoundingClientRect(), false, function () { state.picking = false; render(); });
+      else { state.picking = false; render(); }
+    }
     else if (act === "choose") { state.profile = b.getAttribute("data-name"); state.picking = false; state.pickQ = ""; lsSet("skift.profile", state.profile); buzz(); render(); window.scrollTo(0, 0); }
     else if (act === "week") { slideWeek(+b.getAttribute("data-d")); }
+    else if (act === "weekopen") { state.weekOffset = 0; state.weekOpen = true; state.weekFresh = true; weekFrom = b.getBoundingClientRect(); render(); growFrom(app.querySelector(".glass-sheet"), weekFrom); weekFrom = null; var wc = document.querySelector(".glass-sheet .icon-btn"); if (wc) wc.focus(); }
+    else if (act === "weekclose") { closeSheet(); }
+    else if (act === "home0") { var hb = homeBase(); if (state.homeOff !== hb) { slideSel = ".home2"; slideDir = state.homeOff > hb ? -1 : 1; state.homeOff = hb; render(); buzz(); } }
     else if (act === "favweek") { slideWeek(+b.getAttribute("data-d"), "fav"); }
     else if (act === "fav0") { var f0 = ocDayFrom(0, 1); if (f0 != null && state.favOffset !== f0) { slideSel = "[data-favslide]"; slideDir = f0 < state.favOffset ? -1 : 1; state.favOffset = f0; render(); buzz(); } }
     else if (act === "peopleat0") { state.peopleAt = null; render(); }
+    else if (act === "searchtoggle") {
+      state.peopleSearch = !(state.peopleSearch || state.peopleQ);
+      if (!state.peopleSearch) state.peopleQ = "";
+      render();
+      var sq2 = document.getElementById("people-q"); if (sq2) sq2.focus();
+    }
     else if (act === "timeopen") { state.timePop = true; render(); var wf = document.getElementById("wh-h"); if (wf) wf.focus({ preventScroll: true }); }
     else if (act === "wheelpick") {
       // Tapping a number above or below the middle turns the wheel to it.
       var wl = b.parentNode, wi = Array.prototype.indexOf.call(wl.children, b);
       wl.scrollTo({ top: wi * WHEEL_ROW, behavior: reduceMotion ? "auto" : "smooth" });
     }
-    else if (act === "reportgo") { state.view = "grid"; lsSet("skift.view", "grid"); state.peopleOff = 0; state.reportNote = null; state.reportTitle = null; state.report = true; state.reportFresh = true; state.reportErr = null; state.reportCopied = false; render(); window.scrollTo(0, 0); }
-    else if (act === "reportopen") { state.reportNote = null; state.reportTitle = null; state.report = true; state.reportFresh = true; state.reportErr = null; state.reportCopied = false; render(); }
+    else if (act === "reportgo") { state.reportText = null; state.view = "grid"; lsSet("skift.view", "grid"); state.peopleOff = 0; state.reportNote = null; state.reportTitle = null; state.report = true; state.reportFresh = true; state.reportErr = null; state.reportCopied = false; render(); window.scrollTo(0, 0); }
+    else if (act === "reportopen") { state.reportNote = null; state.reportTitle = null; state.reportText = null; state.report = true; state.reportFresh = true; state.reportErr = null; state.reportCopied = false; render(); }
     else if (act === "reportclose") { state.report = false; state.absPop = false; render(); }
     else if (act === "abspick") {
       var ak = b.getAttribute("data-k"), ai = state.absSel.indexOf(ak);
@@ -3112,12 +3936,11 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       state.reportErr = null; state.reportCopied = false; writeDay(rd, nr);
     }
     else if (act === "subpast") {
-      // A substitute from before: name, hours and department as last time, ready to add or change.
-      var pt = parseShift(b.getAttribute("data-t") || ""), pdv = b.getAttribute("data-d");
-      var pf = { name: b.getAttribute("data-n"), dept: pdv === "" ? null : +pdv };
-      if (state.subPop) pf.for = state.subPop.f.for;
-      if (pt.kind === "work" && pt.ranges.length) { pf.s = pt.ranges[0].s; pf.e = pt.ranges[pt.ranges.length - 1].e; }
-      if (state.subPop) state.subPop.f = pf; else state.reportForm = pf;
+      // A substitute from before: only the name is filled in; hours and department are chosen for today.
+      // Tapping the chosen name again clears it. In the popup the hours and the one replaced are kept.
+      var pn2 = b.getAttribute("data-n"), pf = subForm(), same = norm(pf.name || "") === norm(pn2);
+      if (state.subPop) pf.name = same ? "" : pn2;
+      else state.reportForm = same ? {} : { name: pn2 };
       render();
     }
     else if (act === "subtimeopen") { state.subTimePop = true; render(); }
@@ -3128,7 +3951,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (te <= ts) { var t2 = ts; ts = te; te = t2; }
       subForm().s = ts; subForm().e = te; state.subTimePop = false; buzz(); render();
     }
-    else if (act === "subdept") { subForm().dept = +b.getAttribute("data-i"); render(); }
+    else if (act === "subdept") { subForm().dept = +b.getAttribute("data-i"); state.subDeptOpen = false; render(); }
     else if (act === "subnew" || act === "subfor" || act === "subopen") {
       var od2 = kolDay(), orec2 = dayEdit(od2), me2 = personByName(state.profile), nf = { dept: me2 ? deptOf(me2) : null }, oi2 = null;
       if (act === "subopen") {
@@ -3161,13 +3984,19 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       }
       state.subPop = null; state.subTimePop = false; state.reportCopied = false; buzz(); writeDay(sd2, sn2);
     }
-    else if (act === "rcustom") { state.reportCustom = !state.reportCustom; render(); }
-    else if (act === "rfull") { state.reportFull = !state.reportFull; render(); }
+    else if (act === "subdeptopen") { state.subDeptOpen = !state.subDeptOpen; render(); }
+    else if (act === "rfold") { toggleFold(b); }
+    else if (act === "rtextedit" || act === "rtextreset") {
+      var ed = addDays(today(), state.peopleOff);
+      state.reportText = null; state.reportCopied = false;
+      writeDay(ed, { text: act === "rtextedit" ? reportPlain(reportText(personByName(state.profile), ed, state.reportNote)) : "" });
+      if (act === "rtextedit") { var ce = document.getElementById("report-custom"); if (ce) ce.focus(); }
+    }
     else if (act === "titlesave" || act === "titlereset") {
       var td = addDays(today(), state.peopleOff), hv = document.getElementById("report-head"), base = "";
-      if (act === "titlesave" && hv) {
+      if (act === "titlesave") {
         // The date at the end is added each day, so it is not part of what is saved.
-        base = hv.value.trim();
+        base = (hv ? hv.value : state.reportTitle != null ? state.reportTitle : dayEdit(td).title || reportTitle(td)).trim();
         var suf = reportDate(td);
         if (base.toLowerCase().slice(-suf.length) === suf) base = base.slice(0, -suf.length).trim();
       }
@@ -3212,7 +4041,14 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     else if (act === "ocday") { slideWeek(+b.getAttribute("data-d"), "oc"); }
     else if (act === "week0") { var w0 = state.weekOffset; if (w0) stepWeek(-w0); }
     else if (act === "cancel") { state.pending = null; state.msg = null; render(); }
-    else if (act === "save" && state.pending && !state.saving) { save(state.pending, "Schemat är sparat och visas nu för alla som öppnar appen."); }
+    else if (act === "sharesched") { shareSchedule(); }
+    else if (act === "save" && state.pending && !state.saving) {
+      // Department names, moves and renames that came with a shared link.
+      if (state.pendingEdit) {
+        ["names", "moves", "people", "extra"].forEach(function (k) { DEPT_EDIT[k] = Object.assign({}, DEPT_EDIT[k] || {}, state.pendingEdit[k] || {}); });
+        if (!dbRef) lsSet("skift.depts", JSON.stringify(DEPT_EDIT));
+        state.pendingEdit = null;
+      } save(state.pending, "Schemat är sparat och visas nu för alla som öppnar appen."); }
     else if (act === "pendweek" && state.pending) { state.pending.anchor = ymd(addDays(mondayOf(today()), -(+b.getAttribute("data-w")) * 7)); render(); }
     else if (act === "setweek" && !state.saving) {
       var w = +b.getAttribute("data-w");
@@ -3230,6 +4066,14 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
     else if (act === "pname" && state.person) { state.deptPop = { kind: "pname", name: state.person.name }; render(); var pi = document.getElementById("dept-name"); if (pi) { pi.focus(); pi.select(); } }
     else if (act === "deptclose") { state.deptPop = null; render(); }
     else if (act === "setplan") { var ph = b.getAttribute("data-h"); state.planOpen = null; writePlan(b.getAttribute("data-name"), ph === "" ? null : +ph); }
+    else if (act === "setclosers" && !state.saving) {
+      var cn = +b.getAttribute("data-n");
+      if (cn === closersN()) return;
+      var nc = JSON.parse(JSON.stringify(DATA));
+      nc.closers = cn; nc.updated = new Date().toISOString();
+      save(nc, cn === 1 ? "Den som slutar sist räknas nu som stängare." : "De " + cn + " som slutar sist räknas nu som stängare.");
+    }
+    else if (act === "sethomerep") { lsSet("skift.homeReport", b.getAttribute("data-v") === "0" ? "0" : null); render(); }
     else if (act === "setbreak" && !state.saving) {
       var bm = +b.getAttribute("data-m");
       if (bm === breakMin()) return;
@@ -3250,10 +4094,18 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
   });
   app.addEventListener("input", function (e) {
     if (e.target.id === "pick-q") { state.pickQ = e.target.value; filterPicker(state.pickQ); return; }
+    if (e.target.id === "report-custom") {
+      state.reportText = e.target.value; state.reportCopied = false;
+      var rc = document.getElementById("report-text"), rph = document.getElementById("report-preview");
+      if (rc) rc.value = e.target.value;
+      if (rph) rph.innerHTML = customHtml(e.target.value);
+      return;
+    }
     if (e.target.id === "report-note" || e.target.id === "report-head") {
       if (e.target.id === "report-note") state.reportNote = e.target.value; else state.reportTitle = e.target.value;
       state.reportCopied = false;
       var rt = document.getElementById("report-text");
+      if (dayEdit(addDays(today(), state.peopleOff)).text) return;
       var rtx = reportText(personByName(state.profile), addDays(today(), state.peopleOff), state.reportNote), rpv = document.getElementById("report-preview");
       if (rt) rt.value = reportPlain(rtx);
       if (rpv) rpv.innerHTML = reportHtml(rtx);
@@ -3305,6 +4157,50 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
       if (c !== wasCover) { wasCover = c; if (c) cover = { day: 0, week: 0, team: 0 }; render(); }
     }, 150);
   });
+
+  // ---------- Sharing the schedule as a link ----------
+  // The schedule (and department names, moves and renames) packed into the address after #schema=,
+  // compressed where the phone can. Opening the link shows it like an uploaded file, ready to save.
+  function b64url(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64url(t) { var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+  function packSchedule() {
+    var d = { weeks: DATA.weeks, anchor: DATA.anchor, breakMin: DATA.breakMin, closers: DATA.closers, depts: DATA.depts, people: DATA.people.map(function (p) { var x = { name: p.orig || p.name, shifts: p.shifts }; if (p.extras) x.extras = p.extras; if (p.dept != null) x.dept = p.dept; return x; }) };
+    var raw = new TextEncoder().encode(JSON.stringify({ d: d, e: { names: DEPT_EDIT.names, moves: DEPT_EDIT.moves, people: DEPT_EDIT.people, extra: DEPT_EDIT.extra } }));
+    if (window.CompressionStream) return streamBytes(raw, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
+    return Promise.resolve("p" + b64url(raw));
+  }
+  function unpackSchedule(t) {
+    var bytes = unb64url(t.slice(1));
+    var p = t.charAt(0) === "z" ? (window.DecompressionStream ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.reject()) : Promise.resolve(bytes);
+    return p.then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function shareSchedule() {
+    packSchedule().then(function (code) {
+      var url = location.href.split("#")[0] + "#schema=" + code;
+      var done = function (msg) { state.shareMsg = msg; render(); setTimeout(function () { state.shareMsg = null; render(); }, 2500); };
+      if (navigator.share) navigator.share({ title: "Schemapp", text: "Schemat i Schemapp", url: url }).then(null, function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done("Länken är kopierad"); }, function () {});
+    });
+  }
+  (function openSharedLink() {
+    var m = location.hash.match(/^#schema=([pz][A-Za-z0-9_-]+)/);
+    if (!m) return;
+    history.replaceState(null, "", location.href.split("#")[0]);
+    unpackSchedule(m[1]).then(function (x) {
+      var d = x && x.d;
+      if (!d || !Array.isArray(d.people) || !d.people.length) throw 0;
+      state.pending = { example: false, source: "Delad länk", updated: new Date().toISOString(), weeks: d.weeks, anchor: d.anchor, breakMin: d.breakMin != null ? d.breakMin : 30, closers: d.closers, minStaff: DATA.minStaff, depts: d.depts, people: d.people };
+      state.pendingInfo = { kind: "link", notes: [] };
+      state.pendingEdit = x.e || null;
+      state.view = "settings"; state.sub = "file"; state.picking = false;
+      render();
+    }).then(null, function () {
+      state.view = "settings"; state.sub = "file";
+      state.msg = { ok: false, text: "Länken kunde inte läsas. Be om en ny länk eller ladda upp Excel-filen." };
+      render();
+    });
+  })();
 
   initDb();
   render();
