@@ -73,6 +73,8 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
+/* The phone may keep the cover screen's larger text when the app goes back to the main screen. The app sets its own sizes, so it ignores that. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--font-body); font-size: 15px; line-height: 1.45;
@@ -334,8 +336,6 @@ a.btn { text-decoration: none; color: var(--ink); }
 .prog-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .prog { flex: 1; height: 6px; border-radius: 3px; background: rgba(51, 27, 63, 0.16); overflow: hidden; }
 .prog-pct { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sage-ink); white-space: nowrap; }
-.glance .prog-pct { font-size: 6vmin; }
-.glance .prog { height: 1.8vmin; border-radius: 1vmin; }
 .prog span { display: block; height: 100%; background: var(--sage-ink); border-radius: 3px; }
 
 /* Profile picker: searchable list */
@@ -625,45 +625,48 @@ button, [data-act] { -webkit-tap-highlight-color: transparent; }
 .deck::-webkit-scrollbar { display: none; }
 .page { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px)); }
 .page > * { flex: 1; min-width: 0; min-height: 0; }
-.pcard { background: var(--surface); border-radius: var(--radius); padding: 10px 12px 8px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; }
-.cover-card { padding: 5vmin 6vmin; gap: 3vmin; }
-.cw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 3vmin; }
-.cw-h { font-size: 7.5vmin; font-weight: 700; letter-spacing: -0.01em; }
-.cw-s { font-size: 5vmin; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The cards use the look of Mitt schema: purple shift, yellow week, glass department. Sizes follow the small screen. */
+.cv-bg .s2 { top: 55%; } .cv-bg .s3 { display: none; } .cv-bg .s4 { display: none; }
+.cv-card svg { stroke: currentColor; }
+.cv-card { border-radius: 7vmin; padding: 6vmin 6.5vmin; overflow: hidden; display: flex; flex-direction: column; }
+.cv-in { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3vmin; }
+.cv-card .h2-label { gap: 2.5vmin; font-size: 6vmin; }
+.cv-card .h2-label svg { width: 7.5vmin; height: 7.5vmin; }
+.cv-card .h2-side { font-size: 5vmin; }
+.cv-big { display: flex; flex-direction: column; font-family: var(--font-fun); font-size: 21vmin; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; font-variant-numeric: tabular-nums; margin-top: 1vmin; }
+.cv-big .end { padding-left: 7vmin; }
+.cv-big.multi { font-size: 12vmin; gap: 1vmin; }
+.cv-big.off { font-size: 16vmin; overflow-wrap: anywhere; }
+.cv-card .h2-track { height: 7vmin; border-radius: 2vmin; margin-top: auto; }
+.cv-card .h2-seg { border-radius: 2vmin; }
+.cv-card .h2-now { width: 1.2vmin; margin-left: -0.6vmin; top: -1.5vmin; bottom: -1.5vmin; }
+.cv-card .h2-axis { font-size: 4.5vmin; margin-top: -1vmin; }
+.cv-card .h2-info { font-size: 5vmin; line-height: 1.3; }
+.cv-card .h2-big + .h2-info, .cv-big + .h2-info { margin-top: auto; }
+.cv-head { display: flex; align-items: center; gap: 2.5vmin; font-weight: 700; }
+.cv-head svg { width: 7.5vmin; height: 7.5vmin; stroke: currentColor; flex: none; }
+.cv-h { flex: 1; min-width: 0; font-size: 6.5vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-s { font-size: 5vmin; font-variant-numeric: tabular-nums; }
+.cv-week { background: var(--g-sun); min-height: 0; gap: 0; padding: 6vmin 5vmin; }
+.cv-week .cv-head { padding: 0 1.5vmin; }
+.cv-team { padding: 6vmin 5vmin; gap: 0; }
+.cv-team .cv-head { padding: 0 1.5vmin; }
 .cw { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
-.cw li { flex: 1; display: flex; align-items: center; gap: 4vmin; min-height: 11vmin; padding: 0 3vmin; border-top: 1px solid var(--line); font-size: 7vmin; font-variant-numeric: tabular-nums; }
-.cw li:first-child, .cw li.is-today, .cw li.is-today + li { border-top-color: transparent; }
-.cw-d { width: 15vmin; flex: none; color: var(--muted); font-weight: 600; }
-.cw-t { font-weight: 600; white-space: nowrap; }
+.cw li { flex: 1; display: flex; align-items: center; gap: 4vmin; min-height: 10vmin; max-height: 15vmin; padding: 0 3vmin; border-radius: 3vmin; font-size: 7vmin; font-variant-numeric: tabular-nums; }
+.cw-d { width: 14vmin; flex: none; font-weight: 600; opacity: 0.75; }
+.cw-t { font-weight: 700; white-space: nowrap; }
 .cw-n { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cw.team li { font-size: 6vmin; }
-.cw li.off .cw-t { color: var(--muted); font-weight: 400; }
-.cw li.is-today { background: var(--sage); color: var(--sage-ink); border-radius: 3vmin; }
-.cw li.is-today .cw-d, .cw li.is-today.off .cw-t { color: var(--sage-ink); }
-.cw li.me .cw-n { color: var(--muted); }
+.cw.team li { font-size: 6.3vmin; }
+.cw li.off .cw-t, .cw li.off .cw-n { color: var(--muted); font-weight: 500; }
+.cv-week .cw li.off .cw-t { color: inherit; opacity: 0.6; }
+.cw li.is-today { background: rgba(255, 255, 255, 0.6); }
+.cw li.is-today .cw-d { opacity: 1; font-weight: 700; }
+:root[data-theme="dark"] .cw li.is-today { background: rgba(255, 255, 255, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cw li.is-today { background: rgba(255, 255, 255, 0.14); } }
 .cw-empty { font-size: 6vmin; color: var(--muted); margin: 0; }
-.deck-dots span { width: 7px; height: 7px; }
-.pcard .week-sec { gap: 6px; }
-.pcard .sec-head h2 { font-size: var(--fs-lg); }
-.pcard .week li { padding: 5px 8px; min-height: 38px; grid-template-columns: 2.8rem 1fr auto; gap: 8px; }
-.pcard .week-sum { font-size: var(--fs-xs); }
-.pcard .group-label { font-size: var(--fs-lg); font-weight: 700; }
-.pcard .favs th, .pcard .favs td { padding: 5px 2px; }
-.deck-dots { position: fixed; right: 4px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-.deck-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
-.deck-dots span.on { background: var(--accent); }
-.glance { display: flex; }
-.glance .today { flex: 1; justify-content: center; padding: 6vmin 7vmin; gap: 3vmin; }
-.glance .today .eyebrow { font-size: 6.5vmin; letter-spacing: 0.04em; }
-.glance .today .big-sub { gap: 3vmin; }
-.glance .today .big-sub .big { font-size: 23vmin; }
-.glance .today .big-sub:has(.big + .big) .big { font-size: 13vmin; }
-.glance .today .big.off { font-size: 20vmin; }
-.glance .today:has(.next) .big-sub .big { font-size: 17vmin; }
-.glance .today .row { gap: 2vmin; }
-.glance .today .pill { font-size: 8.5vmin; line-height: 1.15; }
-.glance .today .extra-line, .glance .today .next { font-size: 6.5vmin; line-height: 1.3; }
-.glance .today .next { margin-top: 1vmin; padding-top: 3vmin; }
+.deck-dots { position: fixed; right: 4px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: none; color: var(--g-ink); }
+.deck-dots span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.25; }
+.deck-dots span.on { opacity: 1; }
 
 button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
@@ -2641,7 +2644,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   document.addEventListener("focusout", function (e) { if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) keyboardUntil = Date.now() + 1500; }, true);
   var wasCover = coverScreen();
   function glanceActive(me) { return !!(coverScreen() && me && !state.picking); }
-  // Week card for the cover screen: this week only, just day and time, large.
+  // Week card for the cover screen: this week only, just day and time, large. Yellow like Nästa pass.
   function coverWeek(me) {
     var t = today(), mon = addDays(mondayOf(t), cover.week * 7), weekend = hasWeekend(), rows = "";
     for (var i = 0; i < 7; i++) {
@@ -2651,31 +2654,51 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       rows += '<li class="' + (isT ? "is-today" : "") + (s.kind === "work" ? "" : " off") + '"><span class="cw-d">' + DAYS_SHORT[i] + '</span><span class="cw-t">' + txt + "</span></li>";
     }
     var label = cover.week === 0 ? "Den här veckan" : cover.week === 1 ? "Nästa vecka" : cover.week === -1 ? "Förra veckan" : "Vecka " + isoWeek(mon);
-    return '<div data-cs1><div class="cw-head"><span class="cw-h">' + label + '</span><span class="cw-s">v.\u00a0' + isoWeek(mon) + '</span></div><ul class="cw">' + rows + "</ul></div>";
+    return '<div class="cv-in" data-cs1><div class="cv-head">' + ICON.nextday + '<span class="cv-h">' + label + '</span><span class="cv-s">v.\u00a0' + isoWeek(mon) + '</span></div><ul class="cw">' + rows + "</ul></div>";
   }
-  // Department card for the cover screen: who works when today.
+  // Department card for the cover screen: who works when, your own row first.
   function coverTeam(me) {
-    var t = addDays(today(), cover.team), fp = favPeople(me);
-    var head = '<div class="cw-head"><span class="cw-h">' + coverWhen(cover.team, t) + '</span></div>';
-    if (!fp.length) return '<div class="cw-head"><span class="cw-h">Avdelningen idag</span></div><p class="cw-empty">Välj avdelningskollegor under Inställningar.</p>';
-    return '<div data-cs2>' + head + '<ul class="cw team">' + [me].concat(fp).map(function (p) {
-      var s = shiftOn(p, t), isMe = p.name === me.name;
-      var txt = s.kind === "work" ? rangeText(s) : s.kind === "note" ? esc(s.label) : s.closed ? esc(s.closed) : "Ledig";
-      return '<li class="' + (isMe ? "me" : "") + (s.kind === "work" ? "" : " off") + '"><span class="cw-n">' + (isMe ? "Du" : esc(p.name)) + '</span><span class="cw-t">' + txt + "</span></li>";
+    var t = addDays(today(), cover.team), fp = favPeople(me), absent = dayEdit(t).absent;
+    if (!fp.length) return '<div class="cv-in"><div class="cv-head">' + ICON.team + '<span class="cv-h">Avdelningen</span></div><p class="cw-empty">Välj avdelningskollegor under Inställningar.</p></div>';
+    return '<div class="cv-in" data-cs2><div class="cv-head">' + ICON.team + '<span class="cv-h">' + coverWhen(cover.team, t) + '</span></div><ul class="cw team">' + [me].concat(fp).map(function (p) {
+      var s = shiftOn(p, t), away = absent[keyOf(p)];
+      var txt = away ? esc(absenceName(away)) : s.kind === "work" ? rangeText(s) : s.kind === "note" ? esc(s.label) : s.closed ? esc(s.closed) : "Ledig";
+      return '<li class="' + (s.kind === "work" && !away ? "" : "off") + '"><span class="cw-n">' + esc(p.name) + '</span><span class="cw-t">' + txt + "</span></li>";
     }).join("") + "</ul></div>";
   }
   // Sideways on the cover screen: the first and last card change day, the middle one week.
   // Days nobody works are skipped. Coming back to the cover screen starts from today again.
   var cover = { day: 0, week: 0, team: 0 };
   function coverWhen(off, d) { return off === 0 ? "Avdelningen idag" : off === 1 ? "Imorgon" : off === -1 ? "Igår" : DAYS[dow(d)] + " " + shortDate(d); }
+  // Your shift on the cover screen: the purple card from Mitt schema, start and end on a line each.
   function coverDay(me) {
-    if (cover.day === 0) return todayCard(me, true);
-    var d = addDays(today(), cover.day), sh = shiftOn(me, d), info = dayInfo(d);
-    var out = '<div class="eyebrow">' + (cover.day === 1 ? "Imorgon · " : cover.day === -1 ? "Igår · " : "") + DAYS[dow(d)] + " " + shortDate(d) + (info ? " · " + esc(info.name) : "") + "</div>";
-    if (sh.kind === "work") out += '<div class="big-sub">' + sh.ranges.map(function (r) { return '<div class="big"><span class="t">' + hhmm(r.s) + '</span> <span class="sep">–</span> <span class="t">' + hhmm(r.e) + "</span></div>"; }).join("") + "</div>";
-    else out += '<div class="big off">' + (sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig") + "</div>";
-    if (sh.kind === "work") out += '<div class="row"><span class="hint mono">' + hours(workMinutes(sh)) + "</span></div>";
-    return out;
+    var off = cover.day, t = addDays(today(), off), sh = shiftOn(me, t), st = off ? null : statusFor(me, t), now = off ? -1 : nowMinutes();
+    var info = sh.closed ? null : dayInfo(t), work = sh.kind === "work", done = off < 0 || (st && st.cls === "done");
+    var label = off === 0 ? (work && done ? "Passet är slut" : "Idag") : off === 1 ? "Imorgon" : off === -1 ? "Igår" : DAYS[dow(t)] + " " + shortDate(t);
+    var out = '<div class="cv-in" data-cs0><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + '</span></span><span class="h2-side">' + (work ? hours(workMinutes(sh)) : "") + (sh.changed ? (work ? " · " : "") + "Ändrat" : "") + "</span></div>";
+    if (work && sh.ranges.length === 1) out += '<div class="cv-big"><span>' + hhmm(sh.ranges[0].s) + '</span><span class="end">' + hhmm(sh.ranges[0].e) + "</span></div>";
+    else if (work) out += '<div class="cv-big multi">' + sh.ranges.map(function (r) { return "<span>" + hhmm(r.s) + "–" + hhmm(r.e) + "</span>"; }).join("") + "</div>";
+    else out += '<div class="cv-big off">' + (sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig") + "</div>";
+    if (work) {
+      var dh = dayHours(t), lo = Math.min(dh.lo, sh.ranges[0].s), hi = Math.max(dh.hi, sh.ranges[sh.ranges.length - 1].e), span = Math.max(60, hi - lo);
+      var pct = function (m) { return (Math.max(0, Math.min(1, (m - lo) / span)) * 100).toFixed(2) + "%"; };
+      var bars = sh.ranges.map(function (r) {
+        var gone = done || now >= r.e ? 1 : now <= r.s ? 0 : (now - r.s) / (r.e - r.s);
+        return '<span class="h2-seg" style="left:' + pct(r.s) + ";width:" + ((r.e - r.s) / span * 100).toFixed(2) + '%"><span style="width:' + (gone * 100).toFixed(1) + '%"></span></span>';
+      }).join("");
+      var live = st && st.cls === "live" && now > lo && now < hi;
+      out += '<div class="h2-track" role="img" aria-label="' + esc("Ditt pass " + rangeText(sh)) + '">' + bars + (live ? '<span class="h2-now" style="left:' + pct(now) + '"></span>' : "") + "</div>" +
+        '<div class="h2-axis" aria-hidden="true"><span>' + hhmm(lo).slice(0, 2) + "</span><span>" + hhmm(hi).slice(0, 2) + "</span></div>";
+    }
+    var ex = extraOn(me, t), lines = [];
+    if (info) lines.push(esc(info.name));
+    if (ex) lines.push(esc(ex));
+    if (!work || done) {
+      var nx = nextShift(me, t);
+      if (nx) lines.push("Nästa pass " + (dayNum(nx.d) - dayNum(today()) === 1 ? "imorgon" : DAYS_SHORT[dow(nx.d)].toLowerCase() + " " + shortDate(nx.d)) + ' <span class="nw">' + rangeText(nx.sh) + "</span>");
+    }
+    if (lines.length) out += '<div class="h2-info">' + lines.join("<br>") + "</div>";
+    return out + "</div>";
   }
   function stepCover(kind, dir) {
     if (kind === "cweek") cover.week += dir;
@@ -2691,10 +2714,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   var deckPage = 0;
   function renderGlance(me) {
     var dots = [0, 1, 2].map(function (i) { return '<span class="' + (i === deckPage ? "on" : "") + '"></span>'; }).join("");
-    return '<div class="deck" id="deck">' +
-      '<section class="page glance" aria-label="Idag"><div class="today" data-cs0>' + coverDay(me) + "</div></section>" +
-      '<section class="page" aria-label="Veckan"><div class="pcard cover-card">' + coverWeek(me) + "</div></section>" +
-      '<section class="page" aria-label="Avdelningen idag"><div class="pcard cover-card">' + coverTeam(me) + "</div></section>" +
+    return BG_SHAPES.replace("bg-shapes", "bg-shapes cv-bg") + '<div class="deck" id="deck">' +
+      '<section class="page" aria-label="Ditt pass"><div class="cv-card h2-hero">' + coverDay(me) + "</div></section>" +
+      '<section class="page" aria-label="Veckan"><div class="cv-card h2-tile cv-week">' + coverWeek(me) + "</div></section>" +
+      '<section class="page" aria-label="Avdelningen"><div class="cv-card h2-team glass cv-team">' + coverTeam(me) + "</div></section>" +
       '</div><div class="deck-dots" aria-hidden="true">' + dots + "</div>";
   }
 
