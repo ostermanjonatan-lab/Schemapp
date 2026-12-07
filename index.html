@@ -1605,17 +1605,18 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // Department names are bold when the report is pasted into Teams. The text carries a marker
   // around them; plain text drops it, the copied HTML turns it into <b>.
-  var BOLD = "\u0001";
-  function reportPlain(t) { return t.split(BOLD).join(""); }
+  // "Ingen åtgärd" is in italics the same way.
+  var BOLD = "\u0001", ITAL = "\u0002", NOACT = ITAL + "Ingen åtgärd" + ITAL;
+  function reportPlain(t) { return t.split(BOLD).join("").split(ITAL).join(""); }
   function reportHtml(t) {
-    return t.split("\n").map(function (l) { return esc(l).replace(/\u0001([^\u0001]*)\u0001/g, "<b>$1</b>"); }).join("<br>");
+    return t.split("\n").map(function (l) { return esc(l).replace(/\u0001([^\u0001]*)\u0001/g, "<b>$1</b>").replace(/\u0002([^\u0002]*)\u0002/g, "<i>$1</i>"); }).join("<br>");
   }
   function reportDate(d) { return DAYS[dow(d)].toLowerCase() + " " + d.getDate() + " " + MONTHS_LONG[d.getMonth()]; }
   function reportTitle(d) { return (reportOpts().titleBase || "Dagsrapport") + " " + reportDate(d); }
   // A hand-edited text: the heading and department names (and the group headings) stay bold.
   function customHtml(t) {
     var heads = (deptList() || []).filter(function (x) { return !x.hidden; }).map(function (x) { return x.name; }).concat(["Utan avdelning", "På jobbet", "Frånvarande"]);
-    return t.split("\n").map(function (l, i) { return i === 0 || heads.indexOf(l.trim()) >= 0 ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>");
+    return t.split("\n").map(function (l, i) { return i === 0 || heads.indexOf(l.trim()) >= 0 ? "<b>" + esc(l) + "</b>" : l.trim() === "Ingen åtgärd" ? "<i>" + esc(l) + "</i>" : esc(l); }).join("<br>");
   }
   function reportText(me, d, note) {
     var o = reportOpts(), rec = dayEdit(d), dl = deptList(), mine = me ? deptOf(me) : null;
@@ -1655,13 +1656,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       deptOrder(me, dl).concat([null]).forEach(function (i) {
         var xs = shown.filter(function (r) { return r.dept === i; }).map(line).concat(awayRows.filter(function (r) { return r.dept === i; }).map(function (r) { return r.text; }));
         // "Ingen åtgärd" last in a department where no substitute was brought in that day.
-        if (xs.length && o.noaction && !hasSub(i)) xs.push("Ingen åtgärd");
+        if (xs.length && o.noaction && !hasSub(i)) xs.push(NOACT);
         if (xs.length) out.push("", BOLD + (i == null ? "Utan avdelning" : dl[i].name) + BOLD, xs.join("\n"));
       });
     } else {
       if (shown.length) out.push("", "På jobbet", shown.map(line).join("\n"));
       if (awayRows.length) out.push("", "Frånvarande", awayRows.map(function (r) { return r.text; }).join("\n"));
-      if ((shown.length || awayRows.length) && o.noaction && !hasSub()) out.push("", "Ingen åtgärd");
+      if ((shown.length || awayRows.length) && o.noaction && !hasSub()) out.push("", NOACT);
     }
     // Your own text last.
     note = (note != null ? note : rec.note || "").trim();
