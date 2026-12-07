@@ -1594,9 +1594,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // ---------- Daily report ----------
   // Today's staff as text for Teams: who works and when, substitutes, who is away, who opens and closes.
-  var REPORT_OPTS = [["times", "Tider"], ["regular", "Ordinarie personal"], ["subs", "Vikarier och förstärkning"], ["absent", "Frånvarande"], ["open", "Öppning"], ["close", "Stängning"], ["depts", "Dela upp per avdelning"]];
+  var REPORT_OPTS = [["times", "Tider"], ["regular", "Ordinarie personal"], ["subs", "Vikarier och förstärkning"], ["absent", "Frånvarande"], ["open", "Öppning"], ["close", "Stängning"], ["depts", "Dela upp per avdelning"], ["noaction", "Ingen åtgärd där ingen vikarie är insatt"]];
   function reportOpts() {
-    var o = { times: true, regular: true, subs: true, absent: true, open: true, close: true, depts: true, scope: "all", titleBase: "" };
+    var o = { times: true, regular: true, subs: true, absent: true, open: true, close: true, depts: true, noaction: false, scope: "all", titleBase: "" };
     try {
       var x = JSON.parse(lsGet("skift.report") || "null");
       if (x) { if (x.oc != null && x.open == null) { x.open = x.close = x.oc; } Object.keys(o).forEach(function (k) { if (x[k] != null) o[k] = x[k]; }); }
@@ -1642,6 +1642,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (o.close) out.push("Stänger: " + lastOut(timed, closersN()).map(function (r) { return r.name; }).join(", "));
     }
     var shown = rows.filter(function (r) { return r.sub ? o.subs : o.regular; }).sort(function (a, b) { return a.s - b.s || a.name.localeCompare(b.name, "sv"); });
+    function hasSub(i) { return rows.some(function (r) { return r.sub && !r.extra && (i === undefined || r.dept === i); }); }
     var line = function (r) { return r.name + ((o.times || (r.sub && !r.extra)) && r.txt ? " " + r.txt : "") + (r.extra ? " (förstärkning)" : r.sub ? (r.forName ? " (vikarie för " + r.forName + ")" : " (vikarie)") : ""); };
     // Who is away, as "Eva - VAB". Substitutes of the day always show their hours. Per department they stay in their own department, last.
     var awayRows = o.absent ? Object.keys(rec.absent).map(function (k) {
@@ -1653,11 +1654,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (o.depts && dl) {
       deptOrder(me, dl).concat([null]).forEach(function (i) {
         var xs = shown.filter(function (r) { return r.dept === i; }).map(line).concat(awayRows.filter(function (r) { return r.dept === i; }).map(function (r) { return r.text; }));
+        // "Ingen åtgärd" last in a department where no substitute was brought in that day.
+        if (xs.length && o.noaction && !hasSub(i)) xs.push("Ingen åtgärd");
         if (xs.length) out.push("", BOLD + (i == null ? "Utan avdelning" : dl[i].name) + BOLD, xs.join("\n"));
       });
     } else {
       if (shown.length) out.push("", "På jobbet", shown.map(line).join("\n"));
       if (awayRows.length) out.push("", "Frånvarande", awayRows.map(function (r) { return r.text; }).join("\n"));
+      if ((shown.length || awayRows.length) && o.noaction && !hasSub()) out.push("", "Ingen åtgärd");
     }
     // Your own text last.
     note = (note != null ? note : rec.note || "").trim();
