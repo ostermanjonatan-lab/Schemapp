@@ -1438,7 +1438,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // only when one clearly fits better.
   var PLAN_STEPS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10], GUESS_HOURS = [2, 1];
   var USUAL_RATES = [50, 60, 70, 75, 80, 90, 100];
-  var PLAN_OF = {};
+  // Without the shared store (outside claude.ai) planning time is kept on this phone.
+  var PLAN_OF = (function () { try { var x = JSON.parse(lsGet("skift.plan") || "null"); return x && typeof x === "object" ? x : {}; } catch (e) { return {}; } })();
   // Departments come from the file; names and moves made in the app are kept on top of it.
   // Without the shared store (outside claude.ai) they are kept on this device.
   var DEPT_EDIT = readDeptEdit();
@@ -1554,8 +1555,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     return fits[0].off <= 1 && fits[1].off - fits[0].off >= 1 ? { h: fits[0].h, auto: true } : { h: 0, auto: false };
   }
   function writePlan(name, h) {
-    if (!dbRef) return;
     name = keyOfName(name);
+    if (!dbRef) {
+      if (h != null) PLAN_OF[name] = h; else delete PLAN_OF[name];
+      lsSet("skift.plan", Object.keys(PLAN_OF).length ? JSON.stringify(PLAN_OF) : null);
+      state.planErr = null; buzz(); render(); return;
+    }
     var ref = dbRef.collection("plan").doc("p_" + changeId(name, "").slice(1));
     var prev = PLAN_OF[name];
     if (h != null) PLAN_OF[name] = h; else delete PLAN_OF[name];
@@ -1569,7 +1574,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // Planeringstid is chosen in the app, not with the phone's own picker: tapping the value opens
   // a small popup with the choices. Picking one saves it and closes the popup.
   function planSelect(p) {
-    var cur = PLAN_OF[keyOf(p)], g = planOf(p), ok = dbState === "ready";
+    var cur = PLAN_OF[keyOf(p)], g = planOf(p), ok = dbState !== "loading";
     var val = cur != null ? numText(cur) + "\u00a0h" : g.auto ? "Ca " + hours(g.h * 60) : "Ingen";
     return '<button class="plan-btn" data-act="planopen" data-name="' + esc(p.name) + '" aria-haspopup="dialog" aria-label="Planeringstid för ' + esc(p.name) + ", " + val + '"' + (ok ? "" : " disabled") + ">" + val + ICON.down + "</button>";
   }
@@ -3109,7 +3114,6 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     } else if (sub === "plan") {
       out += '<section class="panel"><p class="hint">Planeringstid som inte står i schemat, i timmar per vecka. Den räknas in i tjänstgöringsgraden. Om inget är valt uppskattar appen tiden utifrån schemat.</p>' +
         (state.planErr ? '<div class="msg err" role="alert">' + esc(state.planErr) + "</div>" : "") +
-        (dbState === "ready" ? "" : '<p class="hint">Planeringstid går bara att ändra i den delade versionen av appen, den som öppnas via claude.ai.</p>') +
         '<input id="plan-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.planQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="role-list" id="plan-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><span class="rl-n">' + esc(x.name) + "<small>" + employment(x).pct + "\u00a0%</small></span>" + planSelect(x) + "</li>";
@@ -4333,6 +4337,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (state.pendingEdit) {
         ["names", "moves", "people", "extra", "added", "hidden", "gone", "colors"].forEach(function (k) { DEPT_EDIT[k] = Object.assign({}, DEPT_EDIT[k] || {}, state.pendingEdit[k] || {}); });
         if (!dbRef) lsSet("skift.depts", JSON.stringify(DEPT_EDIT));
+        // Planning time that came with the link, kept on this phone when there is no shared store.
+        if (state.pendingEdit.plan && !dbRef) { Object.assign(PLAN_OF, state.pendingEdit.plan); lsSet("skift.plan", JSON.stringify(PLAN_OF)); }
         state.pendingEdit = null;
       } save(state.pending, "Schemat är sparat och visas nu för alla som öppnar appen."); }
     else if (act === "pendweek" && state.pending) { state.pending.anchor = ymd(addDays(mondayOf(today()), -(+b.getAttribute("data-w")) * 7)); render(); }
@@ -4471,7 +4477,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function packSchedule() {
     var d = { weeks: DATA.weeks, anchor: DATA.anchor, breakMin: DATA.breakMin, closers: DATA.closers, depts: DATA.depts, people: allPeople().map(function (p) { var x = { name: p.orig || p.name, shifts: p.shifts }; if (p.extras) x.extras = p.extras; if (p.dept != null) x.dept = p.dept; return x; }) };
-    var raw = new TextEncoder().encode(JSON.stringify({ d: d, e: { names: DEPT_EDIT.names, moves: DEPT_EDIT.moves, people: DEPT_EDIT.people, extra: DEPT_EDIT.extra, added: DEPT_EDIT.added, hidden: DEPT_EDIT.hidden, gone: DEPT_EDIT.gone, colors: DEPT_EDIT.colors } }));
+    var raw = new TextEncoder().encode(JSON.stringify({ d: d, e: { names: DEPT_EDIT.names, moves: DEPT_EDIT.moves, people: DEPT_EDIT.people, extra: DEPT_EDIT.extra, added: DEPT_EDIT.added, hidden: DEPT_EDIT.hidden, gone: DEPT_EDIT.gone, colors: DEPT_EDIT.colors, plan: dbRef ? undefined : PLAN_OF } }));
     if (window.CompressionStream) return streamBytes(raw, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
     return Promise.resolve("p" + b64url(raw));
   }
