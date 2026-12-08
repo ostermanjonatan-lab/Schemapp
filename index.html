@@ -673,13 +673,13 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 
 
 /* ---------- Mitt schema: glass tiles over coloured shapes ---------- */
-:root { --g-tile: rgba(255, 255, 255, 0.55); --g-edge: rgba(255, 255, 255, 0.8); --g-sun: linear-gradient(150deg, #ffe08a 0%, #f8b24f 50%, #f2836b 100%); --g-sage: linear-gradient(150deg, #d4ecc8 0%, #96cdb2 50%, #6fb3b4 100%);
-  --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.6), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.55), transparent 65%), linear-gradient(150deg, #5a2a6e, #2e1640); --g-team: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
+:root { --g-tile: rgba(255, 255, 255, 0.55); --g-edge: rgba(255, 255, 255, 0.8); --g-sun: linear-gradient(160deg, #fbd57c 0%, #f5b066 100%); --g-sage: linear-gradient(160deg, #c6e2c6 0%, #97c9b6 100%);
+  --g-hero: linear-gradient(155deg, #5c2d6f 0%, #3c1d4d 100%); --g-team: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
   --g-page: linear-gradient(180deg, #f7f2e9 0%, #eef3ef 55%, #efeaf4 100%); --g-shape: 1; --g-ink: #331b3f; --g-sheet: rgba(250, 248, 244, 0.86); --font-fun: "Bricolage Grotesque", var(--font-display); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.36) 0%, rgba(232, 150, 70, 0.27) 50%, rgba(220, 110, 95, 0.22) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
-  --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.32), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.4), transparent 65%), linear-gradient(150deg, rgba(84, 42, 104, 0.88), rgba(40, 20, 54, 0.88)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); } }
-:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.36) 0%, rgba(232, 150, 70, 0.27) 50%, rgba(220, 110, 95, 0.22) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
-  --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.32), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.4), transparent 65%), linear-gradient(150deg, rgba(84, 42, 104, 0.88), rgba(40, 20, 54, 0.88)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(236, 188, 92, 0.32) 0%, rgba(226, 146, 84, 0.22) 100%), linear-gradient(rgba(38, 22, 48, 0.45), rgba(38, 22, 48, 0.45)); --g-sage: linear-gradient(160deg, rgba(170, 214, 170, 0.36) 0%, rgba(110, 182, 166, 0.3) 100%);
+  --g-hero: linear-gradient(155deg, rgba(86, 44, 106, 0.88) 0%, rgba(50, 25, 64, 0.88) 100%); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); } }
+:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(160deg, rgba(236, 188, 92, 0.32) 0%, rgba(226, 146, 84, 0.22) 100%), linear-gradient(rgba(38, 22, 48, 0.45), rgba(38, 22, 48, 0.45)); --g-sage: linear-gradient(160deg, rgba(170, 214, 170, 0.36) 0%, rgba(110, 182, 166, 0.3) 100%);
+  --g-hero: linear-gradient(155deg, rgba(86, 44, 106, 0.88) 0%, rgba(50, 25, 64, 0.88) 100%); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); }
 .bg-shapes { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--g-page); pointer-events: none; }
 .bg-move { position: absolute; inset: 0; transform: translateY(calc(var(--py, 0) * -0.4px)); will-change: transform; opacity: var(--g-shape); }
 .bg-move span { position: absolute; display: block; filter: blur(44px); }
@@ -748,7 +748,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .h2-bars span { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.5; transition: width 0.2s; }
 .h2-bars span.on { width: 20px; opacity: 1; }
 .h2-link { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; font: inherit; font-weight: 700; color: var(--g-ink); cursor: pointer; }
-.h2-link.glass { background: linear-gradient(100deg, #efe4fa, #e4ecfb); }
+.h2-link.glass { background: linear-gradient(100deg, #f0e8f8, #eaeef8); }
 :root[data-theme="dark"] .h2-link.glass { background: linear-gradient(100deg, rgba(86, 58, 118, 0.62), rgba(52, 62, 108, 0.58)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .h2-link.glass { background: linear-gradient(100deg, rgba(86, 58, 118, 0.62), rgba(52, 62, 108, 0.58)); } }
 .h2-team.glass { background: linear-gradient(175deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 232, 250, 0.85) 100%); }
