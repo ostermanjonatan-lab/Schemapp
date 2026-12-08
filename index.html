@@ -668,16 +668,17 @@ button, [data-act] { -webkit-tap-highlight-color: transparent; }
 .deck-dots span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.25; }
 .deck-dots span.on { opacity: 1; }
 
-button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+/* The focus ring in the text colour: clear against the page in both light and dark. */
+button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
 
 
 /* ---------- Mitt schema: glass tiles over coloured shapes ---------- */
 :root { --g-tile: rgba(255, 255, 255, 0.55); --g-edge: rgba(255, 255, 255, 0.8); --g-sun: linear-gradient(150deg, #ffe08a 0%, #f8b24f 50%, #f2836b 100%); --g-sage: linear-gradient(150deg, #d4ecc8 0%, #96cdb2 50%, #6fb3b4 100%);
   --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.6), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.55), transparent 65%), linear-gradient(150deg, #5a2a6e, #2e1640); --g-team: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
   --g-page: linear-gradient(180deg, #f7f2e9 0%, #eef3ef 55%, #efeaf4 100%); --g-shape: 1; --g-ink: #331b3f; --g-sheet: rgba(250, 248, 244, 0.86); --font-fun: "Bricolage Grotesque", var(--font-display); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.4) 0%, rgba(232, 150, 70, 0.32) 50%, rgba(220, 110, 95, 0.3) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.36) 0%, rgba(232, 150, 70, 0.27) 50%, rgba(220, 110, 95, 0.22) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
   --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.32), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.4), transparent 65%), linear-gradient(150deg, rgba(84, 42, 104, 0.88), rgba(40, 20, 54, 0.88)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); } }
-:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.4) 0%, rgba(232, 150, 70, 0.32) 50%, rgba(220, 110, 95, 0.3) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
+:root[data-theme="dark"] { --g-tile: rgba(35, 21, 43, 0.6); --g-edge: rgba(255, 255, 255, 0.12); --g-sun: linear-gradient(150deg, rgba(240, 196, 90, 0.36) 0%, rgba(232, 150, 70, 0.27) 50%, rgba(220, 110, 95, 0.22) 100%); --g-sage: linear-gradient(150deg, rgba(180, 220, 170, 0.4) 0%, rgba(120, 190, 160, 0.34) 50%, rgba(90, 170, 175, 0.34) 100%);
   --g-hero: radial-gradient(100% 80% at 100% 0%, rgba(232, 112, 150, 0.32), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(98, 74, 190, 0.4), transparent 65%), linear-gradient(150deg, rgba(84, 42, 104, 0.88), rgba(40, 20, 54, 0.88)); --g-team: linear-gradient(170deg, rgba(45, 28, 55, 0.7), rgba(35, 21, 43, 0.55)); --g-page: linear-gradient(180deg, #1c1022 0%, #170d1c 60%, #140b19 100%); --g-shape: 0.4; --g-ink: #efe9f1; --g-sheet: rgba(35, 21, 43, 0.88); }
 .bg-shapes { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--g-page); pointer-events: none; }
 .bg-move { position: absolute; inset: 0; transform: translateY(calc(var(--py, 0) * -0.4px)); will-change: transform; opacity: var(--g-shape); }
@@ -706,9 +707,9 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 .h2-big.multi { font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; }
 .h2-big.off { white-space: normal; }
 .h2-info { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-.h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); margin-top: 4px; }
-.h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
-.h2-seg span { display: block; height: 100%; background: #acc7b4; }
+.h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); margin-top: 4px; }
+.h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.h2-seg span { display: block; height: 100%; background: #c4e6cd; }
 .h2-now { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #f3c74f; }
 .h2-axis { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 600; color: rgba(255, 255, 255, 0.8); margin-top: -6px; }
 .nw { white-space: nowrap; }
@@ -744,7 +745,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 .h2-ocrow .k { font-size: var(--fs-sm); font-weight: 600; }
 .h2-ocrow .n { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 .h2-bars { display: flex; gap: 5px; margin-top: auto; flex: none; }
-.h2-bars span { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.3; transition: width 0.2s; }
+.h2-bars span { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.5; transition: width 0.2s; }
 .h2-bars span.on { width: 20px; opacity: 1; }
 .h2-link { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; font: inherit; font-weight: 700; color: var(--g-ink); cursor: pointer; }
 .h2-link.glass { background: linear-gradient(100deg, #efe4fa, #e4ecfb); }
