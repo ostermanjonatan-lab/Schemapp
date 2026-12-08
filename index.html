@@ -761,6 +761,10 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 .h2-team .fd-t.off, .h2-team .fd-t.note { color: var(--muted); font-weight: 500; }
 .fd-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-fun); font-weight: 800; color: #331b3f; }
 .fd-i.c0 { background: #acc7b4; } .fd-i.c1 { background: #f3c74f; } .fd-i.c2 { background: #c9b6e4; } .fd-i.c3 { background: #f2a48a; }
+/* One colour per department: the person's circle and a dot by the department's name. */
+.fd-i.d0, .dept-dot.d0 { background: #acc7b4; } .fd-i.d1, .dept-dot.d1 { background: #f3c74f; } .fd-i.d2, .dept-dot.d2 { background: #c9b6e4; } .fd-i.d3, .dept-dot.d3 { background: #f2a48a; }
+.fd-i.d4, .dept-dot.d4 { background: #eeb6cf; } .fd-i.d5, .dept-dot.d5 { background: #cfd67e; } .fd-i.d6, .dept-dot.d6 { background: #dcc09a; } .fd-i.dn, .dept-dot.dn { background: #d6d0da; }
+.dept-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: 0; }
 .fd-i.cme { background: #331b3f; color: #fff; }
 :root[data-theme="dark"] .fd-i.cme { background: #acc7b4; color: #331b3f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-i.cme { background: #acc7b4; color: #331b3f; } }
@@ -1921,7 +1925,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   // One of four colours per name, the same everywhere in the app.
   function tint(n) { var h = 0; n = String(n); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return h % 4; }
-  function badge(n, isMe) { return '<span class="fd-i c' + (isMe ? "me" : tint(n)) + '" aria-hidden="true">' + initials(n).charAt(0) + "</span>"; }
+  // The circle has the department's colour when the school has departments, otherwise one from the name.
+  function deptTint(i) { return i == null ? "dn" : "d" + (i % 7); }
+  function badge(n, isMe) {
+    var p = personByName(n), cls = isMe ? "cme" : deptList() && p ? deptTint(deptOf(p)) : "c" + tint(n);
+    return '<span class="fd-i ' + cls + '" aria-hidden="true">' + initials(n).charAt(0) + "</span>";
+  }
   function initials(n) {
     var p = String(n).replace(/[^A-Za-zÀ-ɏ\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     return esc(((p[0] || "?")[0]) + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
@@ -2740,8 +2749,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var order = depts.map(function (d, i) { return d.hidden ? -1 : i; }).filter(function (i) { return i >= 0; }), mine = me ? deptOf(me) : null;
     return mine != null ? [mine].concat(order.filter(function (i) { return i !== mine; })) : order;
   }
-  function deptHead(name, sub) {
-    return '<div class="sec-head"><div><h2>' + esc(name) + "</h2>" + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div></div>";
+  function deptHead(name, sub, idx) {
+    return '<div class="sec-head"><div><h2>' + (idx !== undefined ? '<span class="dept-dot ' + deptTint(idx) + '" aria-hidden="true"></span>' : "") + esc(name) + "</h2>" + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div></div>";
   }
 
   // Kollegor: everyone today. Grouped by where they are in the day (working now, not started,
@@ -2799,7 +2808,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
       var lc = [isMe ? "me" : "", stateCls(x)].join(" ").trim();
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name, isMe) + '<span class="pn">' + esc(x.p.name) + (x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name) + '<span class="pn">' + esc(x.p.name) + (x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
@@ -2807,10 +2816,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (q) list = '<ul class="plist">' + all.slice().sort(byName).map(row).join("") + "</ul>";
     else if (byDept) {
       var groups = deptOrder(me, depts).map(function (i) { return { name: depts[i].name, idx: i, xs: all.filter(function (x) { return dOf(x) === i; }) }; });
-      groups.push({ name: "Utan avdelning", xs: all.filter(function (x) { return dOf(x) == null; }) });
+      groups.push({ name: "Utan avdelning", idx: null, xs: all.filter(function (x) { return dOf(x) == null; }) });
       list = groups.filter(function (g) { return g.xs.length; }).map(function (g) {
         var n = g.xs.filter(function (x) { return x.st === 0; }).length;
-        return '<section class="pgroup">' + deptHead(g.name, closed ? g.xs.length + " personer" : n + " av " + g.xs.length + " jobbar" + atText) + ul(g.xs) + "</section>";
+        return '<section class="pgroup">' + deptHead(g.name, closed ? g.xs.length + " personer" : n + " av " + g.xs.length + " jobbar" + atText, g.idx) + ul(g.xs) + "</section>";
       }).join("");
     } else if (closed) list = '<ul class="plist">' + all.slice().sort(byName).map(row).join("") + "</ul>";
     else list = STATES.map(function (title, st) {
@@ -2991,7 +3000,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     } else if (sub === "depts") {
       var dl2 = allDepts(), loose = DATA.people.filter(function (x) { return deptOf(x) == null; });
       out += '<section class="panel"><p class="hint">Öppna en avdelning för att byta namn eller flytta personal.</p><ul class="set-list">' +
-        dl2.map(function (d, i) { if (d.hidden) return ""; var n = DATA.people.filter(function (x) { return deptOf(x) === i; }).length; return '<li><button class="set-row" data-act="deptopen" data-i="' + i + '"><span class="sr-t">' + esc(d.name) + '</span><span class="sr-v">' + n + (n === 1 ? " person" : " personer") + "</span>" + ICON.right + "</button></li>"; }).join("") + "</ul>" +
+        dl2.map(function (d, i) { if (d.hidden) return ""; var n = DATA.people.filter(function (x) { return deptOf(x) === i; }).length; return '<li><button class="set-row" data-act="deptopen" data-i="' + i + '"><span class="sr-t"><span class="dept-dot ' + deptTint(i) + '" aria-hidden="true"></span>' + esc(d.name) + '</span><span class="sr-v">' + n + (n === 1 ? " person" : " personer") + "</span>" + ICON.right + "</button></li>"; }).join("") + "</ul>" +
         '<div class="btn-row"><button class="btn" data-act="deptnew">Ny avdelning</button></div></section>' +
         (loose.length ? '<section class="panel"><div class="sec-head"><h2>Utan avdelning</h2></div><ul class="set-list">' + loose.sort(byPersonName).map(function (x) { return '<li><button class="set-row" data-act="deptmove" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + '</span><span class="sr-v">Flytta</span>' + ICON.right + "</button></li>"; }).join("") + "</ul></section>" : "") +
         (removedCount() ? '<div class="btn-row after-panel"><button class="btn" data-act="sub" data-s="removed">Borttaget (' + removedCount() + ")</button></div>" : "");
