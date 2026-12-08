@@ -560,6 +560,7 @@ html.lock { overflow: hidden; }
 .plan-row > span { font-size: var(--fs-sm); color: var(--muted); }
 .sc-head, .sc-row { display: grid; grid-template-columns: 2.2rem 7.6rem minmax(0, 1fr); gap: 8px; align-items: center; }
 .sc-head { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; margin-top: 4px; }
+.sc-panel > .set-inline:first-child { border-top: 0; padding-top: 0; }
 .sc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .sc-d { font-weight: 600; }
 .sc-row input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--field-edge, var(--line)); background: var(--surface); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
@@ -2942,38 +2943,68 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         '<input class="sc-t" data-sc="' + i + '" data-f="t" type="text" inputmode="text" value="' + esc(dashes(schedVal(p, i, "t"))) + '" placeholder="Ledig" autocomplete="off" aria-label="Tid ' + DAYS[k].toLowerCase() + '">' +
         '<input class="sc-x" data-sc="' + i + '" data-f="x" type="text" value="' + esc(schedVal(p, i, "x")) + '" placeholder="Reflektion" autocomplete="off" aria-label="Reflektion ' + DAYS[k].toLowerCase() + '"></li>';
     }
-    var out = '<section class="panel">';
-    if (DATA.weeks > 1) {
-      out += '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka</span></div><div class="mini-seg" role="group" aria-label="Schemavecka">';
-      for (var x = 0; x < DATA.weeks; x++) out += '<button data-act="schedweek" data-w="' + x + '" aria-pressed="' + (x === w) + '">' + (x + 1) + "</button>";
-      out += "</div></div>";
-    }
+    var out = '<section class="panel sc-panel">';
+    // The schedule weeks: pick one to edit, add a new one (a copy of the shown week) or remove the shown one.
+    out += '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka</span><span class="si-s">' + DATA.weeks + (DATA.weeks === 1 ? " vecka" : " veckor") + " som upprepas</span></div>" +
+      '<div class="mini-seg" role="group" aria-label="Schemavecka">';
+    for (var x = 0; x < DATA.weeks; x++) out += '<button data-act="schedweek" data-w="' + x + '" aria-pressed="' + (x === w) + '">' + (x + 1) + "</button>";
+    out += '</div></div><div class="btn-row"><button class="btn" data-act="schedaddweek"' + (state.saving ? " disabled" : "") + ">Lägg till vecka " + (DATA.weeks + 1) + "</button>" +
+      (DATA.weeks > 1 ? '<button class="text-btn danger" data-act="schedrmask">Ta bort vecka ' + (w + 1) + "</button>" : "") + "</div>" +
+      (state.schedRmAsk ? '<div class="msg err" role="alert">Vecka ' + (w + 1) + " tas bort för all personal." +
+        '<div class="btn-row"><button class="btn" data-act="schedrm">Ta bort vecka ' + (w + 1) + '</button><button class="text-btn" data-act="schedrmno">Avbryt</button></div></div>' : "");
     out += (state.schedErr ? '<div class="msg err" role="alert">' + esc(state.schedErr) + "</div>" : "") +
       '<div class="sc-head" aria-hidden="true"><span></span><span>Tid</span><span>Reflektion</span></div><ul class="sc-list">' + rows + "</ul>" +
       '<p class="hint">Skriv till exempel 07:00-16:00. Tom tid betyder ledig.</p>' +
       '<div class="btn-row"><button class="btn primary" data-act="schedsave"' + (state.saving ? " disabled" : "") + ">Spara schemat</button></div></section>";
     return out;
   }
-  function saveSched() {
+  // A copy of the schedule with the edits written in. Null (and a message) when a time cannot be read.
+  function schedCopy() {
     var p = schedPerson(), d = state.schedDraft || {};
-    if (!p) return;
     var bad = Object.keys(d).filter(function (i) { var t = (d[i].t || "").trim(); return t && /\d/.test(t) && parseShift(t).kind !== "work"; });
-    if (bad.length) { var bi = +bad[0]; state.schedWeek = Math.floor(bi / 7); state.schedErr = "Tiden för " + DAYS[bi % 7].toLowerCase() + " går inte att läsa. Skriv den som 07:00-16:00."; render(); return; }
-    if (!Object.keys(d).length) { state.schedErr = null; state.msg = { ok: true, text: "Inget är ändrat." }; render(); return; }
-    var nd = JSON.parse(JSON.stringify(DATA)), key = p.orig || p.name;
+    if (bad.length) { var bi = +bad[0]; state.schedWeek = Math.floor(bi / 7); state.schedErr = "Tiden för " + DAYS[bi % 7].toLowerCase() + " går inte att läsa. Skriv den som 07:00-16:00."; render(); return null; }
+    var nd = JSON.parse(JSON.stringify(DATA)), key = p && (p.orig || p.name);
     var q = nd.people.filter(function (x) { return (x.orig || x.name) === key; })[0];
-    if (!q) return;
-    Object.keys(d).forEach(function (i) {
+    if (q) Object.keys(d).forEach(function (i) {
       if (d[i].t != null) q.shifts[i] = d[i].t.trim();
       if (d[i].x != null) {
         if (!q.extras) q.extras = q.shifts.map(function () { return ""; });
         q.extras[i] = d[i].x.trim();
       }
     });
-    if (q.extras && !q.extras.some(Boolean)) delete q.extras;
+    if (q && q.extras && !q.extras.some(Boolean)) delete q.extras;
     nd.updated = new Date().toISOString();
+    return nd;
+  }
+  function saveSched() {
+    var p = schedPerson();
+    if (!p) return;
+    if (!Object.keys(state.schedDraft || {}).length) { state.schedErr = null; state.msg = { ok: true, text: "Inget är ändrat." }; render(); return; }
+    var nd = schedCopy();
+    if (!nd) return;
     state.schedDraft = null; state.schedErr = null;
     save(nd, "Schemat för " + p.name + " är sparat.");
+  }
+  // Adding or removing a schedule week changes it for everyone. This week keeps its place in the rotation.
+  function schedWeeks(add) {
+    var nd = schedCopy();
+    if (!nd) return;
+    var w = Math.min(state.schedWeek || 0, nd.weeks - 1), cur = rotWeek(today()), label;
+    nd.people.forEach(function (q) {
+      if (add) {
+        q.shifts = q.shifts.slice(0, nd.weeks * 7).concat(q.shifts.slice(w * 7, w * 7 + 7));
+        if (q.extras) q.extras = q.extras.slice(0, nd.weeks * 7).concat(q.extras.slice(w * 7, w * 7 + 7));
+      } else {
+        q.shifts.splice(w * 7, 7);
+        if (q.extras) q.extras.splice(w * 7, 7);
+      }
+      while (q.shifts.length < (nd.weeks + (add ? 1 : -1)) * 7) q.shifts.push("");
+    });
+    if (add) { nd.weeks++; state.schedWeek = nd.weeks - 1; label = "Vecka " + nd.weeks + " är tillagd som en kopia av vecka " + (w + 1) + "."; }
+    else { nd.weeks--; if (cur > w) cur--; cur = Math.min(cur, nd.weeks - 1); state.schedWeek = Math.min(w, nd.weeks - 1); label = "Vecka " + (w + 1) + " är borttagen."; }
+    nd.anchor = ymd(addDays(mondayOf(today()), -cur * 7));
+    state.schedDraft = null; state.schedErr = null; state.schedRmAsk = false;
+    save(nd, label);
   }
   function setRow(act, key, title, value) {
     return '<li><button class="set-row" data-act="' + act + '"' + (key ? ' data-s="' + key + '"' : "") + '><span class="sr-t">' + title + '</span><span class="sr-v">' + esc(value || "") + "</span>" + ICON.right + "</button></li>";
@@ -4102,8 +4133,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (act === "sub") { state.view = "settings"; state.sub = b.getAttribute("data-s"); state.picking = false; lsSet("skift.view", "settings"); render(); window.scrollTo(0, 0); return; }
     if (act === "subback") { state.sub = subParent(state.sub); state.msg = null; render(); window.scrollTo(0, 0); return; }
     if (act === "gofavs") { state.view = "settings"; state.sub = "favs"; lsSet("skift.view", "settings"); render(); window.scrollTo(0, 0); return; }
-    if (act === "schedopen") { state.sub = "schedp"; state.schedName = b.getAttribute("data-name"); state.schedDraft = null; state.schedErr = null; state.msg = null; state.schedWeek = rotWeek(today()); render(); window.scrollTo(0, 0); return; }
-    if (act === "schedweek") { state.schedWeek = +b.getAttribute("data-w"); render(); return; }
+    if (act === "schedopen") { state.sub = "schedp"; state.schedName = b.getAttribute("data-name"); state.schedRmAsk = false; state.schedDraft = null; state.schedErr = null; state.msg = null; state.schedWeek = rotWeek(today()); render(); window.scrollTo(0, 0); return; }
+    if (act === "schedweek") { state.schedWeek = +b.getAttribute("data-w"); state.schedRmAsk = false; render(); return; }
+    if (act === "schedaddweek") { if (!state.saving) schedWeeks(true); return; }
+    if (act === "schedrmask") { state.schedRmAsk = true; render(); return; }
+    if (act === "schedrmno") { state.schedRmAsk = false; render(); return; }
+    if (act === "schedrm") { if (!state.saving && DATA.weeks > 1) schedWeeks(false); return; }
     if (act === "schedsave") { if (!state.saving) saveSched(); return; }
     if (act === "deptcolor") { writeDept("color", state.deptIdx, +b.getAttribute("data-c")); return; }
     if (act === "deptopen") { state.sub = "dept"; state.deptIdx = +b.getAttribute("data-i"); render(); window.scrollTo(0, 0); return; }
