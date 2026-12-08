@@ -764,6 +764,7 @@ button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 /* One colour per department: the person's circle and a dot by the department's name. */
 .fd-i.d0, .dept-dot.d0 { background: #acc7b4; } .fd-i.d1, .dept-dot.d1 { background: #f3c74f; } .fd-i.d2, .dept-dot.d2 { background: #c9b6e4; } .fd-i.d3, .dept-dot.d3 { background: #f2a48a; }
 .fd-i.d4, .dept-dot.d4 { background: #eeb6cf; } .fd-i.d5, .dept-dot.d5 { background: #cfd67e; } .fd-i.d6, .dept-dot.d6 { background: #dcc09a; } .fd-i.dn, .dept-dot.dn { background: #d6d0da; }
+.fd-i.d7, .dept-dot.d7 { background: #8fb0e6; } .fd-i.d8, .dept-dot.d8 { background: #b58a66; } .fd-i.d9, .dept-dot.d9 { background: #f6a04d; } .fd-i.d10, .dept-dot.d10 { background: #7dcabf; } .fd-i.d11, .dept-dot.d11 { background: #e8787a; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; }
 .swatch.dept-dot { width: 36px; height: 36px; margin: 0; padding: 0; border: 0; display: grid; place-items: center; cursor: pointer; color: #331b3f; }
 .swatch svg { width: 18px; height: 18px; stroke: currentColor; opacity: 0; }
@@ -1933,7 +1934,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // One of four colours per name, the same everywhere in the app.
   function tint(n) { var h = 0; n = String(n); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return h % 4; }
   // The circle has the department's colour when the school has departments, otherwise one from the name.
-  var DEPT_COLORS = ["Grön", "Gul", "Lila", "Korall", "Rosa", "Lime", "Sand"];
+  var DEPT_COLORS = ["Grön", "Gul", "Lila", "Korall", "Rosa", "Lime", "Sand", "Blå", "Brun", "Orange", "Turkos", "Röd"];
   function deptColor(i) { var c = (DEPT_EDIT.colors || {})[i]; return c != null && c >= 0 && c < DEPT_COLORS.length ? c : i % DEPT_COLORS.length; }
   function deptTint(i) { return i == null ? "dn" : "d" + deptColor(i); }
   function badge(n, isMe) {
