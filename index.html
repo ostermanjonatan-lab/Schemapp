@@ -558,6 +558,11 @@ html.lock { overflow: hidden; }
 .p-big { font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plan-row { display: flex; flex-direction: column; gap: 6px; }
 .plan-row > span { font-size: var(--fs-sm); color: var(--muted); }
+.sc-head, .sc-row { display: grid; grid-template-columns: 2.2rem 7.6rem minmax(0, 1fr); gap: 8px; align-items: center; }
+.sc-head { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; margin-top: 4px; }
+.sc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sc-d { font-weight: 600; }
+.sc-row input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--field-edge, var(--line)); background: var(--surface); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
 .role-list { list-style: none; margin: 6px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
 .role-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .rl-n { font-weight: 500; }
@@ -2023,7 +2028,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function uiLevel() {
     var n = 0;
     if (state.view !== "home") n++;
-    if (state.view === "settings" && state.sub) n += state.sub === "dept" || state.sub === "removed" ? 2 : 1;
+    if (state.view === "settings" && state.sub) n += subParent(state.sub) ? 2 : 1;
     if (state.report) n++;
     if (state.weekOpen) n++;
     if (state.person) n++;
@@ -2043,7 +2048,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (state.person) { state.person = null; return; }
     if (state.weekOpen) { state.weekOpen = false; return; }
     if (state.report) { state.report = false; return; }
-    if (state.view === "settings" && state.sub) { state.sub = state.sub === "dept" || state.sub === "removed" ? "depts" : null; state.msg = null; return; }
+    if (state.view === "settings" && state.sub) { state.sub = subParent(state.sub); state.msg = null; return; }
     if (state.view !== "home") { state.view = "home"; state.sub = null; lsSet("skift.view", "home"); }
   }
   window.addEventListener("popstate", function () {
@@ -2913,9 +2918,63 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
 
   // Settings: everyday choices on the first page, schedule and rules as rows that open their own page.
-  var SUBS = [["file", "Schemafil"], ["plan", "Planeringstid"], ["depts", "Avdelningar"], ["help", "Vilka Excel-filer fungerar?"], ["favs", "Avdelningskollegor"], ["dept", "Avdelning"], ["extras", "Förstärkning"], ["removed", "Borttaget"]];
+  var SUBS = [["file", "Schemafil"], ["plan", "Planeringstid"], ["depts", "Avdelningar"], ["help", "Vilka Excel-filer fungerar?"], ["favs", "Avdelningskollegor"], ["dept", "Avdelning"], ["extras", "Förstärkning"], ["removed", "Borttaget"], ["sched", "Ändra schemat"], ["schedp", "Schema"]];
   // Names sorted as people read them: "(Paula)" among the P's.
   function byPersonName(a, b) { var k = function (n) { return n.replace(/^[^0-9A-Za-zÅÄÖåäöÉé]+/, ""); }; return k(a.name).localeCompare(k(b.name), "sv"); }
+  // Pages one step further in: back leads to the page they came from.
+  function subParent(s) { return s === "dept" || s === "removed" ? "depts" : s === "schedp" ? "sched" : null; }
+  // Changing a person's schedule by hand: time and reflection for each day of a schedule week.
+  // Edits are kept while switching weeks and saved together, like a new schedule file.
+  function schedPerson() { return personByName(state.schedName); }
+  function schedVal(p, i, f) {
+    var d = state.schedDraft || {};
+    if (d[i] && d[i][f] != null) return d[i][f];
+    return f === "t" ? (p.shifts[i] || "") : ((p.extras && p.extras[i]) || "");
+  }
+  function renderSchedPerson() {
+    var p = schedPerson();
+    if (!p) return '<section class="panel"><p class="hint">Personen finns inte i schemat.</p></section>';
+    var w = Math.min(state.schedWeek || 0, DATA.weeks - 1), weekend = hasWeekend(), rows = "";
+    for (var k = 0; k < 7; k++) {
+      var i = w * 7 + k;
+      if (k >= 5 && !weekend && !schedVal(p, i, "t") && !schedVal(p, i, "x")) continue;
+      rows += '<li class="sc-row"><span class="sc-d">' + DAYS_SHORT[k] + "</span>" +
+        '<input class="sc-t" data-sc="' + i + '" data-f="t" type="text" inputmode="text" value="' + esc(dashes(schedVal(p, i, "t"))) + '" placeholder="Ledig" autocomplete="off" aria-label="Tid ' + DAYS[k].toLowerCase() + '">' +
+        '<input class="sc-x" data-sc="' + i + '" data-f="x" type="text" value="' + esc(schedVal(p, i, "x")) + '" placeholder="Reflektion" autocomplete="off" aria-label="Reflektion ' + DAYS[k].toLowerCase() + '"></li>';
+    }
+    var out = '<section class="panel">';
+    if (DATA.weeks > 1) {
+      out += '<div class="set-inline"><div class="si-l"><span class="si-t">Schemavecka</span></div><div class="mini-seg" role="group" aria-label="Schemavecka">';
+      for (var x = 0; x < DATA.weeks; x++) out += '<button data-act="schedweek" data-w="' + x + '" aria-pressed="' + (x === w) + '">' + (x + 1) + "</button>";
+      out += "</div></div>";
+    }
+    out += (state.schedErr ? '<div class="msg err" role="alert">' + esc(state.schedErr) + "</div>" : "") +
+      '<div class="sc-head" aria-hidden="true"><span></span><span>Tid</span><span>Reflektion</span></div><ul class="sc-list">' + rows + "</ul>" +
+      '<p class="hint">Skriv till exempel 07:00-16:00. Tom tid betyder ledig.</p>' +
+      '<div class="btn-row"><button class="btn primary" data-act="schedsave"' + (state.saving ? " disabled" : "") + ">Spara schemat</button></div></section>";
+    return out;
+  }
+  function saveSched() {
+    var p = schedPerson(), d = state.schedDraft || {};
+    if (!p) return;
+    var bad = Object.keys(d).filter(function (i) { var t = (d[i].t || "").trim(); return t && /\d/.test(t) && parseShift(t).kind !== "work"; });
+    if (bad.length) { var bi = +bad[0]; state.schedWeek = Math.floor(bi / 7); state.schedErr = "Tiden för " + DAYS[bi % 7].toLowerCase() + " går inte att läsa. Skriv den som 07:00-16:00."; render(); return; }
+    if (!Object.keys(d).length) { state.schedErr = null; state.msg = { ok: true, text: "Inget är ändrat." }; render(); return; }
+    var nd = JSON.parse(JSON.stringify(DATA)), key = p.orig || p.name;
+    var q = nd.people.filter(function (x) { return (x.orig || x.name) === key; })[0];
+    if (!q) return;
+    Object.keys(d).forEach(function (i) {
+      if (d[i].t != null) q.shifts[i] = d[i].t.trim();
+      if (d[i].x != null) {
+        if (!q.extras) q.extras = q.shifts.map(function () { return ""; });
+        q.extras[i] = d[i].x.trim();
+      }
+    });
+    if (q.extras && !q.extras.some(Boolean)) delete q.extras;
+    nd.updated = new Date().toISOString();
+    state.schedDraft = null; state.schedErr = null;
+    save(nd, "Schemat för " + p.name + " är sparat.");
+  }
   function setRow(act, key, title, value) {
     return '<li><button class="set-row" data-act="' + act + '"' + (key ? ' data-s="' + key + '"' : "") + '><span class="sr-t">' + title + '</span><span class="sr-v">' + esc(value || "") + "</span>" + ICON.right + "</button></li>";
   }
@@ -2945,6 +3004,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var chosen = Object.keys(PLAN_OF).length, dl = deptList(), up = new Date(DATA.updated);
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
       setRow("sub", "file", "Schemafil", isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
+      (DATA.people.length ? setRow("sub", "sched", "Ändra schemat", "Tider och reflektion") : "") +
       setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
       setRow("sub", "depts", "Avdelningar", liveDepts() ? liveDepts() + (liveDepts() === 1 ? " avdelning" : " avdelningar") : "Inga") +
       setRow("sub", "extras", "Förstärkning", Object.keys(DEPT_EDIT.extra).length ? Object.keys(DEPT_EDIT.extra).length + " valda" : "Inga valda") + "</ul>" +
@@ -2964,10 +3024,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var t = today(), curW = rotWeek(t), title = "";
     SUBS.forEach(function (x) { if (x[0] === sub) title = x[1]; });
     var dl3 = allDepts();
+    if (sub === "schedp") title = state.schedName || "Schema";
     if (sub === "dept") title = dl3 && dl3[state.deptIdx] ? dl3[state.deptIdx].name : "Avdelning";
     var first = sub === "file" && !DATA.people.length;
     if (first) title = "Schemapp";
-    var out = '<div class="view settings sub' + (first ? " first" : "") + '">' + (DATA.people.length || sub !== "file" ? '<button class="back-btn" data-act="subback">' + ICON.left + "<span>" + (sub === "dept" || sub === "removed" ? "Avdelningar" : "Inställningar") + "</span></button>" : "") +
+    var out = '<div class="view settings sub' + (first ? " first" : "") + '">' + (DATA.people.length || sub !== "file" ? '<button class="back-btn" data-act="subback">' + ICON.left + "<span>" + (subParent(sub) === "depts" ? "Avdelningar" : subParent(sub) === "sched" ? "Ändra schemat" : "Inställningar") + "</span></button>" : "") +
       '<div class="sec-head"><h2>' + esc(title) + "</h2>" + (sub === "dept" ? '<button class="text-btn" data-act="deptrename" data-i="' + state.deptIdx + '">Byt namn</button>' : "") + "</div>" + settingsMsg();
 
     if (sub === "file") {
@@ -3006,6 +3067,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           '<div class="btn-row"><button class="btn" data-act="sharesched">' + (state.shareMsg || "Dela schemat med en länk") + "</button></div></div>";
       }
       out += "</section>";
+    } else if (sub === "sched") {
+      out += '<section class="panel"><p class="hint">Välj en person för att ändra tider och reflektion i schemat.</p>' +
+        '<input id="sched-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.schedQ || "") + '" autocomplete="off" aria-label="Sök namn">' +
+        '<ul class="set-list" id="sched-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
+          return '<li data-q="' + esc(norm(x.name)) + '"><button class="set-row" data-act="schedopen" data-name="' + esc(x.name) + '"><span class="sr-t">' + esc(x.name) + "</span>" + ICON.right + "</button></li>";
+        }).join("") + '</ul><p class="hint" id="sched-none" hidden>Inget namn matchar.</p></section>';
+    } else if (sub === "schedp") {
+      out += renderSchedPerson();
     } else if (sub === "plan") {
       out += '<section class="panel"><p class="hint">Planeringstid som inte står i schemat, i timmar per vecka. Den räknas in i tjänstgöringsgraden. Om inget är valt uppskattar appen tiden utifrån schemat.</p>' +
         (state.planErr ? '<div class="msg err" role="alert">' + esc(state.planErr) + "</div>" : "") +
@@ -4031,8 +4100,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var act = b.getAttribute("data-act");
     if (act === "fav") { toggleFav(b.getAttribute("data-name")); buzz(); render(); return; }
     if (act === "sub") { state.view = "settings"; state.sub = b.getAttribute("data-s"); state.picking = false; lsSet("skift.view", "settings"); render(); window.scrollTo(0, 0); return; }
-    if (act === "subback") { state.sub = state.sub === "dept" || state.sub === "removed" ? "depts" : null; state.msg = null; render(); window.scrollTo(0, 0); return; }
+    if (act === "subback") { state.sub = subParent(state.sub); state.msg = null; render(); window.scrollTo(0, 0); return; }
     if (act === "gofavs") { state.view = "settings"; state.sub = "favs"; lsSet("skift.view", "settings"); render(); window.scrollTo(0, 0); return; }
+    if (act === "schedopen") { state.sub = "schedp"; state.schedName = b.getAttribute("data-name"); state.schedDraft = null; state.schedErr = null; state.msg = null; state.schedWeek = rotWeek(today()); render(); window.scrollTo(0, 0); return; }
+    if (act === "schedweek") { state.schedWeek = +b.getAttribute("data-w"); render(); return; }
+    if (act === "schedsave") { if (!state.saving) saveSched(); return; }
     if (act === "deptcolor") { writeDept("color", state.deptIdx, +b.getAttribute("data-c")); return; }
     if (act === "deptopen") { state.sub = "dept"; state.deptIdx = +b.getAttribute("data-i"); render(); window.scrollTo(0, 0); return; }
     if (act === "extra") { var xp = personByName(b.getAttribute("data-name")); if (xp) writeDept("extra", keyOf(xp), !isExtra(xp)); return; }
@@ -4309,6 +4381,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (e.target.id === "abs-q") { state.absQ = e.target.value; filterList(state.absQ, "#abs-list", "abs-none"); return; }
     if (e.target.id === "fav-q") { state.favQ = e.target.value; filterList(state.favQ, "#fav-list", "fav-none"); return; }
     if (e.target.id === "pull-q") { if (state.deptPop) state.deptPop.q = e.target.value; filterList(e.target.value, "#pull-list", "pull-none"); return; }
+    if (e.target.id === "sched-q") { state.schedQ = e.target.value; filterList(state.schedQ, "#sched-list", "sched-none"); return; }
+    if (e.target.getAttribute && e.target.getAttribute("data-sc") != null) {
+      var si = e.target.getAttribute("data-sc"), sd = state.schedDraft = state.schedDraft || {};
+      (sd[si] = sd[si] || {})[e.target.getAttribute("data-f")] = e.target.value; state.schedErr = null; return;
+    }
     if (e.target.id === "plan-q") { state.planQ = e.target.value; filterList(state.planQ, "#plan-list", "plan-none"); return; }
     if (e.target.id === "people-q") { var hadQ = !!state.peopleQ.trim(); state.peopleQ = e.target.value; if (hadQ !== !!state.peopleQ.trim()) render(); else filterList(state.peopleQ, "#people-list", "people-none"); return; }
   });
