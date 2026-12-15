@@ -3015,6 +3015,23 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     return '<li><button class="set-row" data-act="' + act + '"' + (key ? ' data-s="' + key + '"' : "") + '><span class="sr-t">' + title + '</span><span class="sr-v">' + esc(value || "") + "</span>" + ICON.right + "</button></li>";
   }
   function settingsMsg() { return state.msg ? '<div class="msg ' + (state.msg.ok ? "ok" : "err") + '" role="status">' + esc(state.msg.text) + "</div>" : ""; }
+  // The person's own rotation as one short line for the home screen widget:
+  // "S1|monday of week 1|weeks|break|shifts|reflection notes", 7 days a week, times as 0625-1500.
+  function widgetCode(person) {
+    var n = DATA.weeks * 7, clean = function (t) { return String(t || "").replace(/[|,\n]/g, " ").replace(/\s+/g, " ").trim(); };
+    var shifts = [], extras = [];
+    for (var i = 0; i < n; i++) {
+      var sh = parseShift(person.shifts[i]);
+      shifts.push(sh.kind === "work" ? sh.ranges.map(function (x) { return hhmm(x.s).replace(":", "") + "-" + hhmm(x.e).replace(":", ""); }).join("+") : sh.kind === "note" ? clean(sh.label).slice(0, 20) : "");
+      extras.push(clean(dashes((person.extras && person.extras[i]) || "")));
+    }
+    var head = ["S1", DATA.anchor, DATA.weeks, breakMin(), shifts.join(",")].join("|");
+    var code = head + "|" + extras.join(",");
+    if (code.length > 500) code = head + "|" + extras.map(function (x) { return x.slice(0, 16); }).join(",");
+    if (code.length > 500) code = head + "|";
+    return code.length > 500 ? null : code;
+  }
+
   function renderSettings(me) {
     if (state.sub) return renderSub(me, state.sub);
     var t = today(), curW = rotWeek(t);
@@ -3032,7 +3049,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (me) {
       out += '<div class="set-item"><span class="si-t">Kalender</span><p class="hint">Dina pass de kommande 8 veckorna, som en fil du kan lägga in i Google Kalender.</p>' +
         (state.homeMsg ? '<div class="msg ' + (state.homeMsg.ok ? "ok" : "err") + '" role="status">' + esc(state.homeMsg.text) + "</div>" : "") +
-        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara kalenderfil</button></div></div>';
+        '<div class="btn-row"><button class="btn" data-act="exportcal">Spara kalenderfil</button></div></div>' +
+        '<div class="set-item"><span class="si-t">Widget</span><p class="hint">Dina tider till widgeten Mitt schema på hemskärmen.</p>' +
+        (state.widgetMsg ? '<div class="msg ok" role="status">' + esc(state.widgetMsg) + "</div>" : "") +
+        '<div class="btn-row"><button class="btn" data-act="widgetcode">' + (navigator.share ? "Skicka till widgeten" : "Kopiera till widgeten") + "</button></div></div>";
     }
     out += "</section>";
 
@@ -4393,6 +4413,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "pweek") { slideWeek(+b.getAttribute("data-d")); }
     else if (act === "pweek0") { if (state.person && state.person.week) stepPersonWeek(-state.person.week); }
     else if (act === "closeedit") { closeSheet(); }
+    else if (act === "widgetcode") {
+      var wp = state.profile && personByName(state.profile), code = wp && widgetCode(wp);
+      if (!code) return;
+      var wdone = function (t) { state.widgetMsg = t; render(); };
+      if (navigator.share) navigator.share({ text: code }).then(function () { wdone("Schemat är skickat. Välj Mitt schema i listan om du inte redan gjort det."); }, function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { wdone("Schemat är kopierat. Klistra in det i widgeten."); }, function () {});
+    }
     else if (act === "exportcal") { var mp = state.profile && personByName(state.profile); if (mp) exportCalendar(mp); }
     else if (act === "settheme") { lsSet("skift.theme", b.getAttribute("data-t") === "auto" ? null : b.getAttribute("data-t")); applyTheme(); render(); }
     else if (act === "droplocal") { lsSet("skift.local", null); LOCAL = null; DATA = EMBEDDED; usingLocal = false; shiftCache = {}; state.msg = null; render(); }
