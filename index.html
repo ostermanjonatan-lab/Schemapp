@@ -712,7 +712,8 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .h2-big { font-family: var(--font-fun); font-size: clamp(2.4rem, 13vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; white-space: nowrap; }
 .h2-big.multi { font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; }
 .h2-big.off { white-space: normal; }
-.h2-big.two span { display: block; }
+.h2-big.two span { display: block; width: fit-content; }
+.h2-big.two, .h2-times { font-variant-numeric: tabular-nums; }
 .h2-info { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 .h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); margin-top: 4px; }
 .h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
