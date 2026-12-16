@@ -712,6 +712,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .h2-big { font-family: var(--font-fun); font-size: clamp(2.4rem, 13vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; white-space: nowrap; }
 .h2-big.multi { font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; }
 .h2-big.off { white-space: normal; }
+.h2-big.two span { display: block; }
 .h2-info { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 .h2-track { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); margin-top: 4px; }
 .h2-seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
@@ -2520,11 +2521,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var sh = shiftOn(me, t), st = off ? null : statusFor(me, t), info = sh.closed ? null : dayInfo(t), now = off ? -1 : nowMinutes();
     var work = sh.kind === "work", done = off < 0 || (st && st.cls === "done");
     var label = work ? (off ? "Ditt pass" : done ? "Passet är slut" : "Ditt pass idag") : "Ditt pass";
-    var big = work ? rangeText(sh) : sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig";
+    var two = work && sh.ranges.length === 1;
+    var big = two ? '<span>' + hhmm(sh.ranges[0].s) + '</span><span>' + hhmm(sh.ranges[0].e) + "</span>" : work ? rangeText(sh) : sh.kind === "note" ? esc(sh.label) : sh.closed ? esc(sh.closed) : "Ledig";
     var side = work ? hours(workMinutes(sh)) : "";
     var out = '<section class="h2-hero" aria-label="' + esc(relDay(off, t)) + '"><div class="h2-in" data-hslide><div class="h2-row"><span class="h2-label">' + ICON.work + "<span>" + label + "</span></span>" +
       '<span class="h2-side">' + side + (sh.changed ? (side ? " · " : "") + "Ändrat" : "") + "</span></div>" +
-      '<div class="h2-big' + (work ? "" : " off") + (sh.ranges && sh.ranges.length > 1 ? " multi" : "") + '">' + big + "</div>";
+      '<div class="h2-big' + (work ? "" : " off") + (two ? " two" : "") + (sh.ranges && sh.ranges.length > 1 ? " multi" : "") + '"' + (two ? ' aria-label="' + rangeText(sh) + '"' : "") + ">" + big + "</div>";
     if (info) out += '<div class="h2-info">' + esc(info.name) + "</div>";
     if (work) {
       var dh = dayHours(t), lo = Math.min(dh.lo, sh.ranges[0].s), hi = Math.max(dh.hi, sh.ranges[sh.ranges.length - 1].e), span = Math.max(60, hi - lo);
