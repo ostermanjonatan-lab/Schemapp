@@ -3124,7 +3124,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         '<p class="hint">Den som inte finns med i filen är ledig under perioden.</p>' +
         (pt.notes && pt.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + pt.notes.slice(0, 6).map(esc).join(", ") + (pt.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
         '<div class="btn-row"><button class="btn primary" data-act="tempsave"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara tillfälligt schema") + '</button><button class="btn" data-act="tempcancel">Avbryt</button></div>';
-    } else out += '<div class="btn-row"><label class="btn file-btn">Välj fil för tillfälligt schema<input id="temp-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"></label></div>';
+    } else out += '<div class="btn-row"><label class="btn file-btn">Välj fil för tillfälligt schema<input id="temp-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,text/csv,application/pdf"></label></div>';
     return out + "</div>";
   }
 
@@ -3142,7 +3142,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (sub === "file") {
       out += '<section class="panel">';
       // The first time: what the app is for and the three steps, before the button.
-      if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj filen med schemat, Excel eller PDF.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
+      if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj filen med schemat, Excel, Word eller PDF.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
       else if (DATA.people.length && !state.pending) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
         "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Efter " + DATA.weeks + " veckor") + "</dd></dl>";
       if (usingLocal && EMBEDDED.people.length && !state.pending) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
@@ -3167,8 +3167,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           '<div class="btn-row"><button class="btn primary" data-act="save"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara schemat") + '</button><button class="btn" data-act="cancel">Avbryt</button></div>';
       } else {
         out += '<div class="file-pick" id="drop"><label class="btn primary file-btn">' + (DATA.people.length ? "Välj ny fil" : "Välj fil") +
-          '<input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"></label>' +
-          '<span class="hint">Excel, CSV eller PDF</span></div>' +
+          '<input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,text/csv,application/pdf"></label>' +
+          '<span class="hint">Excel, Word, CSV eller PDF</span></div>' +
           '<button class="link-btn" data-act="sub" data-s="help">Vilka filer fungerar?</button>';
         if (DATA.people.length) out += tempHtml();
         // Outside claude.ai each phone keeps its own copy: a link carries the schedule to a colleague.
@@ -3244,7 +3244,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         "<li>Koder som <code>D</code> eller <code>K</code> fungerar om filen har en förklaring, till exempel <code>D = 07:00-16:00</code>.</li>" +
         "<li>Tom cell betyder ledig. Annan text, som <code>Semester</code> eller <code>Kurs</code>, visas som den står.</li>" +
         "<li>Står det datum i rubrikerna eller i filnamnet används de för att räkna schemaveckorna.</li>" +
-        "<li>PDF fungerar om den är sparad från till exempel Excel eller Word. En inskannad bild går inte att läsa.</li>" +
+        "<li>Word (.docx) fungerar när schemat är en tabell. PDF fungerar om den är sparad från till exempel Excel eller Word. En inskannad bild går inte att läsa.</li>" +
         "</ol></section>";
     }
     return out + "</div>";
@@ -3953,6 +3953,45 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       return wb;
     });
   }
+  // A Word file is a zip with the text in word/document.xml: each table becomes a sheet, a cell's lines are
+  // joined with a space, and a merged cell fills the columns it covers. With no table, tabs split each line.
+  function docxWorkbook(bytes) {
+    var zip = XLSX.CFB.read(bytes, { type: "array" }), f = XLSX.CFB.find(zip, "/word/document.xml") || XLSX.CFB.find(zip, "word/document.xml");
+    if (!f || !f.content) return null;
+    var doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(f.content), "application/xml");
+    var W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    var kids = function (el, name) { return Array.prototype.filter.call(el.childNodes, function (n) { return n.localName === name; }); };
+    var textOf = function (el) {
+      var out = [];
+      Array.prototype.forEach.call(el.getElementsByTagNameNS(W, "p"), function (para) {
+        var t = "";
+        Array.prototype.forEach.call(para.getElementsByTagNameNS(W, "*"), function (n) { if (n.localName === "t") t += n.textContent; else if (n.localName === "tab") t += "\t"; else if (n.localName === "br") t += " "; });
+        out.push(t);
+      });
+      return out;
+    };
+    var wb = XLSX.utils.book_new(), n = 0;
+    Array.prototype.forEach.call(doc.getElementsByTagNameNS(W, "tbl"), function (tbl) {
+      if (tbl.parentNode && tbl.parentNode.closest && tbl.parentNode.closest("tbl")) return;
+      var grid = kids(tbl, "tr").map(function (tr) {
+        var row = [];
+        kids(tr, "tc").forEach(function (tc) {
+          var span = 1, pr = kids(tc, "tcPr")[0], gs = pr && kids(pr, "gridSpan")[0];
+          if (gs) span = +gs.getAttributeNS(W, "val") || +gs.getAttribute("w:val") || 1;
+          row.push(textOf(tc).join(" ").replace(/\t/g, " ").replace(/\s+/g, " ").trim());
+          for (var i = 1; i < span; i++) row.push("");
+        });
+        return row;
+      });
+      if (grid.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(grid), "Tabell " + (++n));
+    });
+    if (!n) {
+      var lines = textOf(doc.documentElement).filter(function (t) { return t.trim(); }).map(function (t) { return t.split("\t").map(function (c) { return c.trim(); }); });
+      if (!lines.length) return null;
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lines), "Schema");
+    }
+    return wb;
+  }
   function handleFile(file, temp) {
     var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
     state.msg = null;
@@ -4000,6 +4039,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           var str;
           try { str = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e2) { str = new TextDecoder("windows-1252").decode(bytes); }
           wb = XLSX.read(str.replace(/^\ufeff/, ""), { type: "string", raw: true });
+        } else if (/\.docx$/i.test(file.name) || /wordprocessingml/.test(file.type)) {
+          wb = docxWorkbook(bytes);
+          if (!wb) { state.msg = { ok: false, text: "Word-filen innehåller ingen text som går att läsa." }; render(); return; }
         } else wb = XLSX.read(bytes, { type: "array", cellDates: true, cellStyles: true });
         use(wb);
       } catch (e) {
