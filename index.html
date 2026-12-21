@@ -527,7 +527,7 @@ html.lock { overflow: hidden; }
 .pop-btns .btn { flex: 1; }
 .tools { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; min-width: 0; }
-.mini-seg.temp-sw { display: grid; grid-template-columns: 1fr 1fr; height: 44px; margin: 0 0 12px; }
+.mini-seg.temp-sw { display: grid; grid-template-columns: 1fr 1fr; height: 44px; margin: 16px 0 0; }
 .mini-seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--accent-soft); flex: none; height: 48px; }
 .mini-seg button { border: 0; background: none; border-radius: 9px; padding: 0 12px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; }
 .mini-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(23, 13, 28, 0.2); }
@@ -2580,13 +2580,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     out += '<header class="h2-head"><div class="h2-title"><h1 data-hslide>' + (off === 1 || off === -1 ? (off === 1 ? "Imorgon, " : "Igår, ") + DAYS_SHORT[dow(t)].toLowerCase() + " " + shortDate(t) : DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()]) + "</h1>" +
       '<div class="h2-sub" data-hslide><span>' + (tempOn(t) ? "Tillfälligt schema" : "Schemavecka " + (rotWeek(t) + 1) + " av " + DATA.weeks) + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
       "</header>";
-    out += tempSwitch(t);
     out += heroHtml(me, t, off);
     out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
     // In the morning: a way straight to today's report.
     // Today's report: all day, unless turned off in Inställningar (kept on this phone).
     if (off === 0 && openClose(t) && lsGet("skift.homeReport") !== "0") out += '<button class="h2-link glass" data-act="reportgo">' + ICON.report + "<span>Dagsrapport för idag</span>" + ICON.right + "</button>";
     out += favsHtml(me);
+    out += tempSwitch(t);
     return out + "</div>";
   }
 
@@ -2954,11 +2954,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<div class="day-nav"><button class="dn-arrow" data-act="peopleday" data-d="-1" aria-label="Föregående dag">' + ICON.left + "</button>" +
       '<span class="dn-col"><span class="dn-mid"><span class="dn-label" data-pslide>' + (off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "") + (off >= -1 && off <= 1 ? DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + "</span></span>" + timeChip + "</span>" +
       '<button class="dn-arrow" data-act="peopleday" data-d="1" aria-label="Nästa dag">' + ICON.right + "</button></div>" +
-      tempSwitch(t) +
       '<section class="people-sec">' + (searching ? '<div class="tools"><input id="people-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.peopleQ) + '" autocomplete="off" aria-label="Sök namn"></div>' : "") +
       (closed && !q ? '<p class="hint">' + esc(closed) + ", förskolan är stängd.</p>" : "") +
       '<div id="people-list" data-pslide>' + list + '</div><p class="hint" id="people-none" hidden>Inget namn matchar.</p>' +
-      (closed ? "" : '<button class="btn add-sub" data-act="subnew">Lägg till vikarie</button>') + "</section></div>";
+      (closed ? "" : '<button class="btn add-sub" data-act="subnew">Lägg till vikarie</button>') + "</section>" + tempSwitch(t) + "</div>";
   }
 
   function empText(p) {
