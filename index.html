@@ -1288,7 +1288,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function rangeText(sh, sep) { return sh.ranges.map(function (x) { return hhmm(x.s) + (sep || "–") + hhmm(x.e); }).join(", "); }
   function untilText(min) { var h = Math.floor(min / 60), m = min % 60; return h ? (h + "\u00a0h" + (m ? " " + m + "\u00a0min" : "")) : m + "\u00a0min"; }
 
-  function personByName(n) { for (var i = 0; i < DATA.people.length; i++) if (DATA.people[i].name === n) return DATA.people[i]; return null; }
+  function personByName(n) { for (var i = 0; i < DATA.people.length; i++) if (DATA.people[i].name === n) return DATA.people[i]; return DATA.temps ? anyGuest(n) : null; }
   // A temporary schedule (a holiday, say) replaces the usual one from its first to its last day.
   // The newest one wins where two overlap. Someone who is not in it has no shift those days.
   function tempOn(d) {
@@ -1310,6 +1310,24 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var x = tempOn(d);
     if (x) { var tp = tempPerson(x, person); return dashes((tp && tp.extras && tp.extras[tempIndex(x, d)]) || ""); }
     return dashes((person.extras && person.extras[rotIndex(d)]) || "");
+  }
+  // People who are only in a temporary schedule: shown among colleagues while it applies.
+  var guestCache = {};
+  function guestOf(q) {
+    var g = guestCache[q.name];
+    if (!g || g.dept !== q.dept) g = guestCache[q.name] = { name: q.name, orig: q.name, shifts: [], dept: q.dept, guest: true };
+    return g;
+  }
+  function tempGuests(d) {
+    var x = tempOn(d); if (!x) return [];
+    var keys = allPeople().map(keyOf), gone = DEPT_EDIT.gone || {};
+    var w0 = tempIndex(x, d) - dow(d);
+    return x.people.filter(function (q) { return keys.indexOf(q.name) < 0 && !gone[q.name] && q.shifts.slice(w0, w0 + 7).some(Boolean); }).map(guestOf);
+  }
+  function anyGuest(n) {
+    var live = liveTemps(), keys = allPeople().map(keyOf);
+    for (var i = live.length - 1; i >= 0; i--) for (var j = 0; j < live[i].people.length; j++) { var q = live[i].people[j]; if (q.name === n && keys.indexOf(n) < 0) return guestOf(q); }
+    return null;
   }
   function liveTemps() { var k = ymd(today()); return (DATA.temps || []).filter(function (x) { return x.to >= k; }); }
   function periodText(x) { var a = parseYmd(x.from), b = parseYmd(x.to); return (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() : shortDate(a)) + "–" + shortDate(b) + (b.getFullYear() !== today().getFullYear() ? " " + b.getFullYear() : ""); }
@@ -1439,7 +1457,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   function openClose(d) {
     var open = null, ends = [], working = 0;
-    DATA.people.forEach(function (p) {
+    DATA.people.concat(tempGuests(d)).forEach(function (p) {
       var s = shiftOn(p, d);
       if (s.kind !== "work") return;
       working++;
@@ -2505,7 +2523,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         '<div><div class="d-name">' + DAYS_SHORT[i] + '</div><div class="d-date">' + (isT ? "Idag" : shortDate(d)) + "</div>" + (s.closed ? "" : dayLabelHtml(d)) + '</div><div class="d-time">' + tcell + '</div><div class="d-hrs">' + (s.kind === "work" ? hours(workMinutes(s)) : "") + "</div></li>";
     }
     var label = offset === 0 ? "Den här veckan" : offset === 1 ? "Nästa vecka" : offset === -1 ? "Förra veckan" : "Vecka " + isoWeek(mon);
-    return '<section class="week-sec" aria-label="Veckan"><div class="sec-head"><div><h2>' + label + '</h2><div class="sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · schemavecka\u00a0" + (rotWeek(mon) + 1) + "</div></div>" +
+    return '<section class="week-sec" aria-label="Veckan"><div class="sec-head"><div><h2>' + label + '</h2><div class="sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · " + (tempOn(mon) || tempOn(addDays(mon, 4)) ? "tillfälligt schema" : "schemavecka\u00a0" + (rotWeek(mon) + 1)) + "</div></div>" +
       '<div class="stepper">' + todayBtn(act + "0", offset !== 0) +
       (act === "week" ? "" : '<button class="icon-btn" data-act="' + act + '" data-d="-1" aria-label="Föregående vecka">' + ICON.left + '</button><button class="icon-btn" data-act="' + act + '" data-d="1" aria-label="Nästa vecka">' + ICON.right + "</button>") + "</div></div>" +
       '<ul class="week" data-slide>' + rows + "</ul>" +
@@ -2662,7 +2680,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var label = offset === 0 ? "Den här veckan" : offset === 1 ? "Nästa vecka" : offset === -1 ? "Förra veckan" : "Vecka " + isoWeek(mon);
     var bars = "";
     for (var w = 0; w < DATA.weeks; w++) bars += '<span class="' + (w === rotWeek(mon) ? "on" : "") + '"></span>';
-    return '<section class="week-sec wk-sheet" aria-label="' + label + '. Svep för att byta vecka"><div class="wk-head" data-slide><h2>' + label + '</h2><div class="wk-sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · schemavecka\u00a0" + (rotWeek(mon) + 1) + "</div></div>" +
+    return '<section class="week-sec wk-sheet" aria-label="' + label + '. Svep för att byta vecka"><div class="wk-head" data-slide><h2>' + label + '</h2><div class="wk-sub">' + weekRange(mon, weekend ? 7 : 5) + " · v.\u00a0" + isoWeek(mon) + " · " + (tempOn(mon) || tempOn(addDays(mon, 4)) ? "tillfälligt schema" : "schemavecka\u00a0" + (rotWeek(mon) + 1)) + "</div></div>" +
       '<span class="h2-bars wk-bars" aria-hidden="true">' + bars + "</span>" +
       '<ul class="wk-list" data-slide>' + rows + "</ul>" +
       '<div class="wk-sum" data-slide>' + ICON.work + "<span>" + count + " pass</span><span>Totalt <strong>" + hours(total) + "</strong></span></div>" +
@@ -2835,7 +2853,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var at = state.peopleAt != null ? state.peopleAt : isToday ? nowMinutes() : null, chosen = state.peopleAt != null, now = at;
     var sort = state.daySort === "end" ? "end" : "start", q = norm(state.peopleQ || "").trim(), closed = closedDay(t);
     var absent = dayEdit(t).absent;
-    var all = DATA.people.map(function (p) {
+    var all = DATA.people.concat(tempGuests(t)).map(function (p) {
       var s = shiftOn(p, t), st = 3, txt, away = absent[keyOf(p)];
       if (away) return { p: p, s: { kind: "note", label: absenceName(away), ranges: [] }, st: 3, txt: esc(absenceName(away)) };
       if (s.kind === "work" && at == null) { st = 0; txt = rangeText(s); }
@@ -2932,7 +2950,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     var ex = extraOn(p, t);
     return '<div class="sheet-bg' + anim + '" data-act="closesheet"></div><div class="sheet' + anim + '" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
-      '<div class="sheet-head"><div style="min-width:0"><h3 id="sheet-title">' + esc(p.name) + '<button class="pen-btn" data-act="pname" aria-label="Byt namn på ' + esc(p.name) + '">' + ICON.pen + '</button></h3><div class="sub">' + empText(p) + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Stäng">' + ICON.close + "</button></div>" +
+      '<div class="sheet-head"><div style="min-width:0"><h3 id="sheet-title">' + esc(p.name) + (p.guest ? "" : '<button class="pen-btn" data-act="pname" aria-label="Byt namn på ' + esc(p.name) + '">' + ICON.pen + "</button>") + '</h3><div class="sub">' + (p.guest ? "Bara i det tillfälliga schemat" : empText(p)) + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Stäng">' + ICON.close + "</button></div>" +
       '<section class="p-today" aria-label="' + (off === 0 ? "Idag" : DAYS[dow(t)]) + '"><div class="group-label">' + (off === 0 ? "Idag, " + DAYS[dow(t)].toLowerCase() : off === 1 ? "Imorgon, " + DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + '</div><div class="p-big' + (away ? " away" : "") + '">' + big + "</div>" +
       // The buttons sit right under the one-line status, so they stay put when the lines below change.
       '<div class="mini-seg p-away" role="group" aria-label="Frånvaro"><button data-act="pabsent" data-w="" aria-pressed="' + !away + '">På plats</button>' +
@@ -3122,7 +3140,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         '<div class="temp-dates"><label><span>Från och med</span><input id="temp-from" class="search" type="date" value="' + pt.from + '"></label><label><span>Till och med</span><input id="temp-to" class="search" type="date" value="' + pt.to + '"></label></div>' +
         (state.tempErr ? '<div class="msg err" role="alert">' + esc(state.tempErr) + "</div>" : "") +
         '<p class="hint">Den som inte finns med i filen är ledig under perioden.</p>' +
-        (pt.missing && pt.missing.length ? '<p class="hint pend-note">Finns inte i det vanliga schemat och visas inte: ' + pt.missing.map(esc).join(", ") + ".</p>" : "") +
+        (pt.missing && pt.missing.length ? '<p class="hint pend-note">Finns bara i det tillfälliga schemat: ' + pt.missing.map(esc).join(", ") + ".</p>" : "") +
         (pt.notes && pt.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + pt.notes.slice(0, 6).map(esc).join(", ") + (pt.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
         '<div class="btn-row"><button class="btn primary" data-act="tempsave"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara tillfälligt schema") + '</button><button class="btn" data-act="tempcancel">Avbryt</button></div>';
     } else out += '<div class="btn-row"><label class="btn file-btn">Välj fil för tillfälligt schema<input id="temp-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,text/csv,application/pdf"></label></div>';
@@ -3779,7 +3797,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // "Måndag 21/12 | Tisdag 22/12 ..." over rows of names. A new heading row starts new dates, so several
   // tables and weeks can follow each other. Rows with only numbers (children per department) are skipped.
   function parseDated(raw, text) {
-    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, notes = {}, order = [], lo = null, hi = null;
+    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, notes = {}, groups = {}, group = "", order = [], lo = null, hi = null;
     for (var r = 0; r < nRows; r++) {
       var row = text[r] || [], hs = [];
       for (var c = 0; c < row.length; c++) { var h = headerAt(raw, text, r, c); if (h && h.date) hs.push({ c: c, date: h.date }); }
@@ -3792,10 +3810,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         tag = (cellStr(row[k]).match(/\(([^)]*)\)/g) || []).map(function (t) { return t.slice(1, -1).trim(); }).filter(Boolean).join(", ");
         tag = tag.charAt(0).toUpperCase() + tag.slice(1);
       }
+      var vals = cols.map(function (x) { return cellStr(row[x.c]); }), label = "";
+      for (var k2 = 0; k2 < cols[0].c && !label; k2++) label = cellStr(row[k2]);
+      if (!vals.some(Boolean)) continue;
+      if (vals.every(function (v) { return !v || /^\d+(\s*\+\s*\d+)*$/.test(v); })) { group = label; continue; }
       if (!name) continue;
-      var vals = cols.map(function (x) { return cellStr(row[x.c]); });
-      if (!vals.some(Boolean) || vals.every(function (v) { return !v || /^\d+(\s*\+\s*\d+)*$/.test(v); })) continue;
       if (!byName[name]) { byName[name] = {}; notes[name] = {}; order.push(name); }
+      if (group) groups[name] = group;
       cols.forEach(function (x, i) {
         if (!vals[i]) return;
         byName[name][ymd(x.date)] = vals[i];
@@ -3811,6 +3832,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var sh = []; for (var i = 0; i < weeks * 7; i++) sh.push("");
       Object.keys(byName[n]).forEach(function (k) { sh[dayNum(parseYmd(k)) - dayNum(anchor)] = byName[n][k]; });
       var q = { name: n, shifts: sh }, nk = Object.keys(notes[n]);
+      if (groups[n]) q.group = groups[n];
       if (nk.length) { q.extras = sh.map(function () { return ""; }); nk.forEach(function (k) { q.extras[dayNum(parseYmd(k)) - dayNum(anchor)] = notes[n][k]; }); }
       return q;
     });
@@ -4042,16 +4064,37 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; for (var j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; }
     return d[a.length][b.length];
   }
+  // "Skogsbrynet äldre Mullvargen": the first department whose name appears in a heading.
+  function groupDept(g) {
+    var words = norm(g).split(/[^a-z0-9]+/), best = null, at = Infinity;
+    allDepts().forEach(function (d, i) {
+      if (d.hidden) return;
+      norm(d.name).split(/[^a-z0-9]+/).forEach(function (w) { if (w.length < 4 || w === "avdelning") return; var j = words.indexOf(w); if (j >= 0 && j < at) { at = j; best = i; } });
+    });
+    return best;
+  }
+  // One letter off in a longer word is a spelling slip; "Emelie Å" and "Emelie G" are two people.
+  function sameName(a, b) {
+    var wa = norm(a).split(/\s+/), wb = norm(b).split(/\s+/);
+    if (wa.length !== wb.length) return false;
+    var diff = 0;
+    for (var i = 0; i < wa.length; i++) if (wa[i] !== wb[i]) { if (wa[i].length < 4 || Math.abs(wa[i].length - wb[i].length) > 1 || editDist(wa[i], wb[i]) > 1) return false; diff++; }
+    return diff <= 1;
+  }
   function tempPeople(list) {
     var keys = allPeople().map(keyOf), byKey = {}, order = [], missing = [];
     list.forEach(function (x) {
       var k = keys.indexOf(x.name) >= 0 ? x.name : null;
       if (!k) {
-        var nx = norm(x.name), near = keys.filter(function (y) { var ny = norm(y); return nx === ny || (nx.length >= 4 && Math.abs(nx.length - ny.length) <= 1 && editDist(nx, ny) <= 1); });
+        var nx = norm(x.name), near = keys.filter(function (y) { return sameName(x.name, y); });
+        if (near.length !== 1) near = missing.filter(function (y) { return sameName(x.name, y); });
         k = near.length === 1 ? near[0] : x.name;
         if (near.length !== 1 && missing.indexOf(x.name) < 0) missing.push(x.name);
       }
-      if (!byKey[k]) { byKey[k] = { name: k, shifts: x.shifts.slice() }; order.push(k); }
+      if (!byKey[k]) {
+        byKey[k] = { name: k, shifts: x.shifts.slice() }; order.push(k);
+        if (missing.indexOf(k) >= 0 && x.group) { var gd = groupDept(x.group); if (gd != null) byKey[k].dept = gd; }
+      }
       else x.shifts.forEach(function (v, i) { if (v && !byKey[k].shifts[i]) byKey[k].shifts[i] = v; });
       if (x.extras) { var q = byKey[k]; q.extras = q.extras || q.shifts.map(function () { return ""; }); x.extras.forEach(function (v, i) { if (v) q.extras[i] = v; }); }
     });
