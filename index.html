@@ -1329,6 +1329,23 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     for (var i = live.length - 1; i >= 0; i--) for (var j = 0; j < live[i].people.length; j++) { var q = live[i].people[j]; if (q.name === n && keys.indexOf(n) < 0) return guestOf(q); }
     return null;
   }
+  // The groups of a temporary schedule on one day, as its file has them ("Hopprepet Äldre Grodan"),
+  // in the order they come. Someone's group is that day's, or another day's of the same week.
+  function tempGroups(d, me) {
+    var x = tempOn(d); if (!x || !x.people.some(function (q) { return q.groups; })) return null;
+    var idx = tempIndex(x, d), w0 = idx - dow(d), map = {}, order = [];
+    x.people.forEach(function (q) {
+      if (!q.groups) return;
+      var g = q.groups[idx]; for (var i = w0; i < w0 + 7 && !g; i++) g = q.groups[i];
+      if (!g) return;
+      map[q.name] = g;
+      if (order.indexOf(g) < 0) order.push(g);
+    });
+    if (order.length < 2) return null;
+    var of = function (p) { return map[keyOf(p)] || map[p.name] || null; }, mine = me && of(me);
+    if (mine) order = [mine].concat(order.filter(function (g) { return g !== mine; }));
+    return { order: order, of: of, color: function (g) { return groupDept(g); } };
+  }
   function liveTemps() { var k = ymd(today()); return (DATA.temps || []).filter(function (x) { return x.to >= k; }); }
   function periodText(x) { var a = parseYmd(x.from), b = parseYmd(x.to); return (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() : shortDate(a)) + "–" + shortDate(b) + (b.getFullYear() !== today().getFullYear() ? " " + b.getFullYear() : ""); }
   // "Reflektion 15-16" -> "Reflektion 15–16", so every range uses the same dash.
@@ -2849,7 +2866,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function renderPeople(me, listOnly) {
     // Who works at a moment: now today, or the time chosen with the slider. Another day without
     // a chosen time has no moment, so everyone working is one group.
-    var off = state.peopleOff, isToday = off === 0, t = addDays(today(), off), depts = deptList(), byDept = depts && state.peopleMode === "dept";
+    var off = state.peopleOff, isToday = off === 0, t = addDays(today(), off), tg = tempGroups(t, me), depts = deptList(), byDept = (depts || tg) && state.peopleMode === "dept";
     var at = state.peopleAt != null ? state.peopleAt : isToday ? nowMinutes() : null, chosen = state.peopleAt != null, now = at;
     var sort = state.daySort === "end" ? "end" : "start", q = norm(state.peopleQ || "").trim(), closed = closedDay(t);
     var absent = dayEdit(t).absent;
@@ -2873,6 +2890,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       all.push({ p: { name: x.name }, s: s, st: st, txt: txt, sub: x, subIdx: i });
     });
     function dOf(x) { return x.sub ? liveDept(x.sub.dept == null ? null : x.sub.dept) : deptOf(x.p); }
+    // Under a temporary schedule with its own groups: a substitute goes with the group of their department.
+    function gOf(x) { if (!x.sub) return tg.of(x.p); var d = dOf(x); return d == null ? null : tg.order.filter(function (g) { return tg.color(g) === d; })[0] || null; }
     function byName(a, b) { return a.p.name.localeCompare(b.p.name, "sv"); }
     // Those who have gone home: whoever left last comes first, whichever sort is chosen.
     function timeKey(x) { return x.st === 3 ? 0 : x.st === 2 ? -x.s.ranges[x.s.ranges.length - 1].e : sort === "end" ? x.s.ranges[x.s.ranges.length - 1].e : x.s.ranges[0].s; }
@@ -2887,13 +2906,20 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var isMe = me && me.name === x.p.name, cls = x.st === 0 ? (at != null ? "now" : "work") : x.st === 3 ? (x.s.kind === "note" ? "note" : "past") : x.st === 2 ? "past" : "work";
       // Working right now: a thin green edge on the left of the row.
       var lc = [isMe ? "me" : "", stateCls(x)].join(" ").trim();
-      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + badge(x.p.name) + '<span class="pn">' + esc(x.p.name) + (x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
+      return '<li data-q="' + esc(norm(x.p.name)) + '"' + (lc ? ' class="' + lc + '"' : "") + '><button class="prow slim" data-act="' + (x.p.sub ? "reportopen" : "person") + '" data-name="' + esc(x.p.name) + '">' + (byDept && tg ? '<span class="fd-i ' + deptTint(tg.color(gOf(x))) + '" aria-hidden="true">' + initials(x.p.name).charAt(0) + "</span>" : badge(x.p.name)) + '<span class="pn">' + esc(x.p.name) + (x.p.sub ? "<small>vikarie</small>" : isExtra(x.p) ? "<small>förstärkning</small>" : "") + '</span><span class="pt ' + cls + '">' + x.txt + "</span></button></li>";
     }
     function ul(list) { return '<ul class="plist">' + list.slice().sort(cmp).map(row).join("") + "</ul>"; }
     var atText = chosen ? " kl. " + hhmm(at) : isToday ? " nu" : "";
     var STATES = ["Jobbar" + atText, chosen ? "Börjar senare" : "Har inte börjat", chosen ? "Har redan gått" : "Har slutat", "Lediga och frånvarande"], list;
     if (q) list = '<ul class="plist">' + all.slice().sort(byName).map(row).join("") + "</ul>";
-    else if (byDept) {
+    else if (byDept && tg) {
+      var tgs = tg.order.map(function (g) { return { name: g, idx: tg.color(g), xs: all.filter(function (x) { return gOf(x) === g; }) }; });
+      tgs.push({ name: "Inte med i det tillfälliga schemat", idx: undefined, xs: all.filter(function (x) { return gOf(x) == null; }) });
+      list = tgs.filter(function (g) { return g.xs.length; }).map(function (g) {
+        var n = g.xs.filter(function (x) { return x.st === 0; }).length;
+        return '<section class="pgroup">' + deptHead(g.name, closed ? g.xs.length + " personer" : n + " av " + g.xs.length + " jobbar" + atText, g.idx) + ul(g.xs) + "</section>";
+      }).join("");
+    } else if (byDept) {
       var groups = deptOrder(me, depts).map(function (i) { return { name: depts[i].name, idx: i, xs: all.filter(function (x) { return dOf(x) === i; }) }; });
       groups.push({ name: "Utan avdelning", idx: null, xs: all.filter(function (x) { return dOf(x) == null; }) });
       list = groups.filter(function (g) { return g.xs.length; }).map(function (g) {
@@ -2916,7 +2942,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<div class="sec-head kol-head"><h2>Kollegor</h2><div class="head-tools">' + (isToday ? "" : '<button class="plain-ic" data-act="people0" aria-label="Gå till idag">' + ICON.today + "</button>") +
       '<button class="plain-ic" data-act="searchtoggle" aria-label="Sök namn" aria-pressed="' + searching + '">' + ICON.search + "</button>" +
       '<button class="plain-ic with-text" data-act="reportopen" aria-label="Dagsrapport">' + ICON.report + "<span>Rapport</span></button></div></div>" +
-      (depts ? '<div class="view-seg" role="group" aria-label="Visa"><button data-act="peoplemode" data-m="all" aria-pressed="' + !byDept + '">Alla</button><button data-act="peoplemode" data-m="dept" aria-pressed="' + !!byDept + '">Avdelningar</button></div>' : "") +
+      (depts || tg ? '<div class="view-seg" role="group" aria-label="Visa"><button data-act="peoplemode" data-m="all" aria-pressed="' + !byDept + '">Alla</button><button data-act="peoplemode" data-m="dept" aria-pressed="' + !!byDept + '">Avdelningar</button></div>' : "") +
       '<div class="day-nav"><button class="dn-arrow" data-act="peopleday" data-d="-1" aria-label="Föregående dag">' + ICON.left + "</button>" +
       '<span class="dn-col"><span class="dn-mid"><span class="dn-label" data-pslide>' + (off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "") + (off >= -1 && off <= 1 ? DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + "</span></span>" + timeChip + "</span>" +
       '<button class="dn-arrow" data-act="peopleday" data-d="1" aria-label="Nästa dag">' + ICON.right + "</button></div>" +
@@ -3797,7 +3823,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // "Måndag 21/12 | Tisdag 22/12 ..." over rows of names. A new heading row starts new dates, so several
   // tables and weeks can follow each other. Rows with only numbers (children per department) are skipped.
   function parseDated(raw, text) {
-    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, notes = {}, groups = {}, group = "", order = [], lo = null, hi = null;
+    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, notes = {}, groups = {}, gdays = {}, group = "", order = [], lo = null, hi = null;
     for (var r = 0; r < nRows; r++) {
       var row = text[r] || [], hs = [];
       for (var c = 0; c < row.length; c++) { var h = headerAt(raw, text, r, c); if (h && h.date) hs.push({ c: c, date: h.date }); }
@@ -3821,6 +3847,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         if (!vals[i]) return;
         byName[name][ymd(x.date)] = vals[i];
         if (tag) notes[name][ymd(x.date)] = tag;
+        if (group) (gdays[name] = gdays[name] || {})[ymd(x.date)] = group;
         if (!lo || x.date < lo) lo = x.date;
         if (!hi || x.date > hi) hi = x.date;
       });
@@ -3833,6 +3860,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       Object.keys(byName[n]).forEach(function (k) { sh[dayNum(parseYmd(k)) - dayNum(anchor)] = byName[n][k]; });
       var q = { name: n, shifts: sh }, nk = Object.keys(notes[n]);
       if (groups[n]) q.group = groups[n];
+      if (gdays[n]) { q.groups = sh.map(function () { return ""; }); Object.keys(gdays[n]).forEach(function (k) { q.groups[dayNum(parseYmd(k)) - dayNum(anchor)] = gdays[n][k].replace(/\s+/g, " "); }); }
       if (nk.length) { q.extras = sh.map(function () { return ""; }); nk.forEach(function (k) { q.extras[dayNum(parseYmd(k)) - dayNum(anchor)] = notes[n][k]; }); }
       return q;
     });
@@ -4096,6 +4124,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         if (missing.indexOf(k) >= 0 && x.group) { var gd = groupDept(x.group); if (gd != null) byKey[k].dept = gd; }
       }
       else x.shifts.forEach(function (v, i) { if (v && !byKey[k].shifts[i]) byKey[k].shifts[i] = v; });
+      if (x.groups) { var gq = byKey[k]; gq.groups = gq.groups || gq.shifts.map(function () { return ""; }); x.groups.forEach(function (v, i) { if (v && !gq.groups[i]) gq.groups[i] = v; }); }
       if (x.extras) { var q = byKey[k]; q.extras = q.extras || q.shifts.map(function () { return ""; }); x.extras.forEach(function (v, i) { if (v) q.extras[i] = v; }); }
     });
     return { people: order.map(function (k) { return byKey[k]; }), missing: missing };
