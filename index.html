@@ -527,6 +527,7 @@ html.lock { overflow: hidden; }
 .pop-btns .btn { flex: 1; }
 .tools { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; min-width: 0; }
+.mini-seg.temp-sw { display: grid; grid-template-columns: 1fr 1fr; height: 44px; margin: 0 0 12px; }
 .mini-seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--accent-soft); flex: none; height: 48px; }
 .mini-seg button { border: 0; background: none; border-radius: 9px; padding: 0 12px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; }
 .mini-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(23, 13, 28, 0.2); }
@@ -1291,7 +1292,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function personByName(n) { for (var i = 0; i < DATA.people.length; i++) if (DATA.people[i].name === n) return DATA.people[i]; return DATA.temps ? anyGuest(n) : null; }
   // A temporary schedule (a holiday, say) replaces the usual one from its first to its last day.
   // The newest one wins where two overlap. Someone who is not in it has no shift those days.
-  function tempOn(d) {
+  // The usual schedule can be looked at during a temporary one; the choice lasts until the app is reopened.
+  function tempOn(d) { return state.tempOff ? null : tempAt(d); }
+  function tempSwitch(d) {
+    if (!tempAt(d)) return "";
+    return '<div class="mini-seg temp-sw" role="group" aria-label="Schema"><button data-act="tempswitch" data-v="" aria-pressed="' + !state.tempOff + '">Tillfälligt</button><button data-act="tempswitch" data-v="1" aria-pressed="' + !!state.tempOff + '">Vanligt</button></div>';
+  }
+  function tempAt(d) {
     var t = DATA.temps, k = ymd(d);
     if (!t) return null;
     for (var i = t.length - 1; i >= 0; i--) if (k >= t[i].from && k <= t[i].to) return t[i];
@@ -2573,6 +2580,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     out += '<header class="h2-head"><div class="h2-title"><h1 data-hslide>' + (off === 1 || off === -1 ? (off === 1 ? "Imorgon, " : "Igår, ") + DAYS_SHORT[dow(t)].toLowerCase() + " " + shortDate(t) : DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()]) + "</h1>" +
       '<div class="h2-sub" data-hslide><span>' + (tempOn(t) ? "Tillfälligt schema" : "Schemavecka " + (rotWeek(t) + 1) + " av " + DATA.weeks) + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
       "</header>";
+    out += tempSwitch(t);
     out += heroHtml(me, t, off);
     out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
     // In the morning: a way straight to today's report.
@@ -2946,6 +2954,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<div class="day-nav"><button class="dn-arrow" data-act="peopleday" data-d="-1" aria-label="Föregående dag">' + ICON.left + "</button>" +
       '<span class="dn-col"><span class="dn-mid"><span class="dn-label" data-pslide>' + (off === 0 ? "Idag · " : off === 1 ? "Imorgon · " : off === -1 ? "Igår · " : "") + (off >= -1 && off <= 1 ? DAYS[dow(t)].toLowerCase() : DAYS[dow(t)]) + " " + shortDate(t) + "</span></span>" + timeChip + "</span>" +
       '<button class="dn-arrow" data-act="peopleday" data-d="1" aria-label="Nästa dag">' + ICON.right + "</button></div>" +
+      tempSwitch(t) +
       '<section class="people-sec">' + (searching ? '<div class="tools"><input id="people-q" class="search" type="search" placeholder="Sök namn" value="' + esc(state.peopleQ) + '" autocomplete="off" aria-label="Sök namn"></div>' : "") +
       (closed && !q ? '<p class="hint">' + esc(closed) + ", förskolan är stängd.</p>" : "") +
       '<div id="people-list" data-pslide>' + list + '</div><p class="hint" id="people-none" hidden>Inget namn matchar.</p>' +
@@ -3136,7 +3145,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // For everyone: the schedule and its rules.
     var chosen = Object.keys(PLAN_OF).length, dl = deptList(), up = new Date(DATA.updated);
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
-      setRow("sub", "file", "Schemafil", tempOn(t) ? "Tillfälligt till " + shortDate(parseYmd(tempOn(t).to)) : isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
+      setRow("sub", "file", "Schemafil", tempAt(t) ? "Tillfälligt till " + shortDate(parseYmd(tempAt(t).to)) : isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
       (DATA.people.length ? setRow("sub", "sched", "Ändra schemat", "Tider och reflektion") : "") +
       setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
       setRow("sub", "depts", "Avdelningar", liveDepts() ? liveDepts() + (liveDepts() === 1 ? " avdelning" : " avdelningar") : "Inga") +
@@ -3158,7 +3167,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var live = liveTemps(), pt = state.pendingTemp, out = '<div class="share-sched temp-sched"><h3>Tillfälligt schema</h3>';
     if (!pt) out += '<p class="hint">Gäller bara under en period, till exempel ett lov. Sedan gäller det vanliga schemat igen.</p>';
     if (live.length) out += '<ul class="set-list">' + live.map(function (x) {
-      var i = DATA.temps.indexOf(x), now = tempOn(today()) === x;
+      var i = DATA.temps.indexOf(x), now = tempAt(today()) === x;
       return '<li class="temp-row"><span class="sr-t">' + periodText(x) + "<small>" + (now ? "Gäller nu · " : "") + esc(x.source) + '</small></span><button class="text-btn" data-act="tempdel" data-i="' + i + '"' + (state.saving ? " disabled" : "") + ">Ta bort</button></li>";
     }).join("") + "</ul>";
     if (pt) {
@@ -4502,6 +4511,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (act === "extra") { var xp = personByName(b.getAttribute("data-name")); if (xp) writeDept("extra", keyOf(xp), !isExtra(xp)); return; }
     if (act === "favauto") { state.favs = []; lsSet("skift.favs", null); buzz(); render(); return; }
     if (act === "daysort") { state.daySort = b.getAttribute("data-s"); lsSet("skift.daysort", state.daySort === "end" ? "end" : null); render(); return; }
+    if (act === "tempswitch") { state.tempOff = !!b.getAttribute("data-v"); render(); return; }
     if (act === "peoplemode") { state.peopleMode = b.getAttribute("data-m"); lsSet("skift.peoplemode", state.peopleMode === "dept" ? "dept" : null); render(); return; }
     if (act === "go") { state.view = b.getAttribute("data-view"); state.picking = false; state.sub = null; if (state.view !== "settings") state.msg = null; lsSet("skift.view", state.view); render(); window.scrollTo(0, 0); }
     else if (act === "pick") {
