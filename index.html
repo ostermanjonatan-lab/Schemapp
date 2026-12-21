@@ -3779,21 +3779,27 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // "Måndag 21/12 | Tisdag 22/12 ..." over rows of names. A new heading row starts new dates, so several
   // tables and weeks can follow each other. Rows with only numbers (children per department) are skipped.
   function parseDated(raw, text) {
-    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, order = [], lo = null, hi = null;
+    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, notes = {}, order = [], lo = null, hi = null;
     for (var r = 0; r < nRows; r++) {
       var row = text[r] || [], hs = [];
       for (var c = 0; c < row.length; c++) { var h = headerAt(raw, text, r, c); if (h && h.date) hs.push({ c: c, date: h.date }); }
       if (hs.length >= 2) { cols = hs; continue; }
       if (!cols) continue;
-      var name = "";
-      for (var k = 0; k < cols[0].c && !name; k++) if (isNameLike(row[k])) name = cellStr(row[k]).replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      // "Rabia (resurs)": the name is Rabia, and "Resurs" is shown with her shift on those days.
+      var name = "", tag = "";
+      for (var k = 0; k < cols[0].c && !name; k++) if (isNameLike(row[k])) {
+        name = cellStr(row[k]).replace(/\s*\([^)]*\)\s*/g, " ").trim();
+        tag = (cellStr(row[k]).match(/\(([^)]*)\)/g) || []).map(function (t) { return t.slice(1, -1).trim(); }).filter(Boolean).join(", ");
+        tag = tag.charAt(0).toUpperCase() + tag.slice(1);
+      }
       if (!name) continue;
       var vals = cols.map(function (x) { return cellStr(row[x.c]); });
       if (!vals.some(Boolean) || vals.every(function (v) { return !v || /^\d+(\s*\+\s*\d+)*$/.test(v); })) continue;
-      if (!byName[name]) { byName[name] = {}; order.push(name); }
+      if (!byName[name]) { byName[name] = {}; notes[name] = {}; order.push(name); }
       cols.forEach(function (x, i) {
         if (!vals[i]) return;
         byName[name][ymd(x.date)] = vals[i];
+        if (tag) notes[name][ymd(x.date)] = tag;
         if (!lo || x.date < lo) lo = x.date;
         if (!hi || x.date > hi) hi = x.date;
       });
@@ -3804,7 +3810,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var people = order.map(function (n) {
       var sh = []; for (var i = 0; i < weeks * 7; i++) sh.push("");
       Object.keys(byName[n]).forEach(function (k) { sh[dayNum(parseYmd(k)) - dayNum(anchor)] = byName[n][k]; });
-      return { name: n, shifts: sh };
+      var q = { name: n, shifts: sh }, nk = Object.keys(notes[n]);
+      if (nk.length) { q.extras = sh.map(function () { return ""; }); nk.forEach(function (k) { q.extras[dayNum(parseYmd(k)) - dayNum(anchor)] = notes[n][k]; }); }
+      return q;
     });
     return { weeks: weeks, anchor: ymd(anchor), people: people, kind: "dated", first: ymd(lo), last: ymd(hi) };
   }
