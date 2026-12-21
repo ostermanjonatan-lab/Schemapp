@@ -246,6 +246,12 @@ main .wrap { display: flex; flex-direction: column; gap: var(--space-section); p
 .link-btn { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: var(--fs-sm); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lead { font-size: var(--fs-md); }
 .steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: var(--fs-sm); }
+.temp-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.temp-dates label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 600; min-width: 0; }
+.temp-dates input { padding: 0 10px; min-width: 0; }
+.temp-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.temp-row .sr-t { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
+.temp-row small { font-weight: 400; color: var(--muted); font-size: var(--fs-sm); }
 .share-sched { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; margin-top: 6px; border-top: 1px solid var(--line); }
 .view.settings.first .sec-head h2 { font-size: var(--fs-xl); }
 .drop input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; z-index: 1; }
@@ -1082,6 +1088,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // ---------- Page source (used when the page saves a new version of itself) ----------
   var PAGE_TOP = '<title>Schemapp</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n';
   var XLSX_SRC = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  var PDF_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", PDF_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   var FALLBACK_RESET = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
 
   function buildDocument(data) {
@@ -1282,8 +1289,30 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function untilText(min) { var h = Math.floor(min / 60), m = min % 60; return h ? (h + "\u00a0h" + (m ? " " + m + "\u00a0min" : "")) : m + "\u00a0min"; }
 
   function personByName(n) { for (var i = 0; i < DATA.people.length; i++) if (DATA.people[i].name === n) return DATA.people[i]; return null; }
-  function baseShiftOn(person, d) { return parseShift(person.shifts[rotIndex(d)]); }
-  function extraOn(person, d) { return closedDay(d) ? "" : dashes((person.extras && person.extras[rotIndex(d)]) || ""); }
+  // A temporary schedule (a holiday, say) replaces the usual one from its first to its last day.
+  // The newest one wins where two overlap. Someone who is not in it has no shift those days.
+  function tempOn(d) {
+    var t = DATA.temps, k = ymd(d);
+    if (!t) return null;
+    for (var i = t.length - 1; i >= 0; i--) if (k >= t[i].from && k <= t[i].to) return t[i];
+    return null;
+  }
+  function tempIndex(x, d) { var w = Math.floor((dayNum(d) - dayNum(parseYmd(x.anchor))) / 7) % x.weeks; return ((w + x.weeks) % x.weeks) * 7 + dow(d); }
+  function tempPerson(x, person) { var k = keyOf(person); for (var i = 0; i < x.people.length; i++) if (x.people[i].name === k || x.people[i].name === person.name) return x.people[i]; return null; }
+  var TEMP_OFF = { kind: "off", ranges: [], label: "", minutes: 0, raw: "" };
+  function baseShiftOn(person, d) {
+    var x = tempOn(d);
+    if (x) { var tp = tempPerson(x, person); return tp ? parseShift(tp.shifts[tempIndex(x, d)]) : TEMP_OFF; }
+    return parseShift(person.shifts[rotIndex(d)]);
+  }
+  function extraOn(person, d) {
+    if (closedDay(d)) return "";
+    var x = tempOn(d);
+    if (x) { var tp = tempPerson(x, person); return dashes((tp && tp.extras && tp.extras[tempIndex(x, d)]) || ""); }
+    return dashes((person.extras && person.extras[rotIndex(d)]) || "");
+  }
+  function liveTemps() { var k = ymd(today()); return (DATA.temps || []).filter(function (x) { return x.to >= k; }); }
+  function periodText(x) { var a = parseYmd(x.from), b = parseYmd(x.to); return (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() : shortDate(a)) + "–" + shortDate(b) + (b.getFullYear() !== today().getFullYear() ? " " + b.getFullYear() : ""); }
   // "Reflektion 15-16" -> "Reflektion 15–16", so every range uses the same dash.
   function dashes(t) { return String(t).replace(/(\d)\s*-\s*(\d)/g, "$1–$2"); }
 
@@ -2206,7 +2235,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
 
   function exampleNote() {
     if (!DATA.example) return "";
-    return '<div class="example-note">Exempelschema. <button data-act="sub" data-s="file">Ladda upp er Excel-fil</button>.</div>';
+    return '<div class="example-note">Exempelschema. <button data-act="sub" data-s="file">Ladda upp er schemafil</button>.</div>';
   }
 
   // The dark highlight in the bottom menu sits behind the current tab and slides to a new one.
@@ -2507,7 +2536,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     state.ocOffset = off; state.favOffset = off;
     var out = '<div class="view home2" aria-label="Svep åt sidan för att byta dag">' + exampleNote();
     out += '<header class="h2-head"><div class="h2-title"><h1 data-hslide>' + (off === 1 || off === -1 ? (off === 1 ? "Imorgon, " : "Igår, ") + DAYS_SHORT[dow(t)].toLowerCase() + " " + shortDate(t) : DAYS[dow(t)] + " " + t.getDate() + " " + MONTHS_LONG[t.getMonth()]) + "</h1>" +
-      '<div class="h2-sub" data-hslide><span>Schemavecka ' + (rotWeek(t) + 1) + " av " + DATA.weeks + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
+      '<div class="h2-sub" data-hslide><span>' + (tempOn(t) ? "Tillfälligt schema" : "Schemavecka " + (rotWeek(t) + 1) + " av " + DATA.weeks) + " · v.\u00a0" + isoWeek(t) + "</span></div></div>" +
       "</header>";
     out += heroHtml(me, t, off);
     out += '<div class="h2-grid">' + nextTile(me, t) + openCloseTile(me) + "</div>";
@@ -2928,7 +2957,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
 
   // Settings: everyday choices on the first page, schedule and rules as rows that open their own page.
-  var SUBS = [["file", "Schemafil"], ["plan", "Planeringstid"], ["depts", "Avdelningar"], ["help", "Vilka Excel-filer fungerar?"], ["favs", "Avdelningskollegor"], ["dept", "Avdelning"], ["extras", "Förstärkning"], ["removed", "Borttaget"], ["sched", "Ändra schemat"], ["schedp", "Schema"]];
+  var SUBS = [["file", "Schemafil"], ["plan", "Planeringstid"], ["depts", "Avdelningar"], ["help", "Vilka filer fungerar?"], ["favs", "Avdelningskollegor"], ["dept", "Avdelning"], ["extras", "Förstärkning"], ["removed", "Borttaget"], ["sched", "Ändra schemat"], ["schedp", "Schema"]];
   // Names sorted as people read them: "(Paula)" among the P's.
   function byPersonName(a, b) { var k = function (n) { return n.replace(/^[^0-9A-Za-zÅÄÖåäöÉé]+/, ""); }; return k(a.name).localeCompare(k(b.name), "sv"); }
   // Pages one step further in: back leads to the page they came from.
@@ -3063,7 +3092,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // For everyone: the schedule and its rules.
     var chosen = Object.keys(PLAN_OF).length, dl = deptList(), up = new Date(DATA.updated);
     out += '<section class="panel"><h3>Gäller alla</h3><p class="hint">' + (dbState === "ready" ? "Ändringar här syns för alla som använder appen." : "Ändringar här sparas på den här telefonen.") + '</p><ul class="set-list">' +
-      setRow("sub", "file", "Schemafil", isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
+      setRow("sub", "file", "Schemafil", tempOn(t) ? "Tillfälligt till " + shortDate(parseYmd(tempOn(t).to)) : isNaN(up) ? "" : "Uppdaterad " + shortDate(up)) +
       (DATA.people.length ? setRow("sub", "sched", "Ändra schemat", "Tider och reflektion") : "") +
       setRow("sub", "plan", "Planeringstid", chosen ? chosen + " valda" : "Uppskattad") +
       setRow("sub", "depts", "Avdelningar", liveDepts() ? liveDepts() + (liveDepts() === 1 ? " avdelning" : " avdelningar") : "Inga") +
@@ -3077,6 +3106,25 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     [0, 30, 45, 60].forEach(function (m) { out += '<button data-act="setbreak" data-m="' + m + '" aria-pressed="' + (m === breakMin()) + '"' + (m ? ' aria-label="' + m + ' minuter"' : "") + ">" + (m ? m : "Ingen") + "</button>"; });
     out += "</div></div></section>";
 
+    return out + "</div>";
+  }
+
+  // Temporary schedules: those that have not ended, and a new one to check before it is saved.
+  function tempHtml() {
+    var live = liveTemps(), pt = state.pendingTemp, out = '<div class="share-sched temp-sched"><h3>Tillfälligt schema</h3>';
+    if (!pt) out += '<p class="hint">Gäller bara under en period, till exempel ett lov. Sedan gäller det vanliga schemat igen.</p>';
+    if (live.length) out += '<ul class="set-list">' + live.map(function (x) {
+      var i = DATA.temps.indexOf(x), now = tempOn(today()) === x;
+      return '<li class="temp-row"><span class="sr-t">' + periodText(x) + "<small>" + (now ? "Gäller nu · " : "") + esc(x.source) + '</small></span><button class="text-btn" data-act="tempdel" data-i="' + i + '"' + (state.saving ? " disabled" : "") + ">Ta bort</button></li>";
+    }).join("") + "</ul>";
+    if (pt) {
+      out += '<p class="pend-sum">' + pt.people.length + (pt.people.length === 1 ? " person och " : " personer och ") + pt.weeks + (pt.weeks === 1 ? " vecka" : " veckor") + " i " + esc(pt.source) + ".</p>" +
+        '<div class="temp-dates"><label><span>Från och med</span><input id="temp-from" class="search" type="date" value="' + pt.from + '"></label><label><span>Till och med</span><input id="temp-to" class="search" type="date" value="' + pt.to + '"></label></div>' +
+        (state.tempErr ? '<div class="msg err" role="alert">' + esc(state.tempErr) + "</div>" : "") +
+        '<p class="hint">Den som inte finns med i filen är ledig under perioden.</p>' +
+        (pt.notes && pt.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + pt.notes.slice(0, 6).map(esc).join(", ") + (pt.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
+        '<div class="btn-row"><button class="btn primary" data-act="tempsave"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara tillfälligt schema") + '</button><button class="btn" data-act="tempcancel">Avbryt</button></div>';
+    } else out += '<div class="btn-row"><label class="btn file-btn">Välj fil för tillfälligt schema<input id="temp-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"></label></div>';
     return out + "</div>";
   }
 
@@ -3094,7 +3142,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (sub === "file") {
       out += '<section class="panel">';
       // The first time: what the app is for and the three steps, before the button.
-      if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj Excel-filen med schemat.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
+      if (!DATA.people.length && !state.pending) out += '<ol class="steps"><li>Välj filen med schemat, Excel eller PDF.</li><li>Välj vilken schemavecka det är.</li><li>Välj vem du är.</li></ol>';
       else if (DATA.people.length && !state.pending) out += '<dl class="kv"><dt>Fil</dt><dd>' + esc(DATA.source || "Okänd") + (DATA.example ? " (exempel)" : "") + "</dd>" +
         "<dt>Uppdaterad</dt><dd>" + esc(fmtStamp(DATA.updated)) + "</dd><dt>Personer</dt><dd>" + DATA.people.length + "</dd><dt>Upprepas</dt><dd>" + (DATA.weeks === 1 ? "Varje vecka" : "Efter " + DATA.weeks + " veckor") + "</dd></dl>";
       if (usingLocal && EMBEDDED.people.length && !state.pending) out += '<p class="hint">Det här schemat är bara sparat på den här enheten.</p><div class="btn-row"><button class="btn" data-act="droplocal">Använd det delade schemat</button></div>';
@@ -3118,10 +3166,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           (info.notes && info.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + info.notes.slice(0, 6).map(esc).join(", ") + (info.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
           '<div class="btn-row"><button class="btn primary" data-act="save"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara schemat") + '</button><button class="btn" data-act="cancel">Avbryt</button></div>';
       } else {
-        out += '<div class="file-pick" id="drop"><label class="btn primary file-btn">' + (DATA.people.length ? "Välj ny Excel-fil" : "Välj Excel-fil") +
-          '<input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>' +
-          '<span class="hint">Excel (.xlsx) eller CSV</span></div>' +
-          '<button class="link-btn" data-act="sub" data-s="help">Vilka Excel-filer fungerar?</button>';
+        out += '<div class="file-pick" id="drop"><label class="btn primary file-btn">' + (DATA.people.length ? "Välj ny fil" : "Välj fil") +
+          '<input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"></label>' +
+          '<span class="hint">Excel, CSV eller PDF</span></div>' +
+          '<button class="link-btn" data-act="sub" data-s="help">Vilka filer fungerar?</button>';
+        if (DATA.people.length) out += tempHtml();
         // Outside claude.ai each phone keeps its own copy: a link carries the schedule to a colleague.
         if (DATA.people.length && !(window.claude && window.claude.use)) out += '<div class="share-sched"><h3>Dela med kollegor</h3><p class="hint">Den som öppnar länken får schemat direkt, utan Excel-filen.</p>' +
           '<div class="btn-row"><button class="btn" data-act="sharesched">' + (state.shareMsg || "Dela schemat med en länk") + "</button></div></div>";
@@ -3195,6 +3244,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         "<li>Koder som <code>D</code> eller <code>K</code> fungerar om filen har en förklaring, till exempel <code>D = 07:00-16:00</code>.</li>" +
         "<li>Tom cell betyder ledig. Annan text, som <code>Semester</code> eller <code>Kurs</code>, visas som den står.</li>" +
         "<li>Står det datum i rubrikerna eller i filnamnet används de för att räkna schemaveckorna.</li>" +
+        "<li>PDF fungerar om den är sparad från till exempel Excel eller Word. En inskannad bild går inte att läsa.</li>" +
         "</ol></section>";
     }
     return out + "</div>";
@@ -3780,13 +3830,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     } else {
       pick = results.slice().sort(function (a, b) { return b.score - a.score; })[0];
     }
-    var anchor = pick.anchor || dateFromName(filename);
+    var anchor = pick.anchor || dateFromName(filename), dated = !!anchor;
     if (!anchor) {
       // Keep today's rotation week if the file says nothing about dates.
       var cw = DATA.weeks === pick.weeks ? rotWeek(today()) : 0;
       anchor = ymd(addDays(mondayOf(today()), -cw * 7));
     }
-    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), closers: DATA.closers, minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind };
+    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), closers: DATA.closers, minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind, dated: dated };
   }
   function joinWeeks(results) {
     var names = [], map = {}, xmap = {};
@@ -3829,30 +3879,129 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     xlsxWait.push(cb);
   }
-  function handleFile(file) {
-    state.msg = null; state.pending = null;
-    if (!window.XLSX) {
+  var pdfWait = null;
+  function loadPdf(cb) {
+    if (window.pdfjsLib) { cb(); return; }
+    if (!pdfWait) {
+      pdfWait = [];
+      var sc = document.createElement("script");
+      sc.src = PDF_SRC; sc.async = true;
+      sc.onload = sc.onerror = function () {
+        var w = pdfWait; pdfWait = null;
+        if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER; else sc.remove();
+        w.forEach(function (f) { f(); });
+      };
+      document.head.appendChild(sc);
+    }
+    pdfWait.push(cb);
+  }
+  // A PDF has words at positions, not cells: words on the same line make a row, words close together
+  // make a cell, and cells that sit under each other make a column. Each page becomes one sheet.
+  function pdfGrid(items) {
+    var its = items.filter(function (it) { return it.str && it.str.trim(); }).map(function (it) {
+      var h = Math.abs(it.transform[3]) || it.height || 8;
+      return { x: it.transform[4], y: it.transform[5], w: it.width || it.str.length * h * 0.5, h: h, s: it.str.trim() };
+    });
+    its.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+    var rows = [];
+    its.forEach(function (it) { var r = rows[rows.length - 1]; if (r && Math.abs(r.y - it.y) < Math.max(2, it.h * 0.45)) r.items.push(it); else rows.push({ y: it.y, items: [it] }); });
+    rows.forEach(function (r) {
+      r.items.sort(function (a, b) { return a.x - b.x; });
+      var cells = [];
+      r.items.forEach(function (it) {
+        var c = cells[cells.length - 1], gap = c ? it.x - c.x1 : 0;
+        if (c && gap < Math.max(3, it.h * 0.6)) { c.s += (gap > it.h * 0.12 || /^[-–—]$|[-–—]$/.test(it.s + c.s.slice(-1)) ? " " : "") + it.s; c.x1 = Math.max(c.x1, it.x + it.w); }
+        else cells.push({ x0: it.x, x1: it.x + it.w, s: it.s });
+      });
+      r.cells = cells;
+    });
+    var widths = [];
+    rows.forEach(function (r) { if (r.cells.length >= 2) r.cells.forEach(function (c) { widths.push(c.x1 - c.x0); }); });
+    widths.sort(function (a, b) { return a - b; });
+    var med = widths[Math.floor(widths.length / 2)] || 60, iv = [];
+    rows.forEach(function (r) { if (r.cells.length >= 2) r.cells.forEach(function (c) { if (c.x1 - c.x0 <= med * 3) iv.push([c.x0, c.x1]); }); });
+    iv.sort(function (a, b) { return a[0] - b[0]; });
+    var cols = [];
+    iv.forEach(function (v) {
+      var c = cols[cols.length - 1];
+      if (c && c[1] - v[0] > 0.25 * Math.min(v[1] - v[0], c[1] - c[0])) c[1] = Math.max(c[1], v[1]); else cols.push([v[0], v[1]]);
+    });
+    if (!cols.length) return rows.map(function (r) { return r.cells.map(function (c) { return c.s; }); });
+    return rows.map(function (r) {
+      var out = cols.map(function () { return ""; });
+      r.cells.forEach(function (c) {
+        var best = 0, bestV = -Infinity;
+        cols.forEach(function (col, i) {
+          var ov = Math.min(c.x1, col[1]) - Math.max(c.x0, col[0]), v = ov > 0 ? ov : -Math.abs((c.x0 + c.x1) / 2 - (col[0] + col[1]) / 2);
+          if (v > bestV) { bestV = v; best = i; }
+        });
+        out[best] = out[best] ? out[best] + " " + c.s : c.s;
+      });
+      return out;
+    });
+  }
+  function pdfWorkbook(bytes) {
+    return window.pdfjsLib.getDocument({ data: bytes }).promise.then(function (doc) {
+      var pages = [];
+      for (var i = 1; i <= doc.numPages; i++) pages.push(doc.getPage(i).then(function (pg) { return pg.getTextContent(); }));
+      return Promise.all(pages);
+    }).then(function (contents) {
+      var grids = contents.map(function (tc) { return pdfGrid(tc.items); }).filter(function (g) { return g.length; });
+      if (!grids.length) return null;
+      var wb = XLSX.utils.book_new();
+      grids.forEach(function (g, i) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(g), grids.length > 1 ? "Sida " + (i + 1) : "Schema"); });
+      return wb;
+    });
+  }
+  function handleFile(file, temp) {
+    var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    state.msg = null;
+    if (temp) state.pendingTemp = null; else state.pending = null;
+    if (!window.XLSX || (isPdf && !window.pdfjsLib)) {
       state.msg = { ok: true, text: "Läser filen..." }; render();
-      loadXlsx(function () { if (window.XLSX) handleFile(file); else { state.msg = { ok: false, text: "Excel-läsaren kunde inte laddas. Kontrollera internetanslutningen och försök igen." }; render(); } });
+      var fail = function (t) { state.msg = { ok: false, text: t }; render(); };
+      loadXlsx(function () {
+        if (!window.XLSX) fail("Excel-läsaren kunde inte laddas. Kontrollera internetanslutningen och försök igen.");
+        else if (isPdf) loadPdf(function () { if (window.pdfjsLib) handleFile(file, temp); else fail("PDF-läsaren kunde inte laddas. Kontrollera internetanslutningen och försök igen."); });
+        else handleFile(file, temp);
+      });
       return;
     }
+    var use = function (wb) {
+      var parsed = wb && parseWorkbook(wb, file.name);
+      if (!parsed) state.msg = { ok: false, text: "Hittade inget schema i " + file.name + ". Filen behöver en rubrikrad med veckodagar (Mån, Tis, Ons ...) och namnen i en egen kolumn. Se exemplet längre ner." };
+      else if (temp) {
+        var from = parsed.dated ? parsed.anchor : ymd(mondayOf(today()));
+        state.pendingTemp = { source: file.name, weeks: parsed.weeks, people: parsed.people.map(function (x) { var q = { name: x.name, shifts: x.shifts }; if (x.extras) q.extras = x.extras; return q; }),
+          from: from, to: ymd(addDays(parseYmd(from), parsed.weeks * 7 - 1)), notes: unreadNotes(parsed) };
+      } else {
+        state.pendingInfo = { notes: unreadNotes(parsed) };
+        delete parsed.kind; delete parsed.dated;
+        state.pending = parsed;
+      }
+    };
     var reader = new FileReader();
     reader.onload = function () {
+      var bytes = new Uint8Array(reader.result);
+      if (isPdf) {
+        state.msg = { ok: true, text: "Läser filen..." }; render();
+        pdfWorkbook(bytes).then(function (wb) {
+          state.msg = null;
+          if (!wb) state.msg = { ok: false, text: "PDF:en innehåller ingen text som går att läsa. En inskannad bild fungerar inte, spara schemat som PDF från Excel eller Word i stället." };
+          else use(wb);
+          render();
+        }, function () { state.msg = { ok: false, text: "PDF:en kunde inte läsas. Försök med Excel-filen i stället." }; render(); });
+        return;
+      }
       try {
-        var bytes = new Uint8Array(reader.result), wb;
+        var wb;
         if (/\.(csv|txt|tsv)$/i.test(file.name) || /text\//.test(file.type)) {
           // Read CSV as text so "07-16" stays a time and not a date; Excel in Sweden saves with ; and sometimes not as UTF-8.
           var str;
           try { str = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e2) { str = new TextDecoder("windows-1252").decode(bytes); }
           wb = XLSX.read(str.replace(/^\ufeff/, ""), { type: "string", raw: true });
         } else wb = XLSX.read(bytes, { type: "array", cellDates: true, cellStyles: true });
-        var parsed = parseWorkbook(wb, file.name);
-        if (!parsed) state.msg = { ok: false, text: "Hittade inget schema i " + file.name + ". Filen behöver en rubrikrad med veckodagar (Mån, Tis, Ons ...) och namnen i en egen kolumn. Se exemplet längre ner." };
-        else {
-          state.pendingInfo = { notes: unreadNotes(parsed) };
-          delete parsed.kind;
-          state.pending = parsed;
-        }
+        use(wb);
       } catch (e) {
         state.msg = { ok: false, text: "Filen kunde inte läsas. Spara den som .xlsx och försök igen." };
       }
@@ -4355,6 +4504,27 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "ocday") { slideWeek(+b.getAttribute("data-d"), "oc"); }
     else if (act === "week0") { var w0 = state.weekOffset; if (w0) stepWeek(-w0); }
     else if (act === "cancel") { state.pending = null; state.msg = null; render(); }
+    else if (act === "tempcancel") { state.pendingTemp = null; state.tempErr = null; state.msg = null; render(); }
+    else if (act === "tempsave" && state.pendingTemp && !state.saving) {
+      var pt = state.pendingTemp, f1 = document.getElementById("temp-from"), f2 = document.getElementById("temp-to");
+      if (f1) pt.from = f1.value; if (f2) pt.to = f2.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pt.from) || !/^\d{4}-\d{2}-\d{2}$/.test(pt.to)) { state.tempErr = "Välj både första och sista dagen."; render(); return; }
+      if (pt.to < pt.from) { state.tempErr = "Sista dagen kommer före den första."; render(); return; }
+      state.tempErr = null;
+      var nt = JSON.parse(JSON.stringify(DATA)), keep = ymd(today());
+      nt.temps = (nt.temps || []).filter(function (x) { return x.to >= keep; }).concat([{ from: pt.from, to: pt.to, anchor: ymd(mondayOf(parseYmd(pt.from))), weeks: pt.weeks, source: pt.source, people: pt.people }]);
+      nt.updated = new Date().toISOString();
+      state.pendingTemp = null;
+      save(nt, "Det tillfälliga schemat är sparat. Det gäller " + periodText({ from: pt.from, to: pt.to }) + ".");
+    }
+    else if (act === "tempdel" && !state.saving) {
+      var ti = +b.getAttribute("data-i"), nx = JSON.parse(JSON.stringify(DATA));
+      if (!nx.temps || !nx.temps[ti]) return;
+      nx.temps.splice(ti, 1);
+      if (!nx.temps.length) delete nx.temps;
+      nx.updated = new Date().toISOString();
+      save(nx, "Det tillfälliga schemat är borttaget.");
+    }
     else if (act === "sharesched") { shareSchedule(); }
     else if (act === "save" && state.pending && !state.saving) {
       // Department names, moves and renames that came with a shared link.
@@ -4364,7 +4534,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         // Planning time that came with the link, kept on this phone when there is no shared store.
         if (state.pendingEdit.plan && !dbRef) { Object.assign(PLAN_OF, state.pendingEdit.plan); lsSet("skift.plan", JSON.stringify(PLAN_OF)); }
         state.pendingEdit = null;
-      } save(state.pending, "Schemat är sparat och visas nu för alla som öppnar appen."); }
+      }
+      if (!state.pending.temps && liveTemps().length) state.pending.temps = JSON.parse(JSON.stringify(liveTemps()));
+      save(state.pending, "Schemat är sparat och visas nu för alla som öppnar appen."); }
     else if (act === "pendweek" && state.pending) { state.pending.anchor = ymd(addDays(mondayOf(today()), -(+b.getAttribute("data-w")) * 7)); render(); }
     else if (act === "setweek" && !state.saving) {
       var w = +b.getAttribute("data-w");
@@ -4479,6 +4651,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   });
   app.addEventListener("change", function (e) {
     if (e.target.id === "file-input" && e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    if (e.target.id === "temp-input" && e.target.files && e.target.files[0]) handleFile(e.target.files[0], true);
+    if ((e.target.id === "temp-from" || e.target.id === "temp-to") && state.pendingTemp) state.pendingTemp[e.target.id === "temp-from" ? "from" : "to"] = e.target.value;
   });
   app.addEventListener("dragover", function (e) { var d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
   app.addEventListener("dragleave", function (e) { var d = e.target.closest && e.target.closest("#drop"); if (d) d.classList.remove("over"); });
@@ -4507,7 +4681,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function unb64url(t) { var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function packSchedule() {
-    var d = { weeks: DATA.weeks, anchor: DATA.anchor, breakMin: DATA.breakMin, closers: DATA.closers, depts: DATA.depts, people: allPeople().map(function (p) { var x = { name: p.orig || p.name, shifts: p.shifts }; if (p.extras) x.extras = p.extras; if (p.dept != null) x.dept = p.dept; return x; }) };
+    var d = { temps: liveTemps().length ? liveTemps() : undefined, weeks: DATA.weeks, anchor: DATA.anchor, breakMin: DATA.breakMin, closers: DATA.closers, depts: DATA.depts, people: allPeople().map(function (p) { var x = { name: p.orig || p.name, shifts: p.shifts }; if (p.extras) x.extras = p.extras; if (p.dept != null) x.dept = p.dept; return x; }) };
     var raw = new TextEncoder().encode(JSON.stringify({ d: d, e: { names: DEPT_EDIT.names, moves: DEPT_EDIT.moves, people: DEPT_EDIT.people, extra: DEPT_EDIT.extra, added: DEPT_EDIT.added, hidden: DEPT_EDIT.hidden, gone: DEPT_EDIT.gone, colors: DEPT_EDIT.colors, plan: dbRef ? undefined : PLAN_OF } }));
     if (window.CompressionStream) return streamBytes(raw, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
     return Promise.resolve("p" + b64url(raw));
@@ -4533,6 +4707,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var d = x && x.d;
       if (!d || !Array.isArray(d.people) || !d.people.length) throw 0;
       state.pending = { example: false, source: "Delad länk", updated: new Date().toISOString(), weeks: d.weeks, anchor: d.anchor, breakMin: d.breakMin != null ? d.breakMin : 30, closers: d.closers, minStaff: DATA.minStaff, depts: d.depts, people: d.people };
+      if (Array.isArray(d.temps) && d.temps.length) state.pending.temps = d.temps;
       state.pendingInfo = { kind: "link", notes: [] };
       state.pendingEdit = x.e || null;
       state.view = "settings"; state.sub = "file"; state.picking = false;
