@@ -1254,7 +1254,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     if (!ranges.length) {
       // "07:00 16:00" or "07:00 / 16:00": a start and an end time without a dash.
-      var two = raw.match(/^\s*(\d{1,2})[:.](\d{2})\s*(?:\s|\/|,|och)\s*(\d{1,2})[:.](\d{2})\s*$/i);
+      var two = raw.match(/^\s*(\d{1,2})[:.](\d{2})\s*(?:\s|\/|,|och|\.)\s*(\d{1,2})[:.](\d{2})\s*$/i);
       if (two && +two[1] <= 24 && +two[3] <= 24 && +two[2] < 60 && +two[4] < 60) {
         var s2 = (+two[1] % 24) * 60 + +two[2], e2 = +two[3] * 60 + +two[4];
         ranges.push({ s: s2, e: e2 <= s2 ? e2 + 1440 : e2 }); rest = "";
@@ -3122,6 +3122,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         '<div class="temp-dates"><label><span>Från och med</span><input id="temp-from" class="search" type="date" value="' + pt.from + '"></label><label><span>Till och med</span><input id="temp-to" class="search" type="date" value="' + pt.to + '"></label></div>' +
         (state.tempErr ? '<div class="msg err" role="alert">' + esc(state.tempErr) + "</div>" : "") +
         '<p class="hint">Den som inte finns med i filen är ledig under perioden.</p>' +
+        (pt.missing && pt.missing.length ? '<p class="hint pend-note">Finns inte i det vanliga schemat och visas inte: ' + pt.missing.map(esc).join(", ") + ".</p>" : "") +
         (pt.notes && pt.notes.length ? '<p class="hint pend-note">Text som inte är tider visas som den står: ' + pt.notes.slice(0, 6).map(esc).join(", ") + (pt.notes.length > 6 ? " med flera" : "") + ".</p>" : "") +
         '<div class="btn-row"><button class="btn primary" data-act="tempsave"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "Sparar..." : "Spara tillfälligt schema") + '</button><button class="btn" data-act="tempcancel">Avbryt</button></div>';
     } else out += '<div class="btn-row"><label class="btn file-btn">Välj fil för tillfälligt schema<input id="temp-input" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,text/csv,application/pdf"></label></div>';
@@ -3774,9 +3775,43 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     return null;
   }
 
+  // ---------- Layout 4: tables with dated days, such as a holiday schedule ----------
+  // "Måndag 21/12 | Tisdag 22/12 ..." over rows of names. A new heading row starts new dates, so several
+  // tables and weeks can follow each other. Rows with only numbers (children per department) are skipped.
+  function parseDated(raw, text) {
+    var nRows = Math.max(raw.length, text.length), cols = null, byName = {}, order = [], lo = null, hi = null;
+    for (var r = 0; r < nRows; r++) {
+      var row = text[r] || [], hs = [];
+      for (var c = 0; c < row.length; c++) { var h = headerAt(raw, text, r, c); if (h && h.date) hs.push({ c: c, date: h.date }); }
+      if (hs.length >= 2) { cols = hs; continue; }
+      if (!cols) continue;
+      var name = "";
+      for (var k = 0; k < cols[0].c && !name; k++) if (isNameLike(row[k])) name = cellStr(row[k]).replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      if (!name) continue;
+      var vals = cols.map(function (x) { return cellStr(row[x.c]); });
+      if (!vals.some(Boolean) || vals.every(function (v) { return !v || /^\d+(\s*\+\s*\d+)*$/.test(v); })) continue;
+      if (!byName[name]) { byName[name] = {}; order.push(name); }
+      cols.forEach(function (x, i) {
+        if (!vals[i]) return;
+        byName[name][ymd(x.date)] = vals[i];
+        if (!lo || x.date < lo) lo = x.date;
+        if (!hi || x.date > hi) hi = x.date;
+      });
+    }
+    if (!order.length || !lo) return null;
+    var anchor = mondayOf(lo), weeks = Math.floor((dayNum(mondayOf(hi)) - dayNum(anchor)) / 7) + 1;
+    if (weeks > 12) return null;
+    var people = order.map(function (n) {
+      var sh = []; for (var i = 0; i < weeks * 7; i++) sh.push("");
+      Object.keys(byName[n]).forEach(function (k) { sh[dayNum(parseYmd(k)) - dayNum(anchor)] = byName[n][k]; });
+      return { name: n, shifts: sh };
+    });
+    return { weeks: weeks, anchor: ymd(anchor), people: people, kind: "dated", first: ymd(lo), last: ymd(hi) };
+  }
+
   function parseSheet(raw, text, fill) {
     var best = null;
-    [parseGrid, parseRows, parseList].forEach(function (fn) {
+    [parseGrid, parseRows, parseList, parseDated].forEach(function (fn) {
       var res = null;
       try { res = fn(raw, text, fill); } catch (e) { res = null; }
       if (!res) return;
@@ -3836,7 +3871,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var cw = DATA.weeks === pick.weeks ? rotWeek(today()) : 0;
       anchor = ymd(addDays(mondayOf(today()), -cw * 7));
     }
-    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), closers: DATA.closers, minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind, dated: dated };
+    return { example: false, source: filename, updated: new Date().toISOString(), weeks: pick.weeks, anchor: anchor, breakMin: breakMin(), closers: DATA.closers, minStaff: DATA.minStaff,  people: pick.people, depts: pick.depts, kind: pick.kind, dated: dated, first: pick.first, last: pick.last };
   }
   function joinWeeks(results) {
     var names = [], map = {}, xmap = {};
@@ -3970,7 +4005,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       });
       return out;
     };
-    var wb = XLSX.utils.book_new(), n = 0;
+    var wb = XLSX.utils.book_new(), n = 0, all = [];
     Array.prototype.forEach.call(doc.getElementsByTagNameNS(W, "tbl"), function (tbl) {
       if (tbl.parentNode && tbl.parentNode.closest && tbl.parentNode.closest("tbl")) return;
       var grid = kids(tbl, "tr").map(function (tr) {
@@ -3983,14 +4018,36 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         });
         return row;
       });
-      if (grid.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(grid), "Tabell " + (++n));
+      if (grid.length) { if (n++) all.push([]); all = all.concat(grid); }
     });
-    if (!n) {
+    if (n) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(all), "Schema");
+    else {
       var lines = textOf(doc.documentElement).filter(function (t) { return t.trim(); }).map(function (t) { return t.split("\t").map(function (c) { return c.trim(); }); });
       if (!lines.length) return null;
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lines), "Schema");
     }
     return wb;
+  }
+  // The people of a temporary schedule, under the names of the usual one. A name spelled one letter
+  // differently ("Serife", "Seriffe") is taken as the same person when only one name is that close.
+  function editDist(a, b) {
+    var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; for (var j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; }
+    return d[a.length][b.length];
+  }
+  function tempPeople(list) {
+    var keys = allPeople().map(keyOf), byKey = {}, order = [], missing = [];
+    list.forEach(function (x) {
+      var k = keys.indexOf(x.name) >= 0 ? x.name : null;
+      if (!k) {
+        var nx = norm(x.name), near = keys.filter(function (y) { var ny = norm(y); return nx === ny || (nx.length >= 4 && Math.abs(nx.length - ny.length) <= 1 && editDist(nx, ny) <= 1); });
+        k = near.length === 1 ? near[0] : x.name;
+        if (near.length !== 1 && missing.indexOf(x.name) < 0) missing.push(x.name);
+      }
+      if (!byKey[k]) { byKey[k] = { name: k, shifts: x.shifts.slice() }; order.push(k); }
+      else x.shifts.forEach(function (v, i) { if (v && !byKey[k].shifts[i]) byKey[k].shifts[i] = v; });
+      if (x.extras) { var q = byKey[k]; q.extras = q.extras || q.shifts.map(function () { return ""; }); x.extras.forEach(function (v, i) { if (v) q.extras[i] = v; }); }
+    });
+    return { people: order.map(function (k) { return byKey[k]; }), missing: missing };
   }
   function handleFile(file, temp) {
     var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
@@ -4010,12 +4067,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var parsed = wb && parseWorkbook(wb, file.name);
       if (!parsed) state.msg = { ok: false, text: "Hittade inget schema i " + file.name + ". Filen behöver en rubrikrad med veckodagar (Mån, Tis, Ons ...) och namnen i en egen kolumn. Se exemplet längre ner." };
       else if (temp) {
-        var from = parsed.dated ? parsed.anchor : ymd(mondayOf(today()));
-        state.pendingTemp = { source: file.name, weeks: parsed.weeks, people: parsed.people.map(function (x) { var q = { name: x.name, shifts: x.shifts }; if (x.extras) q.extras = x.extras; return q; }),
-          from: from, to: ymd(addDays(parseYmd(from), parsed.weeks * 7 - 1)), notes: unreadNotes(parsed) };
+        var from = parsed.first || (parsed.dated ? parsed.anchor : ymd(mondayOf(today())));
+        var tp = tempPeople(parsed.people);
+        state.pendingTemp = { source: file.name, weeks: parsed.weeks, anchor: parsed.kind === "dated" ? parsed.anchor : null, people: tp.people, missing: tp.missing,
+          from: from, to: parsed.last || ymd(addDays(parseYmd(from), parsed.weeks * 7 - 1)), notes: unreadNotes(parsed) };
       } else {
         state.pendingInfo = { notes: unreadNotes(parsed) };
-        delete parsed.kind; delete parsed.dated;
+        delete parsed.kind; delete parsed.dated; delete parsed.first; delete parsed.last;
         state.pending = parsed;
       }
     };
@@ -4554,7 +4612,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (pt.to < pt.from) { state.tempErr = "Sista dagen kommer före den första."; render(); return; }
       state.tempErr = null;
       var nt = JSON.parse(JSON.stringify(DATA)), keep = ymd(today());
-      nt.temps = (nt.temps || []).filter(function (x) { return x.to >= keep; }).concat([{ from: pt.from, to: pt.to, anchor: ymd(mondayOf(parseYmd(pt.from))), weeks: pt.weeks, source: pt.source, people: pt.people }]);
+      nt.temps = (nt.temps || []).filter(function (x) { return x.to >= keep; }).concat([{ from: pt.from, to: pt.to, anchor: pt.anchor || ymd(mondayOf(parseYmd(pt.from))), weeks: pt.weeks, source: pt.source, people: pt.people }]);
       nt.updated = new Date().toISOString();
       state.pendingTemp = null;
       save(nt, "Det tillfälliga schemat är sparat. Det gäller " + periodText({ from: pt.from, to: pt.to }) + ".");
