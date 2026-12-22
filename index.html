@@ -808,7 +808,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
 .all-t caption { text-align: left; font-weight: 700; font-size: var(--fs-md); padding: 6px 0 4px; }
 .all-t caption small { margin-left: 6px; }
-.all-t th, .all-t td { text-align: left; vertical-align: top; padding: 7px 4px 7px 0; overflow-wrap: anywhere; line-height: 1.3; }
+.all-t th, .all-t td { text-align: left; vertical-align: top; padding: 5px 4px 5px 0; overflow-wrap: anywhere; line-height: 1.3; }
 .all-t thead > tr > * { padding-block: 4px; font-weight: 600; color: var(--muted); }
 .all-t thead td, .all-t tbody th { width: 21%; } .all-t tbody th { font-weight: 600; }
 .all-t tbody tr { border-top: 1px solid var(--line); }
@@ -819,7 +819,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t caption small { display: inline; } .all-t .nb { white-space: nowrap; }
 .all-t td.off, .all-t td.note { color: var(--muted); }
 .all-l { width: 100%; border-collapse: separate; border-spacing: 0; }
-.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0 8px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 600; color: #331b3f; }
+.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 6px 0 6px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 600; color: #331b3f; }
 .all-l tr + tr th { border-top: 1px solid rgba(51, 27, 63, 0.16); } .all-l tr + tr td { border-top: 1px solid var(--line); }
 .all-l tr:first-child th { border-radius: 10px 0 0 0; } .all-l tr:first-child td { border-radius: 0 10px 0 0; } .all-l tr:last-child th { border-radius: 0 0 0 10px; } .all-l tr:last-child td { border-radius: 0 0 10px 0; }
 .all-l b { font-weight: 700; font-variant-numeric: tabular-nums; } .all-l td.off, .all-l td.note { color: var(--muted); }
@@ -830,11 +830,10 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-sheet .wd0 { background: #acc7b4; } .all-sheet .wd1 { background: #9fc6e0; } .all-sheet .wd2 { background: #ffffff; } .all-sheet .wd3 { background: #c9a27e; } .all-sheet .wd4 { background: #f3c74f; } .all-sheet .wd5 { background: #c9b6e4; } .all-sheet .wd6 { background: #f2a48a; } .all-t .wd2 { box-shadow: inset 0 1px 0 #b5a9bb, inset 0 -1px 0 #b5a9bb; } .all-l .wd2 { box-shadow: inset 1px 0 0 #b5a9bb, inset -1px 0 0 #b5a9bb; }
 .all-t thead th { padding-right: 0; padding-bottom: 0; }
 /* The department as a column of its own above the names. */
-.all-sheet { --cc: 187 170 196; }
 .all-t.cor thead th:first-child { width: 24%; } .all-t.cor.many thead th:first-child { width: 21%; }
-.all-t.cor th:first-child .wd { margin: 0 5px 0 0; background: #d8cddd; border-radius: 9px 0 0 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .all-t.cor.many th:first-child .wd { font-size: var(--fs-xs); padding-block: 6px; }
-.all-t.cor th:nth-child(2) .wd { border-radius: 0; }
-.all-t.cor tbody th { padding-left: 5px; background: linear-gradient(rgb(var(--cc) / var(--ta)), rgb(var(--cc) / var(--ta))) 0 0 / calc(100% - 5px) 100% no-repeat; }
+.all-t.cor th:first-child .wd { margin: 0 5px 0 0; border-radius: 9px 0 0 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .all-t.cor.many th:first-child .wd { font-size: var(--fs-xs); padding-block: 6px; }
+.all-t.cor th:nth-child(2) .wd { border-radius: 0; } .all-t.cor th:first-child .wd { margin-right: 7px; }
+.all-t.cor tbody th { padding-left: 5px; background: linear-gradient(rgb(var(--cc) / var(--ta)), rgb(var(--cc) / var(--ta))) 0 0 / calc(100% - 7px) 100% no-repeat; }
 .all-sheet .pgroup { gap: 0; } .all-sheet .pgroup .group-label { margin: 0; } .all-sheet .pgroup:first-child { margin-top: 4px; }
 /* The whole column in a lighter shade of its day. The current week is a little stronger. */
 .all-sheet { --ta: 0.26; --tn: 0.6; }
@@ -2778,6 +2777,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function allLabel() { return DATA.weeks > 1 ? "Visa alla " + DATA.weeks + " veckor" : "Visa veckan som bild"; }
   function allBtn(p) { return p.guest ? "" : '<button class="btn all-open" data-act="allopen" data-name="' + esc(p.name) + '">' + allLabel() + "</button>"; }
   // In the order of the schedule file, one department at a time.
+  var DEPT_HEX = ["#acc7b4", "#f3c74f", "#c9b6e4", "#f2a48a", "#eeb6cf", "#cfd67e", "#dcc09a", "#8fb0e6", "#b58a66", "#f6a04d", "#7dcabf", "#e8787a"];
+  function deptHex(i) { return i < 0 ? "#d6d0da" : DEPT_HEX[deptColor(i)] || "#d6d0da"; }
   function schedOrder() {
     return DATA.people.map(function (p, i) { var d = deptOf(p); return { p: p, i: i, d: d == null ? 999 : d }; })
       .sort(function (x, y) { return x.d - y.d || x.i - y.i; }).map(function (x) { return x.p; });
@@ -2863,7 +2864,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       }
       groups.forEach(function (g) {
         parts.forEach(function (cs) {
-          out.push({ corner: g.name, cols: cs, rows: g.ps.map(function (p) { var i = ps.indexOf(p); return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) });
+          out.push({ corner: g.name, hex: deptHex(g.i), cols: cs, rows: g.ps.map(function (p) { var i = ps.indexOf(p); return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) });
         });
       });
       return out;
@@ -2874,12 +2875,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     groups.forEach(function (g) {
       for (w = 0; w < DATA.weeks; w++) {
         if (ps.length === 1) out[0].rows.push(row(ps[0], w, "Vecka " + (w + 1), w === cw));
-        else out.push({ corner: g.name, title: "Vecka " + (w + 1), now: w === cw, cols: dc, rows: g.ps.map(function (p) { return row(p, w, p.name); }) });
+        else out.push({ corner: g.name, hex: deptHex(g.i), title: "Vecka " + (w + 1), now: w === cw, cols: dc, rows: g.ps.map(function (p) { return row(p, w, p.name); }) });
       }
     });
     return out;
   }
-  function allNotes(c) { return c.notes.map(function (n) { return "<small>" + esc(n).replace(/(^|[^\d:.])(\d{1,2}–\d{1,2})(?![\d:.])/g, '$1<span class="nb">$2</span>') + "</small>"; }).join(""); }
+  // Where there is little room v2 stands for vecka 2.
+  function brief(x) { return x.replace(/vecka\u00a0/g, "v").replace(/Vecka\u00a0/g, "V"); }
+  function allNotes(c, short) { return c.notes.map(function (n) { return "<small>" + esc(short ? brief(n) : n).replace(/(^|[^\d:.])(\d{1,2}–\d{1,2})(?![\d:.])/g, '$1<span class="nb">$2</span>') + "</small>"; }).join(""); }
   function renderAllSheet() {
     var a = state.all, ps = allPicked(), body;
     var top = '<div class="sheet-bg all-bg' + (a.fresh ? " in" : "") + '" data-act="allclose"></div><div class="sheet all-sheet' + (a.fresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="all-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">';
@@ -2901,11 +2904,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         var c = r.cells[0];
         return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row" class="wd' + r.d + '">' + r.head + (r.now ? "<small>den här veckan</small>" : "") + '</th><td class="wt wt' + r.d + " " + c.kind + '">' + (c.times.length ? "<b>" + esc(allText(c)) + "</b>" : esc(c.text)) + allNotes(c) + "</td></tr>";
       }).join("") + "</tbody></table>";
-      return '<table class="all-t' + (tb.corner ? " cor" : "") + (tb.cols.length > 5 ? " many" : "") + '">' + (tb.title ? "<caption>" + tb.title + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
-        "<thead><tr>" + (tb.corner ? '<th scope="col"><span class="wd">' + esc(tb.corner) + "</span></th>" : "<td></td>") + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '"><span class="wd wd' + c.d + '">' + c.short + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
+      return '<table class="all-t' + (tb.corner ? " cor" : "") + (tb.cols.length > 5 ? " many" : "") + (tb.corner ? '" style="--cc: ' + [1, 3, 5].map(function (k) { return parseInt(tb.hex.substr(k, 2), 16); }).join(" ") : "") + '">' + (tb.title ? "<caption>" + tb.title + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
+        "<thead><tr>" + (tb.corner ? '<th scope="col"><span class="wd" style="background:' + tb.hex + '">' + esc(tb.corner) + "</span></th>" : "<td></td>") + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '"><span class="wd wd' + c.d + '">' + c.short + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
         tb.rows.map(function (r) {
           return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (r.now ? "<small>nu</small>" : "") + "</th>" + r.cells.map(function (c, i) {
-            return '<td class="wt wt' + tb.cols[i].d + " " + c.kind + (tb.cols[i].now ? " now" : "") + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + allNotes(c) + "</td>";
+            return '<td class="wt wt' + tb.cols[i].d + " " + c.kind + (tb.cols[i].now ? " now" : "") + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + allNotes(c, true) + "</td>";
           }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
     }).join("");
@@ -2915,8 +2918,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       (a.msg ? '<div class="msg ' + (a.msg.ok ? "ok" : "err") + '" role="status">' + esc(a.msg.text) + "</div>" : "") +
       '<div class="all-foot">' + (canShareImage() ? '<button class="btn primary" data-act="allshare">Dela bild</button>' : "") + '<button class="btn' + (canShareImage() ? "" : " primary") + '" data-act="allsave">Spara bild</button></div></div></div>';
   }
-  // Monday to Sunday, and last the column with the names.
-  var DAY_TINT = ["#acc7b4", "#9fc6e0", "#ffffff", "#c9a27e", "#f3c74f", "#c9b6e4", "#f2a48a", "#d8cddd"];
+  var DAY_TINT = ["#acc7b4", "#9fc6e0", "#ffffff", "#c9a27e", "#f3c74f", "#c9b6e4", "#f2a48a"];
   var shareImg = null;
   function canShareImage() {
     if (shareImg == null) { try { shareImg = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "a.png", { type: "image/png" })] })); } catch (e) { shareImg = false; } }
@@ -2970,8 +2972,6 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (corner) { g.font = F.day; HEAD = Math.ceil(Math.min(260, Math.max.apply(null, [HEAD + 10].concat(src.map(function (tb) { return g.measureText(tb.corner).width + 30; }))))); }
     function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
     function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
-    // The picture writes v2 for vecka 2, so an APT note fits on one or two lines.
-    function brief(x) { return x.replace(/vecka\u00a0/g, "v").replace(/Vecka\u00a0/g, "V"); }
     // The rows measured for a page of width w, and shared out on pages of height w / A4.
     function pagesFor(w) {
       W = w; H = w / A4; COL = (W - PAD * 2 - HEAD) / n;
@@ -2986,7 +2986,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           });
           var hl = lines(r.head, list ? F.day : F.head, INK, 24, HEAD - 20), high = sum(hl, "h");
           cells.forEach(function (c) { high = Math.max(high, sum(c.ls, "h"), sum(c.side, "h")); });
-          return { d: r.d, head: hl, cells: cells, text: high, h: high + 20 };
+          return { d: r.d, head: hl, cells: cells, text: high, h: high + 14 };
         });
         var over = (tb.title ? TITLE : 0) + (tb.cols ? 42 : 0), all = over + sum(rows, "h"), part = null;
         // A table that fits on a page of its own is not split.
@@ -2995,7 +2995,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           if (!part || used + r.h > room && part.rows.length) {
             if (part || used && used + 24 + over + r.h > room) { pages.push([]); used = 0; }
             used += (used ? 24 : 0) + over;
-            part = { corner: tb.corner, title: tb.title, cols: tb.cols, rows: [] }; pages[pages.length - 1].push(part);
+            part = { corner: tb.corner, hex: tb.hex, title: tb.title, cols: tb.cols, rows: [] }; pages[pages.length - 1].push(part);
           }
           part.rows.push(r); used += r.h;
         });
@@ -3011,10 +3011,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g = cv.getContext("2d");
     g.scale(cv.width / W, cv.width / W); g.textBaseline = "alphabetic";
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
-    // What is left of the page makes the rows taller, within reason.
+    // The rows of one person's page may grow a little; otherwise what is left of the page stays empty.
     var titleLines = title ? wrapText(title, "800 38px " + FUN, W - PAD * 2) : [], body = 0, rowsH = 0;
     tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? TITLE : 0) + (tb.cols ? 42 : 0) + rh; });
-    var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - (titleLines.length ? titleLines.length * 44 + 14 : 0) - body) / rowsH));
+    var grow = 1 + Math.max(0, Math.min(list ? 0.2 : 0, (H - PAD * 2 - (titleLines.length ? titleLines.length * 44 + 14 : 0) - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     // Below (or beside) each day its colour goes on in a lighter shade, to the end of the table.
     function dayBand(boxes, more) {
@@ -3024,10 +3024,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (g.roundRect) g.roundRect(x, top, w, h, 10); else g.rect(x, top, w, h);
       g.clip();
       boxes.forEach(function (b) {
-        g.fillStyle = DAY_TINT[b.d]; g.fillRect(b.x, b.y, b.w + (list ? 0 : 1), b.h + (list ? 1 : 0));
+        g.fillStyle = b.hex || DAY_TINT[b.d]; g.fillRect(b.x, b.y, b.w + (list ? 0 : 1), b.h + (list ? 1 : 0));
         g.fillStyle = "#ffffff"; if (list) g.fillRect(b.x + b.w, b.y, more, b.h + 1); else g.fillRect(b.x, b.y + b.h, b.w + 1, more);
-        g.globalAlpha = 0.26; g.fillStyle = DAY_TINT[b.d]; if (list) g.fillRect(b.x + b.w, b.y, more, b.h + 1); else g.fillRect(b.x, b.y + b.h, b.w + 1, more);
+        g.globalAlpha = 0.26; g.fillStyle = b.hex || DAY_TINT[b.d]; if (list) g.fillRect(b.x + b.w, b.y, more, b.h + 1); else g.fillRect(b.x, b.y + b.h, b.w + 1, more);
         g.globalAlpha = 1;
+        // The department may have the same colour as Monday: a white line keeps them apart.
+        if (b.hex) { g.fillStyle = "#ffffff"; g.fillRect(b.x + b.w - 2, b.y, 2, b.h + more); }
         // White needs an edge towards the white paper.
         if (b.d === 2) { g.fillStyle = "#b5a9bb"; if (list) { g.fillRect(b.x, b.y, 1, b.h); g.fillRect(b.x + b.w - 1, b.y, 1, b.h); } else { g.fillRect(b.x, b.y, b.w, 1); g.fillRect(b.x, b.y + b.h - 1, b.w, 1); } }
       });
@@ -3040,7 +3042,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     tables.forEach(function (tb) {
       if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + TITLE - 16); y += TITLE; }
       if (tb.cols) {
-        dayBand((corner ? [{ d: 7, x: PAD, y: y, w: HEAD - 6, h: 38 }] : []).concat(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 38 }; })), 4 + sum(tb.rows, "h") * grow);
+        dayBand((corner ? [{ hex: tb.hex, x: PAD, y: y, w: HEAD - 6, h: 38 }] : []).concat(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 38 }; })), 4 + sum(tb.rows, "h") * grow);
         g.font = F.day; g.fillStyle = INK; g.textAlign = "center";
         tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL - 6 + (COL + (i === tb.cols.length - 1 ? 6 : 0)) / 2, y + 25); });
         if (corner) g.fillText(tb.corner, PAD + (HEAD - 6) / 2, y + 25, HEAD - 22);
