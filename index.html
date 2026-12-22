@@ -801,6 +801,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-open { align-self: flex-start; }
 .all-bg { z-index: 22; } .all-sheet { z-index: 23; max-height: 94%; }
 .all-sheet .sheet-head { align-items: center; }
+.all-sheet .chip[aria-pressed] { min-height: 44px; padding-inline: 14px; }
 .all-who { display: flex; align-items: center; gap: 12px; }
 .all-who span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .all-who button { flex: none; height: 44px; }
@@ -2858,6 +2859,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var top = '<div class="sheet-bg all-bg' + (a.fresh ? " in" : "") + '" data-act="allclose"></div><div class="sheet all-sheet' + (a.fresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="all-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">';
     if (a.pick) {
       return top + '<div class="sheet-head"><h3 id="all-title">Välj kollegor</h3><button class="btn primary" data-act="allpick"' + (ps.length ? "" : " disabled") + ">Visa " + ps.length + (ps.length === 1 ? " person" : " personer") + "</button></div>" +
+        (deptList() ? '<div class="chips" role="group" aria-label="Hela avdelningar">' + deptList().map(function (d, i) {
+          var ns = d.hidden ? [] : deptPeople(i);
+          return ns.length ? '<button class="chip" data-act="alldept" data-i="' + i + '" aria-pressed="' + ns.every(function (n) { return a.names.indexOf(n) >= 0; }) + '">' + esc(d.name) + "</button>" : "";
+        }).join("") + "</div>" : "") +
         '<input id="all-q" class="search" type="search" placeholder="Sök namn" value="' + esc(a.q || "") + '" autocomplete="off" aria-label="Sök namn">' +
         '<ul class="check-list" id="all-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="alltoggle" data-name="' + esc(x.name) + '" aria-pressed="' + (a.names.indexOf(x.name) >= 0) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
@@ -2888,6 +2893,23 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (shareImg == null) { try { shareImg = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "a.png", { type: "image/png" })] })); } catch (e) { shareImg = false; } }
     return shareImg;
   }
+  // The heading is the department, or the departments when the people come from several. One person's picture has the name too.
+  function allTitle(ps) {
+    var idx = [], dl = allDepts();
+    ps.forEach(function (p) { var i = deptOf(p); if (i != null && dl[i] && idx.indexOf(i) < 0) idx.push(i); });
+    var names = idx.sort(function (a, b) { return a - b; }).map(function (i) { return dl[i].name; });
+    var t = names.length > 1 ? names.slice(0, -1).join(", ") + " och " + names[names.length - 1] : names[0] || "";
+    return ps.length === 1 ? ps[0].name + (t ? ", " + t : "") : t;
+  }
+  function deptPeople(i) { return DATA.people.filter(function (p) { return deptOf(p) === i; }).map(function (p) { return p.name; }); }
+  // A department is added or taken away as a whole. If only the person whose schedule was opened is chosen
+  // and works somewhere else, the department takes that person's place.
+  function pickDept(i) {
+    var a = state.all, ns = deptPeople(i), full = ns.every(function (n) { return a.names.indexOf(n) >= 0; });
+    if (full) { a.names = a.names.filter(function (n) { return ns.indexOf(n) < 0; }); return; }
+    if (a.names.length === 1 && a.names[0] === a.first && ns.indexOf(a.first) < 0) a.names = [];
+    ns.forEach(function (n) { if (a.names.indexOf(n) < 0) a.names.push(n); });
+  }
   // The pictures are landscape A4 pages, always light, so they can be printed as they are.
   // More people than can be read on one page go on to the next. Returns one canvas per page.
   var A4 = 297 / 210;
@@ -2914,8 +2936,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.font = F.head;
     var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
     HEAD = list ? 130 : Math.ceil(HEAD);
-    var n = src[0].rows[0].cells.length, W, H, title = one ? ps[0].name : "Schema";
-    var sub = (one ? "Schema, " : "") + (DATA.weeks === 1 ? "1 vecka" : DATA.weeks + " veckor") + ". Bilden är från " + shortDate(today()).replace("\u00a0", " ") + " " + today().getFullYear() + ".";
+    var n = src[0].rows[0].cells.length, W, H, title = allTitle(ps);
     function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
     function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
     // The picture writes v2 for vecka 2, so an APT note fits on one or two lines.
@@ -2923,7 +2944,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     // The rows measured for a page of width w, and shared out on pages of height w / A4.
     function pagesFor(w) {
       W = w; H = w / A4; COL = (W - PAD * 2 - HEAD) / n;
-      var top = PAD + wrapText(title, "800 38px " + FUN, W - PAD * 2).length * 44 + 46, room = H - top - PAD, pages = [[]], used = 0;
+      var tl = title ? wrapText(title, "800 38px " + FUN, W - PAD * 2).length : 0, top = PAD + (tl ? tl * 44 + 14 : 0), room = H - top - PAD, pages = [[]], used = 0;
       src.forEach(function (tb) {
         var rows = tb.rows.map(function (r) {
           var cells = r.cells.map(function (c) {
@@ -2960,9 +2981,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.scale(cv.width / W, cv.width / W); g.textBaseline = "alphabetic";
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
     // What is left of the page makes the rows taller, within reason.
-    var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2), body = 0, rowsH = 0;
+    var titleLines = title ? wrapText(title, "800 38px " + FUN, W - PAD * 2) : [], body = 0, rowsH = 0;
     tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? 40 : 0) + (tb.cols ? 46 : 0) + rh; });
-    var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - titleLines.length * 44 - 46 - body) / rowsH));
+    var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - (titleLines.length ? titleLines.length * 44 + 14 : 0) - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     // Below (or beside) each day its colour goes on in a lighter shade, to the end of the table.
     function dayBand(boxes, more) {
@@ -2983,7 +3004,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     function put(ls, x, top) { ls.forEach(function (l) { g.font = l.f; g.fillStyle = l.c; g.fillText(l.t, x, top + l.h * 0.76); top += l.h; }); }
     titleLines.forEach(function (t) { g.font = "800 38px " + FUN; g.fillStyle = INK; g.fillText(t, PAD, y + 34); y += 44; });
-    g.font = "500 16px " + BODY; g.fillStyle = SOFT; g.fillText(sub + (pages.length > 1 ? " Sida " + (pi + 1) + " av " + pages.length + "." : ""), PAD, y + 17); y += 46;
+    if (titleLines.length) y += 14;
+    if (pages.length > 1) { g.font = "500 14px " + BODY; g.fillStyle = SOFT; g.textAlign = "right"; g.fillText("Sida " + (pi + 1) + " av " + pages.length, W - PAD, H - 12); g.textAlign = "left"; }
     tables.forEach(function (tb) {
       if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
       if (tb.cols) {
@@ -3010,7 +3032,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // Made without waiting, since sharing has to start straight from the tap.
   function allImages() {
-    var ps = allPicked(), who = ps.length > 3 ? ps.length + " personer" : ps.map(function (p) { return p.name; }).join(" ");
+    var ps = allPicked(), who = ps.length > 3 ? allTitle(ps) || ps.length + " personer" : ps.map(function (p) { return p.name; }).join(" ");
     return drawAll(ps).map(function (cv, i, all) {
       var bin = atob(cv.toDataURL("image/png").split(",")[1]), b = new Uint8Array(bin.length);
       for (var j = 0; j < bin.length; j++) b[j] = bin.charCodeAt(j);
@@ -4853,6 +4875,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "weekclose" || act === "allclose") { closeSheet(); }
     else if (act === "allopen") { var an = b.getAttribute("data-name"); state.all = { first: an, names: [an], fresh: true }; render(); var ac = app.querySelector(".all-sheet .icon-btn"); if (ac) ac.focus({ preventScroll: true }); }
     else if (act === "allpick") { state.all.pick = !state.all.pick; state.all.q = ""; state.all.msg = null; render(); var as = app.querySelector(".all-sheet"); if (as) as.scrollTop = 0; }
+    else if (act === "alldept") { pickDept(+b.getAttribute("data-i")); render(); }
     else if (act === "alltoggle") { var tn = b.getAttribute("data-name"), ti2 = state.all.names.indexOf(tn); if (ti2 < 0) state.all.names.push(tn); else state.all.names.splice(ti2, 1); render(); }
     else if (act === "allshare" || act === "allsave") { exportAll(act === "allshare"); }
     else if (act === "home0") { var hb = homeBase(); if (state.homeOff !== hb) { slideSel = ".home2"; slideDir = state.homeOff > hb ? -1 : 1; state.homeOff = hb; render(); buzz(); } }
