@@ -818,13 +818,13 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t caption small { display: inline; } .all-t .nb { white-space: nowrap; }
 .all-t td.off, .all-t td.note { color: var(--muted); }
 .all-l { width: 100%; border-collapse: separate; border-spacing: 0; }
-.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0 8px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 700; font-size: 1.0625rem; color: #331b3f; }
+.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0 8px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 600; color: #331b3f; }
 .all-l tr + tr th { border-top: 1px solid rgba(51, 27, 63, 0.16); } .all-l tr + tr td { border-top: 1px solid var(--line); }
 .all-l tr:first-child th { border-radius: 10px 0 0 0; } .all-l tr:first-child td { border-radius: 0 10px 0 0; } .all-l tr:last-child th { border-radius: 0 0 0 10px; } .all-l tr:last-child td { border-radius: 0 0 10px 0; }
 .all-l b { font-weight: 700; font-variant-numeric: tabular-nums; } .all-l td.off, .all-l td.note { color: var(--muted); }
 .all-l small { display: block; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); } .all-l th small { font-size: var(--fs-xs); color: inherit; }
 /* The preschool's weekday colours. */
-.all-t .wd { display: block; margin: 0 5px 0 -5px; padding: 5px 0 5px 5px; white-space: nowrap; color: #331b3f; font-weight: 700; font-size: 1rem; line-height: 1.35; }
+.all-t .wd { display: block; margin: 0 5px 0 -5px; padding: 5px 0 5px 5px; white-space: nowrap; color: #331b3f; font-weight: 600; }
 .all-t th:nth-child(2) .wd { border-radius: 9px 0 0 0; } .all-t th:last-child .wd { border-radius: 0 9px 0 0; margin-right: 0; }
 .all-sheet .wd0 { background: #acc7b4; } .all-sheet .wd1 { background: #9fc6e0; } .all-sheet .wd2 { background: #ffffff; } .all-sheet .wd3 { background: #c9a27e; } .all-sheet .wd4 { background: #f3c74f; } .all-sheet .wd5 { background: #c9b6e4; } .all-sheet .wd6 { background: #f2a48a; } .all-t .wd2 { box-shadow: inset 0 1px 0 #b5a9bb, inset 0 -1px 0 #b5a9bb; } .all-l .wd2 { box-shadow: inset 1px 0 0 #b5a9bb, inset -1px 0 0 #b5a9bb; }
 .all-t thead th { padding-right: 0; padding-bottom: 0; }
@@ -2988,15 +2988,18 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
       if (tb.cols) {
         dayBand(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 42 }; }), 4 + sum(tb.rows, "h") * grow);
-        g.font = F.day; g.fillStyle = INK;
-        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL + 4, y + 28); });
+        g.font = F.day; g.fillStyle = INK; g.textAlign = "center";
+        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL - 6 + (COL + (i === tb.cols.length - 1 ? 6 : 0)) / 2, y + 28); });
+        g.textAlign = "left";
         y += 46;
       }
       if (list) { var ly = y; dayBand(tb.rows.map(function (r) { var h = r.h * grow; ly += h; return { d: r.d, x: PAD, y: ly - h, w: 112, h: h }; }), W - PAD * 2 - 112); }
       tb.rows.forEach(function (r, ri) {
         if (ri) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
         var h = r.h * grow, ty = y + (h - r.text) / 2;
-        put(r.head, PAD + (list ? 12 : 0), ty);
+        if (list) g.textAlign = "center";
+        put(r.head, PAD + (list ? 56 : 0), ty);
+        g.textAlign = "left";
         r.cells.forEach(function (c, i) { put(c.ls, PAD + HEAD + i * COL + 4, ty); put(c.side, PAD + HEAD + i * COL + 4 + NOTE, ty); });
         y += h;
       });
