@@ -2880,11 +2880,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (shareImg == null) { try { shareImg = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "a.png", { type: "image/png" })] })); } catch (e) { shareImg = false; } }
     return shareImg;
   }
-  // The picture is always light, so it can be printed and read by anyone.
+  // The pictures are landscape A4 pages, always light, so they can be printed as they are.
+  // More people than can be read on one page go on to the next. Returns one canvas per page.
+  var A4 = 297 / 210;
   function drawAll(ps) {
-    var src = allTables(ps, true), list = !!src[0].list, one = ps.length === 1, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    var src = allTables(ps, true), list = !!src[0].list, one = ps.length === 1, g = document.createElement("canvas").getContext("2d");
     var BODY = '"IBM Plex Sans", system-ui, sans-serif', FUN = '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif';
-    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, COL = list ? 330 : 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
+    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, NOTE = 170, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
     function wrapText(t, font, w) {
       g.font = font;
       var lines = [], cur = "";
@@ -2904,32 +2906,53 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.font = F.head;
     var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
     HEAD = list ? 130 : Math.ceil(HEAD);
-    var W = PAD * 2 + HEAD + COL * src[0].rows[0].cells.length, title = one ? ps[0].name : "Schema", names = ps.map(function (p) { return p.name; }).join(", ");
-    var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2);
+    var n = src[0].rows[0].cells.length, W, H, title = one ? ps[0].name : "Schema";
     var sub = (one ? "Schema, " : "") + (DATA.weeks === 1 ? "1 vecka" : DATA.weeks + " veckor") + ". Bilden är från " + shortDate(today()).replace("\u00a0", " ") + " " + today().getFullYear() + ".";
-    var tables = src.map(function (tb) {
-      return { title: tb.title, cols: tb.cols, rows: tb.rows.map(function (r) {
-        var cells = r.cells.map(function (c) {
-          var ls = [];
-          c.times.forEach(function (t) { ls.push({ t: t[0] + "–" + t[1], f: F.time, c: INK, h: 24 }); });
-          if (!c.times.length) wrapText(c.text, F.off, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.off, c: SOFT, h: 24 }); });
-          c.notes.forEach(function (n) { wrapText(n, F.note, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.note, c: SOFT, h: 19 }); }); });
-          return ls;
+    function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
+    function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
+    // The rows measured for a page of width w, and shared out on pages of height w / A4.
+    function pagesFor(w) {
+      W = w; H = w / A4; COL = (W - PAD * 2 - HEAD) / n;
+      var top = PAD + wrapText(title, "800 38px " + FUN, W - PAD * 2).length * 44 + 46, room = H - top - PAD, pages = [[]], used = 0;
+      src.forEach(function (tb) {
+        var rows = tb.rows.map(function (r) {
+          var cells = r.cells.map(function (c) {
+            var ls = c.times.map(function (t) { return { t: t[0] + "–" + t[1], f: F.time, c: INK, h: 24 }; }), ns = [];
+            if (!c.times.length) ls = lines(c.text, F.off, SOFT, 24, list ? NOTE - 16 : COL - 16);
+            c.notes.forEach(function (x) { ns = ns.concat(lines(x, F.note, SOFT, list ? 24 : 19, list ? COL - NOTE - 8 : COL - 16)); });
+            return list ? { ls: ls, side: ns } : { ls: ls.concat(ns), side: [] };
+          });
+          var hl = lines(r.head, F.head, INK, 24, HEAD - 20), high = sum(hl, "h");
+          cells.forEach(function (c) { high = Math.max(high, sum(c.ls, "h"), sum(c.side, "h")); });
+          return { d: r.d, head: hl, cells: cells, text: high, h: high + 20 };
         });
-        var hl = wrapText(r.head, F.head, HEAD - 20).map(function (t) { return { t: t, f: F.head, c: INK, h: 24 }; });
-        var high = function (ls) { return ls.reduce(function (n, l) { return n + l.h; }, 0); };
-        return { d: r.d, head: hl, cells: cells, h: Math.max(one && !list ? 60 : 46, Math.max.apply(null, cells.concat([hl]).map(high)) + 20) };
-      }) };
-    });
-    var H = PAD + titleLines.length * 44 + 28 + 18;
-    tables.forEach(function (tb) { H += (tb.title ? 40 : 0) + (tb.cols ? 40 : 0) + tb.rows.reduce(function (n, r) { return n + r.h; }, 0) + 24; });
-    H += PAD - 24;
-    // Phones refuse very large pictures.
-    var k = Math.min(2, 16000 / H, 16000 / W, Math.sqrt(16e6 / (W * H)));
-    cv.width = Math.round(W * k); cv.height = Math.round(H * k);
-    g.scale(k, k); g.textBaseline = "alphabetic";
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-    var y = PAD;
+        var over = (tb.title ? 40 : 0) + (tb.cols ? 40 : 0), all = over + sum(rows, "h"), part = null;
+        // A table that fits on a page of its own is not split.
+        if (used && used + 24 + all > room && all <= room) { pages.push([]); used = 0; }
+        rows.forEach(function (r) {
+          if (!part || used + r.h > room && part.rows.length) {
+            if (part || used && used + 24 + over + r.h > room) { pages.push([]); used = 0; }
+            used += (used ? 24 : 0) + over;
+            part = { title: tb.title, cols: tb.cols, rows: [] }; pages[pages.length - 1].push(part);
+          }
+          part.rows.push(r); used += r.h;
+        });
+      });
+      return pages;
+    }
+    // The page is drawn as large as it can be; the text gets smaller to fit more, but not smaller than can be read.
+    var w0 = list ? 760 : PAD * 2 + HEAD + 132 * n, wMax = Math.max(w0, 1750), pages, w = w0;
+    for (;; w = Math.min(wMax, w * 1.04)) { pages = pagesFor(w); if (pages.length === 1 || w >= wMax) break; }
+    return pages.map(function (tables, pi) {
+    var cv = document.createElement("canvas"), y = PAD;
+    cv.width = 2480; cv.height = Math.round(2480 / A4);
+    g = cv.getContext("2d");
+    g.scale(cv.width / W, cv.width / W); g.textBaseline = "alphabetic";
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
+    // What is left of the page makes the rows taller, within reason.
+    var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2), body = 0, rowsH = 0;
+    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? 40 : 0) + (tb.cols ? 40 : 0) + rh; });
+    var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - titleLines.length * 44 - 46 - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     function dayBand(boxes) {
       var f = boxes[0], l = boxes[boxes.length - 1], x = f.x, top = f.y, w = l.x + l.w - x, h = l.y + l.h - top;
@@ -2937,7 +2960,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (g.roundRect) g.roundRect(x, top, w, h, 10); else g.rect(x, top, w, h);
       g.clip();
       boxes.forEach(function (b) {
-        g.fillStyle = DAY_TINT[b.d]; g.fillRect(b.x, b.y, b.w, b.h);
+        g.fillStyle = DAY_TINT[b.d]; g.fillRect(b.x, b.y, b.w + (list ? 0 : 1), b.h + (list ? 1 : 0));
         // White needs an edge towards the white paper.
         if (b.d === 2) { g.fillStyle = "#b5a9bb"; if (list) { g.fillRect(b.x, b.y, 1, b.h); g.fillRect(b.x + b.w - 1, b.y, 1, b.h); } else { g.fillRect(b.x, b.y, b.w, 1); g.fillRect(b.x, b.y + b.h - 1, b.w, 1); } }
       });
@@ -2945,7 +2968,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     function put(ls, x, top) { ls.forEach(function (l) { g.font = l.f; g.fillStyle = l.c; g.fillText(l.t, x, top + l.h * 0.76); top += l.h; }); }
     titleLines.forEach(function (t) { g.font = "800 38px " + FUN; g.fillStyle = INK; g.fillText(t, PAD, y + 34); y += 44; });
-    g.font = "500 16px " + BODY; g.fillStyle = SOFT; g.fillText(sub, PAD, y + 17); y += 46;
+    g.font = "500 16px " + BODY; g.fillStyle = SOFT; g.fillText(sub + (pages.length > 1 ? " Sida " + (pi + 1) + " av " + pages.length + "." : ""), PAD, y + 17); y += 46;
     tables.forEach(function (tb) {
       if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
       if (tb.cols) {
@@ -2954,37 +2977,50 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL + 4, y + 24); });
         y += 40;
       }
-      if (list) { var ly = y; dayBand(tb.rows.map(function (r) { ly += r.h; return { d: r.d, x: PAD, y: ly - r.h, w: 112, h: r.h }; })); }
+      if (list) { var ly = y; dayBand(tb.rows.map(function (r) { var h = r.h * grow; ly += h; return { d: r.d, x: PAD, y: ly - h, w: 112, h: h }; })); }
       tb.rows.forEach(function (r, ri) {
         if (ri) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
-        put(r.head, PAD + (list ? 12 : 0), y + 10);
-        r.cells.forEach(function (c, i) { put(c, PAD + HEAD + i * COL + 4, y + 10); });
-        y += r.h;
+        var h = r.h * grow, ty = y + (h - r.text) / 2;
+        put(r.head, PAD + (list ? 12 : 0), ty);
+        r.cells.forEach(function (c, i) { put(c.ls, PAD + HEAD + i * COL + 4, ty); put(c.side, PAD + HEAD + i * COL + 4 + NOTE, ty); });
+        y += h;
       });
       y += 24;
     });
     return cv;
+    });
   }
   // Made without waiting, since sharing has to start straight from the tap.
-  function allImage() {
-    var ps = allPicked(), url = drawAll(ps).toDataURL("image/png"), bin = atob(url.split(",")[1]), b = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-    var who = ps.length > 3 ? ps.length + " personer" : ps.map(function (p) { return p.name; }).join(" ");
-    return new File([b], "Schema " + who.replace(/[^\wÅÄÖåäöÉé -]/g, "").trim() + ".png", { type: "image/png" });
+  function allImages() {
+    var ps = allPicked(), who = ps.length > 3 ? ps.length + " personer" : ps.map(function (p) { return p.name; }).join(" ");
+    return drawAll(ps).map(function (cv, i, all) {
+      var bin = atob(cv.toDataURL("image/png").split(",")[1]), b = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) b[j] = bin.charCodeAt(j);
+      cv.width = cv.height = 0;
+      return new File([b], "Schema " + who.replace(/[^\wÅÄÖåäöÉé -]/g, "").trim() + (all.length > 1 ? " sida " + (i + 1) : "") + ".png", { type: "image/png" });
+    });
   }
   function exportAll(share) {
-    var f, say = function (ok, text) { if (state.all) { state.all.msg = { ok: ok, text: text }; render(); } };
-    try { f = allImage(); } catch (e) { say(false, "Bilden kunde inte skapas. Prova med färre personer."); return; }
-    if (share) { navigator.share({ files: [f] }).then(null, function (e) { if (!e || e.name !== "AbortError") say(false, "Bilden kunde inte delas. Spara den i stället."); }); return; }
+    var fs, many, say = function (ok, text) { if (state.all) { state.all.msg = { ok: ok, text: text }; render(); } };
+    try { fs = allImages(); } catch (e) { say(false, "Bilden kunde inte skapas. Prova med färre personer."); return; }
+    many = fs.length > 1;
+    if (share) { navigator.share({ files: fs }).then(null, function (e) { if (!e || e.name !== "AbortError") say(false, many ? "Bilderna kunde inte delas. Spara dem i stället." : "Bilden kunde inte delas. Spara den i stället."); }); return; }
     if (window.claude && window.claude.use) {
-      window.claude.use("downloads").then(function (dl) { if (!dl) throw 0; return dl.save({ filename: f.name, data: f }); })
-        .then(function () { say(true, "Bilden är sparad."); }, function (e) { if (!e || e.code !== "declined") say(false, "Bilden kunde inte sparas här."); });
+      window.claude.use("downloads").then(function (dl) {
+        if (!dl) throw 0;
+        return fs.reduce(function (p, f) { return p.then(function () { return dl.save({ filename: f.name, data: f }); }); }, Promise.resolve());
+      }).then(function () { say(true, many ? fs.length + " bilder är sparade." : "Bilden är sparad."); }, function (e) { if (!e || e.code !== "declined") say(false, many ? "Bilderna kunde inte sparas här." : "Bilden kunde inte sparas här."); });
       return;
     }
-    var u = URL.createObjectURL(f), l = document.createElement("a");
-    l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove();
-    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
-    say(true, "Bilden finns bland dina hämtade filer.");
+    // Browsers drop downloads that start at the same moment.
+    fs.forEach(function (f, i) {
+      setTimeout(function () {
+        var u = URL.createObjectURL(f), l = document.createElement("a");
+        l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      }, i * 400);
+    });
+    say(true, many ? fs.length + " bilder finns bland dina hämtade filer." : "Bilden finns bland dina hämtade filer.");
   }
 
   // ---------- Change editor (bottom sheet) ----------
