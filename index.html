@@ -807,7 +807,6 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-who button { flex: none; height: 44px; }
 .all-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
 .all-t caption { text-align: left; font-weight: 700; font-size: var(--fs-md); padding: 6px 0 4px; }
-.all-t caption.dept { font-size: var(--fs-lg); padding-bottom: 6px; } .all-t ~ .all-t caption.dept { padding-top: 22px; }
 .all-t caption small { margin-left: 6px; }
 .all-t th, .all-t td { text-align: left; vertical-align: top; padding: 7px 4px 7px 0; overflow-wrap: anywhere; line-height: 1.3; }
 .all-t thead > tr > * { padding-block: 4px; font-weight: 600; color: var(--muted); }
@@ -830,6 +829,13 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t th:nth-child(2) .wd { border-radius: 9px 0 0 0; } .all-t th:last-child .wd { border-radius: 0 9px 0 0; margin-right: 0; }
 .all-sheet .wd0 { background: #acc7b4; } .all-sheet .wd1 { background: #9fc6e0; } .all-sheet .wd2 { background: #ffffff; } .all-sheet .wd3 { background: #c9a27e; } .all-sheet .wd4 { background: #f3c74f; } .all-sheet .wd5 { background: #c9b6e4; } .all-sheet .wd6 { background: #f2a48a; } .all-t .wd2 { box-shadow: inset 0 1px 0 #b5a9bb, inset 0 -1px 0 #b5a9bb; } .all-l .wd2 { box-shadow: inset 1px 0 0 #b5a9bb, inset -1px 0 0 #b5a9bb; }
 .all-t thead th { padding-right: 0; padding-bottom: 0; }
+/* The department as a column of its own above the names. */
+.all-sheet { --cc: 187 170 196; }
+.all-t.cor thead th:first-child { width: 24%; } .all-t.cor.many thead th:first-child { width: 21%; }
+.all-t.cor th:first-child .wd { margin: 0 5px 0 0; background: #d8cddd; border-radius: 9px 0 0 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .all-t.cor.many th:first-child .wd { font-size: var(--fs-xs); padding-block: 6px; }
+.all-t.cor th:nth-child(2) .wd { border-radius: 0; }
+.all-t.cor tbody th { padding-left: 5px; background: linear-gradient(rgb(var(--cc) / var(--ta)), rgb(var(--cc) / var(--ta))) 0 0 / calc(100% - 5px) 100% no-repeat; }
+.all-sheet .pgroup { gap: 0; } .all-sheet .pgroup .group-label { margin: 0; } .all-sheet .pgroup:first-child { margin-top: 4px; }
 /* The whole column in a lighter shade of its day. The current week is a little stronger. */
 .all-sheet { --ta: 0.26; --tn: 0.6; }
 :root[data-theme="dark"] .all-sheet { --ta: 0.15; --tn: 0.34; }
@@ -2772,12 +2778,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function allLabel() { return DATA.weeks > 1 ? "Visa alla " + DATA.weeks + " veckor" : "Visa veckan som bild"; }
   function allBtn(p) { return p.guest ? "" : '<button class="btn all-open" data-act="allopen" data-name="' + esc(p.name) + '">' + allLabel() + "</button>"; }
   // In the order of the schedule file, one department at a time.
-  function allPicked() {
-    var names = state.all.names;
+  function schedOrder() {
     return DATA.people.map(function (p, i) { var d = deptOf(p); return { p: p, i: i, d: d == null ? 999 : d }; })
-      .filter(function (x) { return names.indexOf(x.p.name) >= 0; })
       .sort(function (x, y) { return x.d - y.d || x.i - y.i; }).map(function (x) { return x.p; });
   }
+  function allPicked() { return schedOrder().filter(function (p) { return state.all.names.indexOf(p.name) >= 0; }); }
   function allDays() { return hasWeekend() ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4]; }
   // One day in the usual schedule: the times, and what stands below them.
   function allCell(p, w, d) {
@@ -2835,7 +2840,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // The tables to show: { title, now, cols: [{ name, short, now }], rows: [{ head, now, cells }] }.
   // whole: every column in one table (the picture); otherwise the split days get a table of their own.
-  // People from several departments get tables of their own, with the department as heading.
+  // People from several departments get tables of their own. The department stands in the corner, above the names.
   function allGroups(ps) {
     var gs = [], dl = allDepts();
     ps.forEach(function (p) {
@@ -2844,7 +2849,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (!g || g.i !== i) gs.push(g = { i: i, name: i < 0 ? "Utan avdelning" : dl[i].name, ps: [] });
       g.ps.push(p);
     });
-    return gs.length > 1 ? gs : [{ ps: ps }];
+    return gs.length > 1 || gs[0].i >= 0 ? gs : [{ ps: ps }];
   }
   function allTables(ps, whole) {
     var groups = allGroups(ps), cols = allCols(ps), cw = DATA.weeks > 1 ? rotWeek(today()) : -1, out = [], w;
@@ -2857,8 +2862,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         allDays().forEach(function (d) { add(cols.filter(function (c) { return c.d === d && c.w != null; })); });
       }
       groups.forEach(function (g) {
-        parts.forEach(function (cs, k) {
-          out.push({ title: k ? "" : g.name, dept: !!g.name && !k, cols: cs, rows: g.ps.map(function (p) { var i = ps.indexOf(p); return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) });
+        parts.forEach(function (cs) {
+          out.push({ corner: g.name, cols: cs, rows: g.ps.map(function (p) { var i = ps.indexOf(p); return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) });
         });
       });
       return out;
@@ -2869,7 +2874,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     groups.forEach(function (g) {
       for (w = 0; w < DATA.weeks; w++) {
         if (ps.length === 1) out[0].rows.push(row(ps[0], w, "Vecka " + (w + 1), w === cw));
-        else out.push({ title: (g.name ? g.name + ", vecka " : "Vecka ") + (w + 1), dept: !!g.name && !w, now: w === cw, cols: dc, rows: g.ps.map(function (p) { return row(p, w, p.name); }) });
+        else out.push({ corner: g.name, title: "Vecka " + (w + 1), now: w === cw, cols: dc, rows: g.ps.map(function (p) { return row(p, w, p.name); }) });
       }
     });
     return out;
@@ -2885,17 +2890,19 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           return ns.length ? '<button class="chip" data-act="alldept" data-i="' + i + '" aria-pressed="' + ns.every(function (n) { return a.names.indexOf(n) >= 0; }) + '">' + esc(d.name) + "</button>" : "";
         }).join("") + "</div>" : "") +
         '<input id="all-q" class="search" type="search" placeholder="Sök namn" value="' + esc(a.q || "") + '" autocomplete="off" aria-label="Sök namn">' +
-        '<ul class="check-list" id="all-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
+        '<div id="all-list">' + allGroups(schedOrder()).map(function (g) {
+          return '<section class="pgroup">' + (g.name ? '<h4 class="group-label">' + esc(g.name) + "</h4>" : "") + '<ul class="check-list">' + g.ps.map(function (x) {
           return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="alltoggle" data-name="' + esc(x.name) + '" aria-pressed="' + (a.names.indexOf(x.name) >= 0) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
-        }).join("") + '</ul><p class="hint" id="all-none" hidden>Inget namn matchar.</p></div></div>';
+          }).join("") + "</ul></section>";
+        }).join("") + '</div><p class="hint" id="all-none" hidden>Inget namn matchar.</p></div></div>';
     }
     body = allTables(ps).map(function (tb) {
       if (tb.list) return '<table class="all-l"><tbody>' + tb.rows.map(function (r) {
         var c = r.cells[0];
         return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row" class="wd' + r.d + '">' + r.head + (r.now ? "<small>den här veckan</small>" : "") + '</th><td class="wt wt' + r.d + " " + c.kind + '">' + (c.times.length ? "<b>" + esc(allText(c)) + "</b>" : esc(c.text)) + allNotes(c) + "</td></tr>";
       }).join("") + "</tbody></table>";
-      return '<table class="all-t">' + (tb.title ? "<caption" + (tb.dept ? ' class="dept"' : "") + ">" + esc(tb.title) + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
-        "<thead><tr><td></td>" + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '"><span class="wd wd' + c.d + '">' + c.short + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
+      return '<table class="all-t' + (tb.corner ? " cor" : "") + (tb.cols.length > 5 ? " many" : "") + '">' + (tb.title ? "<caption>" + tb.title + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
+        "<thead><tr>" + (tb.corner ? '<th scope="col"><span class="wd">' + esc(tb.corner) + "</span></th>" : "<td></td>") + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '"><span class="wd wd' + c.d + '">' + c.short + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
         tb.rows.map(function (r) {
           return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (r.now ? "<small>nu</small>" : "") + "</th>" + r.cells.map(function (c, i) {
             return '<td class="wt wt' + tb.cols[i].d + " " + c.kind + (tb.cols[i].now ? " now" : "") + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + allNotes(c) + "</td>";
@@ -2908,7 +2915,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       (a.msg ? '<div class="msg ' + (a.msg.ok ? "ok" : "err") + '" role="status">' + esc(a.msg.text) + "</div>" : "") +
       '<div class="all-foot">' + (canShareImage() ? '<button class="btn primary" data-act="allshare">Dela bild</button>' : "") + '<button class="btn' + (canShareImage() ? "" : " primary") + '" data-act="allsave">Spara bild</button></div></div></div>';
   }
-  var DAY_TINT = ["#acc7b4", "#9fc6e0", "#ffffff", "#c9a27e", "#f3c74f", "#c9b6e4", "#f2a48a"];
+  // Monday to Sunday, and last the column with the names.
+  var DAY_TINT = ["#acc7b4", "#9fc6e0", "#ffffff", "#c9a27e", "#f3c74f", "#c9b6e4", "#f2a48a", "#d8cddd"];
   var shareImg = null;
   function canShareImage() {
     if (shareImg == null) { try { shareImg = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "a.png", { type: "image/png" })] })); } catch (e) { shareImg = false; } }
@@ -2937,7 +2945,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function drawAll(ps) {
     var src = allTables(ps, true), list = !!src[0].list, one = ps.length === 1, g = document.createElement("canvas").getContext("2d");
     var BODY = '"IBM Plex Sans", system-ui, sans-serif', FUN = '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif';
-    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, NOTE = 170, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "700 20px " + BODY };
+    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, NOTE = 170, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "700 18px " + BODY };
     function wrapText(t, font, w) {
       g.font = font;
       var lines = [], cur = "";
@@ -2957,7 +2965,9 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.font = F.head;
     var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
     HEAD = list ? 130 : Math.ceil(HEAD);
-    var n = src[0].rows[0].cells.length, W, H, grouped = allGroups(ps).length > 1, title = grouped ? "" : allTitle(ps), TITLE = grouped ? 46 : 40;
+    var n = src[0].rows[0].cells.length, W, H, title = one ? allTitle(ps) : "", TITLE = 40, corner = !list && src.some(function (tb) { return tb.corner; });
+    // The column of names is as wide as the longest name or department.
+    if (corner) { g.font = F.day; HEAD = Math.ceil(Math.min(260, Math.max.apply(null, [HEAD + 10].concat(src.map(function (tb) { return g.measureText(tb.corner).width + 30; }))))); }
     function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
     function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
     // The picture writes v2 for vecka 2, so an APT note fits on one or two lines.
@@ -2978,14 +2988,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           cells.forEach(function (c) { high = Math.max(high, sum(c.ls, "h"), sum(c.side, "h")); });
           return { d: r.d, head: hl, cells: cells, text: high, h: high + 20 };
         });
-        var over = (tb.title ? TITLE : 0) + (tb.cols ? 46 : 0), all = over + sum(rows, "h"), part = null;
+        var over = (tb.title ? TITLE : 0) + (tb.cols ? 42 : 0), all = over + sum(rows, "h"), part = null;
         // A table that fits on a page of its own is not split.
         if (used && used + 24 + all > room && all <= room) { pages.push([]); used = 0; }
         rows.forEach(function (r) {
           if (!part || used + r.h > room && part.rows.length) {
             if (part || used && used + 24 + over + r.h > room) { pages.push([]); used = 0; }
             used += (used ? 24 : 0) + over;
-            part = { title: tb.title, cols: tb.cols, rows: [] }; pages[pages.length - 1].push(part);
+            part = { corner: tb.corner, title: tb.title, cols: tb.cols, rows: [] }; pages[pages.length - 1].push(part);
           }
           part.rows.push(r); used += r.h;
         });
@@ -3003,7 +3013,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
     // What is left of the page makes the rows taller, within reason.
     var titleLines = title ? wrapText(title, "800 38px " + FUN, W - PAD * 2) : [], body = 0, rowsH = 0;
-    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? TITLE : 0) + (tb.cols ? 46 : 0) + rh; });
+    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? TITLE : 0) + (tb.cols ? 42 : 0) + rh; });
     var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - (titleLines.length ? titleLines.length * 44 + 14 : 0) - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     // Below (or beside) each day its colour goes on in a lighter shade, to the end of the table.
@@ -3028,20 +3038,21 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (titleLines.length) y += 14;
     if (pages.length > 1) { g.font = "500 14px " + BODY; g.fillStyle = SOFT; g.textAlign = "right"; g.fillText("Sida " + (pi + 1) + " av " + pages.length, W - PAD, H - 12); g.textAlign = "left"; }
     tables.forEach(function (tb) {
-      if (tb.title) { g.font = "800 " + (grouped ? 30 : 22) + "px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + TITLE - 16); y += TITLE; }
+      if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + TITLE - 16); y += TITLE; }
       if (tb.cols) {
-        dayBand(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 42 }; }), 4 + sum(tb.rows, "h") * grow);
+        dayBand((corner ? [{ d: 7, x: PAD, y: y, w: HEAD - 6, h: 38 }] : []).concat(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 38 }; })), 4 + sum(tb.rows, "h") * grow);
         g.font = F.day; g.fillStyle = INK; g.textAlign = "center";
-        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL - 6 + (COL + (i === tb.cols.length - 1 ? 6 : 0)) / 2, y + 28); });
+        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL - 6 + (COL + (i === tb.cols.length - 1 ? 6 : 0)) / 2, y + 25); });
+        if (corner) g.fillText(tb.corner, PAD + (HEAD - 6) / 2, y + 25, HEAD - 22);
         g.textAlign = "left";
-        y += 46;
+        y += 42;
       }
       if (list) { var ly = y; dayBand(tb.rows.map(function (r) { var h = r.h * grow; ly += h; return { d: r.d, x: PAD, y: ly - h, w: 112, h: h }; }), W - PAD * 2 - 112); }
       tb.rows.forEach(function (r, ri) {
         if (ri) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
         var h = r.h * grow, ty = y + (h - r.text) / 2;
         if (list) g.textAlign = "center";
-        put(r.head, PAD + (list ? 56 : 0), ty);
+        put(r.head, PAD + (list ? 56 : corner ? 10 : 0), ty);
         g.textAlign = "left";
         r.cells.forEach(function (c, i) { put(c.ls, PAD + HEAD + i * COL + 4, ty); put(c.side, PAD + HEAD + i * COL + 4 + NOTE, ty); });
         y += h;
