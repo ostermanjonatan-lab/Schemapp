@@ -807,6 +807,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-who button { flex: none; height: 44px; }
 .all-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
 .all-t caption { text-align: left; font-weight: 700; font-size: var(--fs-md); padding: 6px 0 4px; }
+.all-t caption.dept { font-size: var(--fs-lg); padding-bottom: 6px; } .all-t ~ .all-t caption.dept { padding-top: 22px; }
 .all-t caption small { margin-left: 6px; }
 .all-t th, .all-t td { text-align: left; vertical-align: top; padding: 7px 4px 7px 0; overflow-wrap: anywhere; line-height: 1.3; }
 .all-t thead > tr > * { padding-block: 4px; font-weight: 600; color: var(--muted); }
@@ -2834,8 +2835,19 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // The tables to show: { title, now, cols: [{ name, short, now }], rows: [{ head, now, cells }] }.
   // whole: every column in one table (the picture); otherwise the split days get a table of their own.
+  // People from several departments get tables of their own, with the department as heading.
+  function allGroups(ps) {
+    var gs = [], dl = allDepts();
+    ps.forEach(function (p) {
+      var i = deptOf(p), g = gs[gs.length - 1];
+      if (i == null || !dl[i]) i = -1;
+      if (!g || g.i !== i) gs.push(g = { i: i, name: i < 0 ? "Utan avdelning" : dl[i].name, ps: [] });
+      g.ps.push(p);
+    });
+    return gs.length > 1 ? gs : [{ ps: ps }];
+  }
   function allTables(ps, whole) {
-    var cols = allCols(ps), cw = DATA.weeks > 1 ? rotWeek(today()) : -1, out = [], w;
+    var groups = allGroups(ps), cols = allCols(ps), cw = DATA.weeks > 1 ? rotWeek(today()) : -1, out = [], w;
     if (cols && ps.length === 1) return [{ list: true, rows: cols.map(function (c) { return { head: c.name, d: c.d, now: c.now, cells: [c.cells[0]] }; }) }];
     if (cols) {
       var parts = [], add = function (list) { for (var i = 0; i < list.length; i += 5) parts.push(list.slice(i, i + 5)); };
@@ -2844,15 +2856,22 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         add(cols.filter(function (c) { return c.w == null; }));
         allDays().forEach(function (d) { add(cols.filter(function (c) { return c.d === d && c.w != null; })); });
       }
-      return parts.map(function (cs) { return { cols: cs, rows: ps.map(function (p, i) { return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) }; });
+      groups.forEach(function (g) {
+        parts.forEach(function (cs, k) {
+          out.push({ title: k ? "" : g.name, dept: !!g.name && !k, cols: cs, rows: g.ps.map(function (p) { var i = ps.indexOf(p); return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) });
+        });
+      });
+      return out;
     }
     var days = allDays(), dc = days.map(function (d) { return { d: d, name: DAYS[d], short: DAYS_SHORT[d] }; });
     var row = function (p, w, head, now) { return { head: head, now: now, cells: days.map(function (d) { return allCell(p, w, d); }) }; };
     if (ps.length === 1) out.push({ cols: dc, rows: [] });
-    for (w = 0; w < DATA.weeks; w++) {
-      if (ps.length === 1) out[0].rows.push(row(ps[0], w, "Vecka " + (w + 1), w === cw));
-      else out.push({ title: "Vecka " + (w + 1), now: w === cw, cols: dc, rows: ps.map(function (p) { return row(p, w, p.name); }) });
-    }
+    groups.forEach(function (g) {
+      for (w = 0; w < DATA.weeks; w++) {
+        if (ps.length === 1) out[0].rows.push(row(ps[0], w, "Vecka " + (w + 1), w === cw));
+        else out.push({ title: (g.name ? g.name + ", vecka " : "Vecka ") + (w + 1), dept: !!g.name && !w, now: w === cw, cols: dc, rows: g.ps.map(function (p) { return row(p, w, p.name); }) });
+      }
+    });
     return out;
   }
   function allNotes(c) { return c.notes.map(function (n) { return "<small>" + esc(n).replace(/(^|[^\d:.])(\d{1,2}–\d{1,2})(?![\d:.])/g, '$1<span class="nb">$2</span>') + "</small>"; }).join(""); }
@@ -2875,7 +2894,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         var c = r.cells[0];
         return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row" class="wd' + r.d + '">' + r.head + (r.now ? "<small>den här veckan</small>" : "") + '</th><td class="wt wt' + r.d + " " + c.kind + '">' + (c.times.length ? "<b>" + esc(allText(c)) + "</b>" : esc(c.text)) + allNotes(c) + "</td></tr>";
       }).join("") + "</tbody></table>";
-      return '<table class="all-t">' + (tb.title ? "<caption>" + tb.title + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
+      return '<table class="all-t">' + (tb.title ? "<caption" + (tb.dept ? ' class="dept"' : "") + ">" + esc(tb.title) + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
         "<thead><tr><td></td>" + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '"><span class="wd wd' + c.d + '">' + c.short + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
         tb.rows.map(function (r) {
           return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (r.now ? "<small>nu</small>" : "") + "</th>" + r.cells.map(function (c, i) {
@@ -2938,7 +2957,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.font = F.head;
     var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
     HEAD = list ? 130 : Math.ceil(HEAD);
-    var n = src[0].rows[0].cells.length, W, H, title = allTitle(ps);
+    var n = src[0].rows[0].cells.length, W, H, grouped = allGroups(ps).length > 1, title = grouped ? "" : allTitle(ps), TITLE = grouped ? 46 : 40;
     function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
     function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
     // The picture writes v2 for vecka 2, so an APT note fits on one or two lines.
@@ -2959,7 +2978,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           cells.forEach(function (c) { high = Math.max(high, sum(c.ls, "h"), sum(c.side, "h")); });
           return { d: r.d, head: hl, cells: cells, text: high, h: high + 20 };
         });
-        var over = (tb.title ? 40 : 0) + (tb.cols ? 46 : 0), all = over + sum(rows, "h"), part = null;
+        var over = (tb.title ? TITLE : 0) + (tb.cols ? 46 : 0), all = over + sum(rows, "h"), part = null;
         // A table that fits on a page of its own is not split.
         if (used && used + 24 + all > room && all <= room) { pages.push([]); used = 0; }
         rows.forEach(function (r) {
@@ -2974,8 +2993,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       return pages;
     }
     // The page is drawn as large as it can be; the text gets smaller to fit more, but not smaller than can be read.
-    var w0 = list ? 760 : PAD * 2 + HEAD + 132 * n, wMax = Math.max(w0, 1750), pages, w = w0;
-    for (;; w = Math.min(wMax, w * 1.04)) { pages = pagesFor(w); if (pages.length === 1 || w >= wMax) break; }
+    var w0 = list ? 760 : PAD * 2 + HEAD + 132 * n, wMax = Math.max(w0, 1750), pages, w = w0, least = pagesFor(wMax).length;
+    for (;; w = Math.min(wMax, w * 1.04)) { pages = pagesFor(w); if (pages.length <= least || w >= wMax) break; }
     return pages.map(function (tables, pi) {
     var cv = document.createElement("canvas"), y = PAD;
     cv.width = 2480; cv.height = Math.round(2480 / A4);
@@ -2984,7 +3003,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
     // What is left of the page makes the rows taller, within reason.
     var titleLines = title ? wrapText(title, "800 38px " + FUN, W - PAD * 2) : [], body = 0, rowsH = 0;
-    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? 40 : 0) + (tb.cols ? 46 : 0) + rh; });
+    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? TITLE : 0) + (tb.cols ? 46 : 0) + rh; });
     var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - (titleLines.length ? titleLines.length * 44 + 14 : 0) - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     // Below (or beside) each day its colour goes on in a lighter shade, to the end of the table.
@@ -3009,7 +3028,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (titleLines.length) y += 14;
     if (pages.length > 1) { g.font = "500 14px " + BODY; g.fillStyle = SOFT; g.textAlign = "right"; g.fillText("Sida " + (pi + 1) + " av " + pages.length, W - PAD, H - 12); g.textAlign = "left"; }
     tables.forEach(function (tb) {
-      if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
+      if (tb.title) { g.font = "800 " + (grouped ? 30 : 22) + "px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + TITLE - 16); y += TITLE; }
       if (tb.cols) {
         dayBand(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 42 }; }), 4 + sum(tb.rows, "h") * grow);
         g.font = F.day; g.fillStyle = INK; g.textAlign = "center";
