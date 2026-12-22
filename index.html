@@ -2910,6 +2910,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var sub = (one ? "Schema, " : "") + (DATA.weeks === 1 ? "1 vecka" : DATA.weeks + " veckor") + ". Bilden är från " + shortDate(today()).replace("\u00a0", " ") + " " + today().getFullYear() + ".";
     function sum(list, k) { return list.reduce(function (t, x) { return t + x[k]; }, 0); }
     function lines(t, f, c, h, w) { return wrapText(t, f, w).map(function (x) { return { t: x, f: f, c: c, h: h }; }); }
+    // The picture writes v2 for vecka 2, so an APT note fits on one or two lines.
+    function brief(x) { return x.replace(/vecka\u00a0/g, "v").replace(/Vecka\u00a0/g, "V"); }
     // The rows measured for a page of width w, and shared out on pages of height w / A4.
     function pagesFor(w) {
       W = w; H = w / A4; COL = (W - PAD * 2 - HEAD) / n;
@@ -2919,7 +2921,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
           var cells = r.cells.map(function (c) {
             var ls = c.times.map(function (t) { return { t: t[0] + "–" + t[1], f: F.time, c: INK, h: 24 }; }), ns = [];
             if (!c.times.length) ls = lines(c.text, F.off, SOFT, 24, list ? NOTE - 16 : COL - 16);
-            c.notes.forEach(function (x) { ns = ns.concat(lines(x, F.note, SOFT, list ? 24 : 19, list ? COL - NOTE - 8 : COL - 16)); });
+            c.notes.forEach(function (x) { ns = ns.concat(lines(brief(x), F.note, SOFT, list ? 24 : 19, list ? COL - NOTE - 8 : COL - 16)); });
             return list ? { ls: ls, side: ns } : { ls: ls.concat(ns), side: [] };
           });
           var hl = lines(r.head, F.head, INK, 24, HEAD - 20), high = sum(hl, "h");
