@@ -818,13 +818,13 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t caption small { display: inline; } .all-t .nb { white-space: nowrap; }
 .all-t td.off, .all-t td.note { color: var(--muted); }
 .all-l { width: 100%; border-collapse: separate; border-spacing: 0; }
-.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0 8px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 600; color: #331b3f; }
+.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0 8px 14px; line-height: 1.35; } .all-l th { width: 116px; padding-left: 10px; font-weight: 700; font-size: 1.0625rem; color: #331b3f; }
 .all-l tr + tr th { border-top: 1px solid rgba(51, 27, 63, 0.16); } .all-l tr + tr td { border-top: 1px solid var(--line); }
 .all-l tr:first-child th { border-radius: 10px 0 0 0; } .all-l tr:first-child td { border-radius: 0 10px 0 0; } .all-l tr:last-child th { border-radius: 0 0 0 10px; } .all-l tr:last-child td { border-radius: 0 0 10px 0; }
 .all-l b { font-weight: 700; font-variant-numeric: tabular-nums; } .all-l td.off, .all-l td.note { color: var(--muted); }
 .all-l small { display: block; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); } .all-l th small { font-size: var(--fs-xs); color: inherit; }
 /* The preschool's weekday colours. */
-.all-t .wd { display: block; margin: 0 5px 0 -5px; padding: 5px 0 5px 5px; white-space: nowrap; color: #331b3f; font-weight: 600; }
+.all-t .wd { display: block; margin: 0 5px 0 -5px; padding: 5px 0 5px 5px; white-space: nowrap; color: #331b3f; font-weight: 700; font-size: 1rem; line-height: 1.35; }
 .all-t th:nth-child(2) .wd { border-radius: 9px 0 0 0; } .all-t th:last-child .wd { border-radius: 0 9px 0 0; margin-right: 0; }
 .all-sheet .wd0 { background: #acc7b4; } .all-sheet .wd1 { background: #9fc6e0; } .all-sheet .wd2 { background: #ffffff; } .all-sheet .wd3 { background: #c9a27e; } .all-sheet .wd4 { background: #f3c74f; } .all-sheet .wd5 { background: #c9b6e4; } .all-sheet .wd6 { background: #f2a48a; } .all-t .wd2 { box-shadow: inset 0 1px 0 #b5a9bb, inset 0 -1px 0 #b5a9bb; } .all-l .wd2 { box-shadow: inset 1px 0 0 #b5a9bb, inset -1px 0 0 #b5a9bb; }
 .all-t thead th { padding-right: 0; padding-bottom: 0; }
@@ -2894,7 +2894,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function drawAll(ps) {
     var src = allTables(ps, true), list = !!src[0].list, one = ps.length === 1, g = document.createElement("canvas").getContext("2d");
     var BODY = '"IBM Plex Sans", system-ui, sans-serif', FUN = '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif';
-    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, NOTE = 170, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
+    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, NOTE = 170, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "700 20px " + BODY };
     function wrapText(t, font, w) {
       g.font = font;
       var lines = [], cur = "";
@@ -2932,11 +2932,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
             c.notes.forEach(function (x) { ns = ns.concat(lines(brief(x), F.note, SOFT, list ? 24 : 19, list ? COL - NOTE - 8 : COL - 16)); });
             return list ? { ls: ls, side: ns } : { ls: ls.concat(ns), side: [] };
           });
-          var hl = lines(r.head, F.head, INK, 24, HEAD - 20), high = sum(hl, "h");
+          var hl = lines(r.head, list ? F.day : F.head, INK, 24, HEAD - 20), high = sum(hl, "h");
           cells.forEach(function (c) { high = Math.max(high, sum(c.ls, "h"), sum(c.side, "h")); });
           return { d: r.d, head: hl, cells: cells, text: high, h: high + 20 };
         });
-        var over = (tb.title ? 40 : 0) + (tb.cols ? 40 : 0), all = over + sum(rows, "h"), part = null;
+        var over = (tb.title ? 40 : 0) + (tb.cols ? 46 : 0), all = over + sum(rows, "h"), part = null;
         // A table that fits on a page of its own is not split.
         if (used && used + 24 + all > room && all <= room) { pages.push([]); used = 0; }
         rows.forEach(function (r) {
@@ -2961,7 +2961,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + 1);
     // What is left of the page makes the rows taller, within reason.
     var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2), body = 0, rowsH = 0;
-    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? 40 : 0) + (tb.cols ? 40 : 0) + rh; });
+    tables.forEach(function (tb, i) { var rh = sum(tb.rows, "h"); rowsH += rh; body += (i ? 24 : 0) + (tb.title ? 40 : 0) + (tb.cols ? 46 : 0) + rh; });
     var grow = 1 + Math.max(0, Math.min(list ? 1 : 0.6, (H - PAD * 2 - titleLines.length * 44 - 46 - body) / rowsH));
     // The days as one band, rounded only at its ends. boxes: [{ d, x, y, w, h }].
     // Below (or beside) each day its colour goes on in a lighter shade, to the end of the table.
@@ -2987,10 +2987,10 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     tables.forEach(function (tb) {
       if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
       if (tb.cols) {
-        dayBand(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 36 }; }), 4 + sum(tb.rows, "h") * grow);
+        dayBand(tb.cols.map(function (c, i) { return { d: c.d, x: PAD + HEAD + i * COL - 6, y: y, w: COL + (i === tb.cols.length - 1 ? 6 : 0), h: 42 }; }), 4 + sum(tb.rows, "h") * grow);
         g.font = F.day; g.fillStyle = INK;
-        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL + 4, y + 24); });
-        y += 40;
+        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL + 4, y + 28); });
+        y += 46;
       }
       if (list) { var ly = y; dayBand(tb.rows.map(function (r) { var h = r.h * grow; ly += h; return { d: r.d, x: PAD, y: ly - h, w: 112, h: h }; }), W - PAD * 2 - 112); }
       tb.rows.forEach(function (r, ri) {
