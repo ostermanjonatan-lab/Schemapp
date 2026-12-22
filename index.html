@@ -817,6 +817,13 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 .all-t small { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); hyphens: auto; }
 .all-t caption small { display: inline; } .all-t .nb { white-space: nowrap; }
 .all-t td.off, .all-t td.note { color: var(--muted); }
+.all-t th.now, .all-t td.now { background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / calc(100% - 10px) 100% no-repeat; box-shadow: -4px 0 0 var(--accent-soft); } .all-t thead th.now { color: var(--ink); }
+.all-l { width: 100%; border-collapse: collapse; }
+.all-l th, .all-l td { text-align: left; vertical-align: baseline; padding: 8px 0; line-height: 1.35; } .all-l th { width: 42%; font-weight: 500; }
+.all-l tr { border-top: 1px solid var(--line); } .all-l tr:first-child { border-top: 0; }
+.all-l b { font-weight: 700; font-variant-numeric: tabular-nums; } .all-l td.off, .all-l td.note { color: var(--muted); }
+.all-l small { display: block; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+.all-l tr.now { background: var(--accent-soft); } .all-l tr.now th { box-shadow: -8px 0 0 var(--accent-soft); } .all-l tr.now td { box-shadow: 8px 0 0 var(--accent-soft); }
 .all-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 4px; background: var(--surface); }
 .all-foot .btn { flex: 1; }
 .glass-sheet .sheet-in { position: relative; }
@@ -2761,17 +2768,79 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (p.extras && p.extras[i]) notes.push(dashes(p.extras[i]));
     return { kind: sh.kind, times: sh.kind === "work" ? sh.ranges.map(function (r) { return [hhmm(r.s), hhmm(r.e)]; }) : [], text: sh.kind === "note" ? sh.label : sh.kind === "off" ? "Ledig" : "", notes: notes };
   }
-  // One table per week with a row per person, or a single table with a row per week.
-  function allTables(ps) {
-    var out = [], w;
-    if (ps.length === 1) {
-      out.push({ week: null, rows: [] });
-      for (w = 0; w < DATA.weeks; w++) out[0].rows.push({ head: "Vecka " + (w + 1), w: w, p: ps[0] });
-    } else for (w = 0; w < DATA.weeks; w++) out.push({ week: w, rows: ps.map(function (p) { return { head: p.name, w: w, p: p }; }) });
+  function allText(c) { return c.times.length ? c.times.map(function (t) { return t[0] + "–" + t[1]; }).join(", ") : c.text; }
+  // A staff meeting (APT): most of the staff end late at the same time that week.
+  var aptMemo = {}, aptFor = null;
+  function aptEnd(w, d) {
+    if (aptFor !== DATA) { aptMemo = {}; aptFor = DATA; }
+    var k = w * 7 + d;
+    if (aptMemo[k] === undefined) {
+      var ends = DATA.people.map(function (p) { return parseShift(p.shifts[k]); }).filter(function (x) { return x.kind === "work"; }).map(function (x) { return x.ranges[x.ranges.length - 1].e; });
+      var hi = Math.max.apply(null, ends.concat([0]));
+      aptMemo[k] = ends.filter(function (e) { return e === hi; }).length >= Math.max(5, ends.length / 2) ? hi : 0;
+    }
+    return aptMemo[k];
+  }
+  // One weekday over all weeks: the usual time once, and the weeks that differ as notes below it.
+  // odd is how many weeks differ for another reason than an APT.
+  function allSame(p, d) {
+    var ws = [], n = {}, base = null, w;
+    for (w = 0; w < DATA.weeks; w++) { var c = allCell(p, w, d), k = allText(c); ws.push({ w: w, c: c, k: k, sh: parseShift(p.shifts[w * 7 + d]) }); n[k] = (n[k] || 0) + 1; }
+    function end(x) { return x.sh.kind === "work" ? x.sh.ranges[x.sh.ranges.length - 1].e : 0; }
+    var low = Math.min.apply(null, ws.filter(end).map(end));
+    ws.forEach(function (x) { x.apt = end(x) > low && end(x) === aptEnd(x.w, d); });
+    ws.filter(function (x) { return !x.apt; }).forEach(function (x) { if (!base || n[x.k] > n[base.k]) base = x; });
+    var notes = {}, order = [], odd = 0;
+    function add(t, w) { if (!notes[t]) { notes[t] = []; order.push(t); } notes[t].push(w + 1); }
+    ws.forEach(function (x) {
+      if (x.k !== base.k) { if (!x.apt) odd++; add((x.apt && !/\bapt\b/i.test(x.c.notes.join(" ")) ? "APT" : "") + "|" + x.k, x.w); }
+      x.c.notes.forEach(function (t) { add(t, x.w); });
+    });
+    return { odd: odd, varies: ws.some(function (x) { return x.k !== base.k; }), cell: { kind: base.c.kind, times: base.c.times, text: base.c.text, notes: order.map(function (t) {
+      var v = notes[t], wk = "vecka\u00a0" + (v.length > 1 ? v.slice(0, -1).join(", ") + " och " : "") + v[v.length - 1], i = t.indexOf("|");
+      if (i < 0) return v.length === DATA.weeks ? t : t + ", " + wk;
+      return (i ? t.slice(0, i) + " " + wk : "Vecka" + wk.slice(5)) + ": " + t.slice(i + 1);
+    }) } };
+  }
+  // Days that look the same every week get one column. Friday gets one per week as soon as it varies,
+  // other days when someone has two or more weeks that differ. Null when most of the week varies.
+  function allCols(ps) {
+    var cols = [], split = 0, cw = rotWeek(today());
+    allDays().forEach(function (d) {
+      var sm = ps.map(function (p) { return allSame(p, d); });
+      if (DATA.weeks > 1 && sm.some(function (x) { return d === 4 ? x.varies : x.odd > 1; })) {
+        split++;
+        for (var w = 0; w < DATA.weeks; w++) cols.push({ d: d, w: w, name: DAYS[d] + " " + (w + 1), short: DAYS_SHORT[d] + " " + (w + 1), now: w === cw, cells: ps.map(function (p) { return allCell(p, w, d); }) });
+      } else cols.push({ d: d, w: null, name: DAYS[d], short: DAYS_SHORT[d], cells: sm.map(function (x) { return x.cell; }) });
+    });
+    return split > 2 ? null : cols;
+  }
+  // The tables to show: { title, now, cols: [{ name, short, now }], rows: [{ head, now, cells }] }.
+  // whole: every column in one table (the picture); otherwise the split days get a table of their own.
+  function allTables(ps, whole) {
+    var cols = allCols(ps), cw = DATA.weeks > 1 ? rotWeek(today()) : -1, out = [], w;
+    if (cols && ps.length === 1) return [{ list: true, rows: cols.map(function (c) { return { head: c.name, now: c.now, cells: [c.cells[0]] }; }) }];
+    if (cols) {
+      var parts = [], add = function (list) { for (var i = 0; i < list.length; i += 5) parts.push(list.slice(i, i + 5)); };
+      if (whole) parts = [cols];
+      else {
+        add(cols.filter(function (c) { return c.w == null; }));
+        allDays().forEach(function (d) { add(cols.filter(function (c) { return c.d === d && c.w != null; })); });
+      }
+      return parts.map(function (cs) { return { cols: cs, rows: ps.map(function (p, i) { return { head: p.name, cells: cs.map(function (c) { return c.cells[i]; }) }; }) }; });
+    }
+    var days = allDays(), dc = days.map(function (d) { return { name: DAYS[d], short: DAYS_SHORT[d] }; });
+    var row = function (p, w, head, now) { return { head: head, now: now, cells: days.map(function (d) { return allCell(p, w, d); }) }; };
+    if (ps.length === 1) out.push({ cols: dc, rows: [] });
+    for (w = 0; w < DATA.weeks; w++) {
+      if (ps.length === 1) out[0].rows.push(row(ps[0], w, "Vecka " + (w + 1), w === cw));
+      else out.push({ title: "Vecka " + (w + 1), now: w === cw, cols: dc, rows: ps.map(function (p) { return row(p, w, p.name); }) });
+    }
     return out;
   }
+  function allNotes(c) { return c.notes.map(function (n) { return "<small>" + esc(n).replace(/(^|[^\d:.])(\d{1,2}–\d{1,2})(?![\d:.])/g, '$1<span class="nb">$2</span>') + "</small>"; }).join(""); }
   function renderAllSheet() {
-    var a = state.all, ps = allPicked(), days = allDays(), cw = rotWeek(today()), body;
+    var a = state.all, ps = allPicked(), body;
     var top = '<div class="sheet-bg all-bg' + (a.fresh ? " in" : "") + '" data-act="allclose"></div><div class="sheet all-sheet' + (a.fresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="all-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">';
     if (a.pick) {
       return top + '<div class="sheet-head"><h3 id="all-title">Välj kollegor</h3><button class="btn primary" data-act="allpick"' + (ps.length ? "" : " disabled") + ">Visa " + ps.length + (ps.length === 1 ? " person" : " personer") + "</button></div>" +
@@ -2781,13 +2850,15 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         }).join("") + '</ul><p class="hint" id="all-none" hidden>Inget namn matchar.</p></div></div>';
     }
     body = allTables(ps).map(function (tb) {
-      return '<table class="all-t">' + (tb.week == null ? "" : "<caption>Vecka " + (tb.week + 1) + (tb.week === cw && DATA.weeks > 1 ? "<small>nu</small>" : "") + "</caption>") +
-        '<thead><tr><td></td>' + days.map(function (d) { return '<th scope="col">' + DAYS_SHORT[d] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      if (tb.list) return '<table class="all-l"><tbody>' + tb.rows.map(function (r) {
+        var c = r.cells[0];
+        return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row">' + r.head + (r.now ? "<small>den här veckan</small>" : "") + '</th><td class="' + c.kind + '">' + (c.times.length ? "<b>" + esc(allText(c)) + "</b>" : esc(c.text)) + allNotes(c) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+      return '<table class="all-t">' + (tb.title ? "<caption>" + tb.title + (tb.now ? "<small>nu</small>" : "") + "</caption>" : "") +
+        "<thead><tr><td></td>" + tb.cols.map(function (c) { return '<th scope="col"' + (c.now ? ' class="now"' : "") + ' aria-label="' + c.name + (c.now ? ", den här veckan" : "") + '">' + c.short + "</th>"; }).join("") + "</tr></thead><tbody>" +
         tb.rows.map(function (r) {
-          var now = tb.week == null && r.w === cw && DATA.weeks > 1;
-          return "<tr" + (now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (now ? "<small>nu</small>" : "") + "</th>" + days.map(function (d) {
-            var c = allCell(r.p, r.w, d);
-            return '<td class="' + c.kind + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + c.notes.map(function (n) { return "<small>" + esc(n).replace(/[\d:.]+–[\d:.]+/g, '<span class="nb">$&</span>') + "</small>"; }).join("") + "</td>";
+          return "<tr" + (r.now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (r.now ? "<small>nu</small>" : "") + "</th>" + r.cells.map(function (c, i) {
+            return '<td class="' + c.kind + (tb.cols[i].now ? " now" : "") + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + allNotes(c) + "</td>";
           }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
     }).join("");
@@ -2804,13 +2875,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   // The picture is always light, so it can be printed and read by anyone.
   function drawAll(ps) {
-    var days = allDays(), one = ps.length === 1, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    var src = allTables(ps, true), list = !!src[0].list, one = ps.length === 1, cv = document.createElement("canvas"), g = cv.getContext("2d");
     var BODY = '"IBM Plex Sans", system-ui, sans-serif', FUN = '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif';
-    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
+    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, COL = list ? 330 : 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
     function wrapText(t, font, w) {
       g.font = font;
       var lines = [], cur = "";
-      String(t).split(/\s+/).forEach(function (word) {
+      String(t).split(/[ \n]+/).forEach(function (word) {
         // A word wider than the cell is broken.
         while (g.measureText(word).width > w && word.length > 1) {
           if (cur) { lines.push(cur); cur = ""; }
@@ -2825,13 +2896,14 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     }
     g.font = F.head;
     var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
-    var W = PAD * 2 + HEAD + COL * days.length, title = one ? ps[0].name : "Schema", names = ps.map(function (p) { return p.name; }).join(", ");
+    if (list) HEAD = 130;
+    var W = PAD * 2 + HEAD + COL * src[0].rows[0].cells.length, title = one ? ps[0].name : "Schema", names = ps.map(function (p) { return p.name; }).join(", ");
     var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2);
     var sub = (one ? "Schema, " : "") + (DATA.weeks === 1 ? "1 vecka" : DATA.weeks + " veckor") + ". Bilden är från " + shortDate(today()).replace("\u00a0", " ") + " " + today().getFullYear() + ".";
-    var tables = allTables(ps).map(function (tb) {
-      return { week: tb.week, rows: tb.rows.map(function (r) {
-        var cells = days.map(function (d) {
-          var c = allCell(r.p, r.w, d), ls = [];
+    var tables = src.map(function (tb) {
+      return { title: tb.title, cols: tb.cols, rows: tb.rows.map(function (r) {
+        var cells = r.cells.map(function (c) {
+          var ls = [];
           c.times.forEach(function (t) { ls.push({ t: t[0] + "–" + t[1], f: F.time, c: INK, h: 24 }); });
           if (!c.times.length) wrapText(c.text, F.off, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.off, c: SOFT, h: 24 }); });
           c.notes.forEach(function (n) { wrapText(n, F.note, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.note, c: SOFT, h: 19 }); }); });
@@ -2839,11 +2911,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
         });
         var hl = wrapText(r.head, F.head, HEAD - 20).map(function (t) { return { t: t, f: F.head, c: INK, h: 24 }; });
         var high = function (ls) { return ls.reduce(function (n, l) { return n + l.h; }, 0); };
-        return { head: hl, cells: cells, h: Math.max(one ? 60 : 46, Math.max.apply(null, cells.concat([hl]).map(high)) + 20) };
+        return { head: hl, cells: cells, h: Math.max(one && !list ? 60 : 46, Math.max.apply(null, cells.concat([hl]).map(high)) + 20) };
       }) };
     });
     var H = PAD + titleLines.length * 44 + 28 + 18;
-    tables.forEach(function (tb) { H += (tb.week == null ? 0 : 40) + 40 + tb.rows.reduce(function (n, r) { return n + r.h; }, 0) + 24; });
+    tables.forEach(function (tb) { H += (tb.title ? 40 : 0) + (tb.cols ? 40 : 0) + tb.rows.reduce(function (n, r) { return n + r.h; }, 0) + 24; });
     H += PAD - 24;
     // Phones refuse very large pictures.
     var k = Math.min(2, 16000 / H, 16000 / W, Math.sqrt(16e6 / (W * H)));
@@ -2855,16 +2927,18 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     titleLines.forEach(function (t) { g.font = "800 38px " + FUN; g.fillStyle = INK; g.fillText(t, PAD, y + 34); y += 44; });
     g.font = "500 16px " + BODY; g.fillStyle = SOFT; g.fillText(sub, PAD, y + 17); y += 46;
     tables.forEach(function (tb) {
-      if (tb.week != null) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText("Vecka " + (tb.week + 1), PAD, y + 24); y += 40; }
-      g.fillStyle = "#4a2459"; g.beginPath();
-      if (g.roundRect) g.roundRect(PAD, y, W - PAD * 2, 36, 10); else g.rect(PAD, y, W - PAD * 2, 36);
-      g.fill();
-      g.font = F.day; g.fillStyle = "#ffffff";
-      days.forEach(function (d, i) { g.fillText(DAYS[d], PAD + HEAD + i * COL + 4, y + 24); });
-      y += 40;
+      if (tb.title) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText(tb.title, PAD, y + 24); y += 40; }
+      if (tb.cols) {
+        g.fillStyle = "#4a2459"; g.beginPath();
+        if (g.roundRect) g.roundRect(PAD, y, W - PAD * 2, 36, 10); else g.rect(PAD, y, W - PAD * 2, 36);
+        g.fill();
+        g.font = F.day; g.fillStyle = "#ffffff";
+        tb.cols.forEach(function (c, i) { g.fillText(c.name, PAD + HEAD + i * COL + 4, y + 24); });
+        y += 40;
+      }
       tb.rows.forEach(function (r, ri) {
-        if (ri) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
-        put(r.head, PAD + 8, y + 10);
+        if (ri || list) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
+        put(r.head, PAD + (list ? 0 : 8), y + 10);
         r.cells.forEach(function (c, i) { put(c, PAD + HEAD + i * COL + 4, y + 10); });
         y += r.h;
       });
