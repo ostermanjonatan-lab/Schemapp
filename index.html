@@ -2770,10 +2770,12 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   // ---------- Every schedule week at once, for one or more people, and the same as a picture ----------
   function allLabel() { return DATA.weeks > 1 ? "Visa alla " + DATA.weeks + " veckor" : "Visa veckan som bild"; }
   function allBtn(p) { return p.guest ? "" : '<button class="btn all-open" data-act="allopen" data-name="' + esc(p.name) + '">' + allLabel() + "</button>"; }
-  // The one whose schedule was opened comes first, then the others by name.
+  // In the order of the schedule file, one department at a time.
   function allPicked() {
-    var a = state.all, ps = a.names.map(personByName).filter(function (p) { return p && !p.guest; });
-    return ps.sort(function (x, y) { return x.name === a.first ? -1 : y.name === a.first ? 1 : byPersonName(x, y); });
+    var names = state.all.names;
+    return DATA.people.map(function (p, i) { var d = deptOf(p); return { p: p, i: i, d: d == null ? 999 : d }; })
+      .filter(function (x) { return names.indexOf(x.p.name) >= 0; })
+      .sort(function (x, y) { return x.d - y.d || x.i - y.i; }).map(function (x) { return x.p; });
   }
   function allDays() { return hasWeekend() ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4]; }
   // One day in the usual schedule: the times, and what stands below them.
