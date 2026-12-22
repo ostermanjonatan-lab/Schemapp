@@ -798,6 +798,27 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 
 :root[data-theme="dark"] .fd-i.cme { background: #acc7b4; color: #331b3f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-i.cme { background: #acc7b4; color: #331b3f; } }
 .glass-sheet { background: var(--surface); }
+.all-open { align-self: flex-start; }
+.all-bg { z-index: 22; } .all-sheet { z-index: 23; max-height: 94%; }
+.all-sheet .sheet-head { align-items: center; }
+.all-who { display: flex; align-items: center; gap: 12px; }
+.all-who span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.all-who button { flex: none; height: 44px; }
+.all-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
+.all-t caption { text-align: left; font-weight: 700; font-size: var(--fs-md); padding: 6px 0 4px; }
+.all-t caption small { margin-left: 6px; }
+.all-t th, .all-t td { text-align: left; vertical-align: top; padding: 7px 4px 7px 0; overflow-wrap: anywhere; line-height: 1.3; }
+.all-t thead > tr > * { padding-block: 4px; font-weight: 600; color: var(--muted); }
+.all-t thead td, .all-t tbody th { width: 21%; } .all-t tbody th { font-weight: 600; }
+.all-t tbody tr { border-top: 1px solid var(--line); }
+.all-t tr.now { background: var(--accent-soft); }
+.all-t tr.now th { box-shadow: -8px 0 0 var(--accent-soft); } .all-t tr.now td:last-child { box-shadow: 8px 0 0 var(--accent-soft); }
+.all-t b { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+.all-t small { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); hyphens: auto; }
+.all-t caption small { display: inline; } .all-t .nb { white-space: nowrap; }
+.all-t td.off, .all-t td.note { color: var(--muted); }
+.all-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 4px; background: var(--surface); }
+.all-foot .btn { flex: 1; }
 .glass-sheet .sheet-in { position: relative; }
 .glass-close { position: absolute; top: 0; right: max(16px, env(safe-area-inset-right, 0px)); z-index: 1; }
 .glass-sheet .week-sec .sec-head { padding-right: 52px; }
@@ -2113,6 +2134,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (state.weekOpen) n++;
     if (state.person) n++;
     if (state.edit) n++;
+    if (state.all) n += state.all.pick ? 2 : 1;
     ["planOpen", "deptPop", "timePop", "absPop", "otherPop", "subPop", "subTimePop"].forEach(function (k) { if (state[k]) n++; });
     return n;
   }
@@ -2124,6 +2146,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function closeTop() {
     var pops = ["subTimePop", "subPop", "absPop", "otherPop", "timePop", "planOpen", "deptPop"];
     for (var i = 0; i < pops.length; i++) if (state[pops[i]]) { state[pops[i]] = pops[i] === "planOpen" || pops[i] === "deptPop" || pops[i] === "otherPop" ? null : false; return; }
+    if (state.all) { if (state.all.pick && allPicked().length) state.all.pick = false; else state.all = null; return; }
     if (state.edit) { state.edit = null; return; }
     if (state.person) { state.person = null; return; }
     if (state.weekOpen) { state.weekOpen = false; return; }
@@ -2187,6 +2210,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else state.weekOpen = false;
     if (state.edit) { html += renderEditor(me); state.edit.fresh = false; }
     else if (state.person) { html += renderPersonSheet(me); state.person.fresh = false; }
+    if (state.all && (glance || needPick || !allPicked().length && !state.all.pick)) state.all = null;
+    if (state.all) { html += renderAllSheet(); state.all.fresh = false; }
     if (state.planOpen && state.view === "settings") html += renderPlanPop();
     if (state.deptPop) html += renderDeptPop();
     if (state.otherPop && state.person) html += renderOtherPop();
@@ -2200,7 +2225,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     var oldSheet = app.querySelector(".sheet"), sheetTop = oldSheet ? oldSheet.scrollTop : 0, sheetKind = state.edit ? "edit" : state.person ? "person" : "";
     morph(app, html);
     syncHistory();
-    lockPage(!!(state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop || state.subPop));
+    lockPage(!!(state.all || state.report || state.person || state.edit || state.weekOpen || state.planOpen || state.deptPop || state.timePop || state.absPop || state.otherPop || state.subTimePop || state.subPop));
     var newDeck = document.getElementById("deck");
     if (newDeck && oldDeck) newDeck.scrollTop = deckTop;
     // Keep the sheet where it was scrolled when the page redraws behind it.
@@ -2211,6 +2236,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       if (state.peopleQ) filterList(state.peopleQ, "#people-list", "people-none");
       if (focusId === "people-q") { var pq = document.getElementById("people-q"); pq.focus(); pq.setSelectionRange(pq.value.length, pq.value.length); }
     }
+    if (state.all && state.all.pick && state.all.q) filterList(state.all.q, "#all-list", "all-none");
     if (state.absPop && state.absQ) filterList(state.absQ, "#abs-list", "abs-none");
     if (state.view === "settings" && (state.sub === "favs" || state.sub === "plan")) {
       var sq = state.sub === "favs" ? "fav" : "plan";
@@ -2709,6 +2735,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       '<span class="h2-bars wk-bars" aria-hidden="true">' + bars + "</span>" +
       '<ul class="wk-list" data-slide>' + rows + "</ul>" +
       '<div class="wk-sum" data-slide>' + ICON.work + "<span>" + count + " pass</span><span>Totalt <strong>" + hours(total) + "</strong></span></div>" +
+      allBtn(p) +
       '<button class="text-btn wk-back' + (offset ? "" : " keep-space") + '" data-act="week0"' + (offset ? "" : ' tabindex="-1" aria-hidden="true"') + ">Tillbaka till den här veckan</button></section>";
   }
   function renderWeekSheet(me) {
@@ -2716,6 +2743,155 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     return '<div class="sheet-bg' + (state.weekFresh ? " in" : "") + '" data-act="weekclose"></div><div class="sheet glass-sheet' + anim + '" role="dialog" aria-modal="true" aria-label="Veckan"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">' +
       '<button class="icon-btn glass-close" data-act="weekclose" aria-label="Stäng">' + ICON.close + "</button>" +
       weekSheetBlock(me, state.weekOffset) + "</div></div>";
+  }
+
+  // ---------- Every schedule week at once, for one or more people, and the same as a picture ----------
+  function allLabel() { return DATA.weeks > 1 ? "Visa alla " + DATA.weeks + " veckor" : "Visa veckan som bild"; }
+  function allBtn(p) { return p.guest ? "" : '<button class="btn all-open" data-act="allopen" data-name="' + esc(p.name) + '">' + allLabel() + "</button>"; }
+  // The one whose schedule was opened comes first, then the others by name.
+  function allPicked() {
+    var a = state.all, ps = a.names.map(personByName).filter(function (p) { return p && !p.guest; });
+    return ps.sort(function (x, y) { return x.name === a.first ? -1 : y.name === a.first ? 1 : byPersonName(x, y); });
+  }
+  function allDays() { return hasWeekend() ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4]; }
+  // One day in the usual schedule: the times, and what stands below them.
+  function allCell(p, w, d) {
+    var i = w * 7 + d, sh = parseShift(p.shifts[i]), notes = [];
+    if (sh.kind === "work" && sh.label) notes.push(sh.label);
+    if (p.extras && p.extras[i]) notes.push(dashes(p.extras[i]));
+    return { kind: sh.kind, times: sh.kind === "work" ? sh.ranges.map(function (r) { return [hhmm(r.s), hhmm(r.e)]; }) : [], text: sh.kind === "note" ? sh.label : sh.kind === "off" ? "Ledig" : "", notes: notes };
+  }
+  // One table per week with a row per person, or a single table with a row per week.
+  function allTables(ps) {
+    var out = [], w;
+    if (ps.length === 1) {
+      out.push({ week: null, rows: [] });
+      for (w = 0; w < DATA.weeks; w++) out[0].rows.push({ head: "Vecka " + (w + 1), w: w, p: ps[0] });
+    } else for (w = 0; w < DATA.weeks; w++) out.push({ week: w, rows: ps.map(function (p) { return { head: p.name, w: w, p: p }; }) });
+    return out;
+  }
+  function renderAllSheet() {
+    var a = state.all, ps = allPicked(), days = allDays(), cw = rotWeek(today()), body;
+    var top = '<div class="sheet-bg all-bg' + (a.fresh ? " in" : "") + '" data-act="allclose"></div><div class="sheet all-sheet' + (a.fresh ? " in" : "") + '" role="dialog" aria-modal="true" aria-labelledby="all-title"><div class="sheet-grab" aria-hidden="true"><span></span></div><div class="wrap sheet-in">';
+    if (a.pick) {
+      return top + '<div class="sheet-head"><h3 id="all-title">Välj kollegor</h3><button class="btn primary" data-act="allpick"' + (ps.length ? "" : " disabled") + ">Visa " + ps.length + (ps.length === 1 ? " person" : " personer") + "</button></div>" +
+        '<input id="all-q" class="search" type="search" placeholder="Sök namn" value="' + esc(a.q || "") + '" autocomplete="off" aria-label="Sök namn">' +
+        '<ul class="check-list" id="all-list">' + DATA.people.slice().sort(byPersonName).map(function (x) {
+          return '<li data-q="' + esc(norm(x.name)) + '"><button data-act="alltoggle" data-name="' + esc(x.name) + '" aria-pressed="' + (a.names.indexOf(x.name) >= 0) + '"><span>' + esc(x.name) + "</span>" + ICON.check + "</button></li>";
+        }).join("") + '</ul><p class="hint" id="all-none" hidden>Inget namn matchar.</p></div></div>';
+    }
+    body = allTables(ps).map(function (tb) {
+      return '<table class="all-t">' + (tb.week == null ? "" : "<caption>Vecka " + (tb.week + 1) + (tb.week === cw && DATA.weeks > 1 ? "<small>nu</small>" : "") + "</caption>") +
+        '<thead><tr><td></td>' + days.map(function (d) { return '<th scope="col">' + DAYS_SHORT[d] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        tb.rows.map(function (r) {
+          var now = tb.week == null && r.w === cw && DATA.weeks > 1;
+          return "<tr" + (now ? ' class="now"' : "") + '><th scope="row">' + esc(r.head) + (now ? "<small>nu</small>" : "") + "</th>" + days.map(function (d) {
+            var c = allCell(r.p, r.w, d);
+            return '<td class="' + c.kind + '">' + (c.times.length ? c.times.map(function (t) { return "<b>" + t[0] + "</b><b>" + t[1] + "</b>"; }).join("") : esc(c.text)) + c.notes.map(function (n) { return "<small>" + esc(n).replace(/[\d:.]+–[\d:.]+/g, '<span class="nb">$&</span>') + "</small>"; }).join("") + "</td>";
+          }).join("") + "</tr>";
+        }).join("") + "</tbody></table>";
+    }).join("");
+    var names = ps.map(function (p) { return p.name; });
+    return top + '<div class="sheet-head"><div style="min-width:0"><h3 id="all-title">' + (DATA.weeks > 1 ? "Alla " + DATA.weeks + " veckor" : "Hela veckan") + '</h3><div class="sub">' + (tempAt(today()) ? "Det vanliga schemat" : "Utan enstaka ändringar") + '</div></div><button class="icon-btn" data-act="allclose" aria-label="Stäng">' + ICON.close + "</button></div>" +
+      '<div class="all-who"><span>' + esc(names.join(", ")) + '</span><button class="text-btn" data-act="allpick">Välj kollegor</button></div>' + body +
+      (a.msg ? '<div class="msg ' + (a.msg.ok ? "ok" : "err") + '" role="status">' + esc(a.msg.text) + "</div>" : "") +
+      '<div class="all-foot">' + (canShareImage() ? '<button class="btn primary" data-act="allshare">Dela bild</button>' : "") + '<button class="btn' + (canShareImage() ? "" : " primary") + '" data-act="allsave">Spara bild</button></div></div></div>';
+  }
+  var shareImg = null;
+  function canShareImage() {
+    if (shareImg == null) { try { shareImg = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "a.png", { type: "image/png" })] })); } catch (e) { shareImg = false; } }
+    return shareImg;
+  }
+  // The picture is always light, so it can be printed and read by anyone.
+  function drawAll(ps) {
+    var days = allDays(), one = ps.length === 1, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    var BODY = '"IBM Plex Sans", system-ui, sans-serif', FUN = '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif';
+    var INK = "#331b3f", SOFT = "#6b5a74", PAD = 36, COL = 132, F = { time: "700 18px " + BODY, note: "500 14px " + BODY, off: "500 16px " + BODY, head: "600 17px " + BODY, day: "600 16px " + BODY };
+    function wrapText(t, font, w) {
+      g.font = font;
+      var lines = [], cur = "";
+      String(t).split(/\s+/).forEach(function (word) {
+        // A word wider than the cell is broken.
+        while (g.measureText(word).width > w && word.length > 1) {
+          if (cur) { lines.push(cur); cur = ""; }
+          var n = word.length - 1; while (n > 1 && g.measureText(word.slice(0, n)).width > w) n--;
+          lines.push(word.slice(0, n)); word = word.slice(n);
+        }
+        var next = cur ? cur + " " + word : word;
+        if (cur && g.measureText(next).width > w) { lines.push(cur); cur = word; } else cur = next;
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    g.font = F.head;
+    var HEAD = one ? 104 : Math.min(230, Math.max(104, Math.max.apply(null, ps.map(function (p) { return g.measureText(p.name).width; })) + 24));
+    var W = PAD * 2 + HEAD + COL * days.length, title = one ? ps[0].name : "Schema", names = ps.map(function (p) { return p.name; }).join(", ");
+    var titleLines = wrapText(title, "800 38px " + FUN, W - PAD * 2);
+    var sub = (one ? "Schema, " : "") + (DATA.weeks === 1 ? "1 vecka" : DATA.weeks + " veckor") + ". Bilden är från " + shortDate(today()).replace("\u00a0", " ") + " " + today().getFullYear() + ".";
+    var tables = allTables(ps).map(function (tb) {
+      return { week: tb.week, rows: tb.rows.map(function (r) {
+        var cells = days.map(function (d) {
+          var c = allCell(r.p, r.w, d), ls = [];
+          c.times.forEach(function (t) { ls.push({ t: t[0] + "–" + t[1], f: F.time, c: INK, h: 24 }); });
+          if (!c.times.length) wrapText(c.text, F.off, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.off, c: SOFT, h: 24 }); });
+          c.notes.forEach(function (n) { wrapText(n, F.note, COL - 16).forEach(function (t) { ls.push({ t: t, f: F.note, c: SOFT, h: 19 }); }); });
+          return ls;
+        });
+        var hl = wrapText(r.head, F.head, HEAD - 20).map(function (t) { return { t: t, f: F.head, c: INK, h: 24 }; });
+        var high = function (ls) { return ls.reduce(function (n, l) { return n + l.h; }, 0); };
+        return { head: hl, cells: cells, h: Math.max(one ? 60 : 46, Math.max.apply(null, cells.concat([hl]).map(high)) + 20) };
+      }) };
+    });
+    var H = PAD + titleLines.length * 44 + 28 + 18;
+    tables.forEach(function (tb) { H += (tb.week == null ? 0 : 40) + 40 + tb.rows.reduce(function (n, r) { return n + r.h; }, 0) + 24; });
+    H += PAD - 24;
+    // Phones refuse very large pictures.
+    var k = Math.min(2, 16000 / H, 16000 / W, Math.sqrt(16e6 / (W * H)));
+    cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+    g.scale(k, k); g.textBaseline = "alphabetic";
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
+    var y = PAD;
+    function put(ls, x, top) { ls.forEach(function (l) { g.font = l.f; g.fillStyle = l.c; g.fillText(l.t, x, top + l.h * 0.76); top += l.h; }); }
+    titleLines.forEach(function (t) { g.font = "800 38px " + FUN; g.fillStyle = INK; g.fillText(t, PAD, y + 34); y += 44; });
+    g.font = "500 16px " + BODY; g.fillStyle = SOFT; g.fillText(sub, PAD, y + 17); y += 46;
+    tables.forEach(function (tb) {
+      if (tb.week != null) { g.font = "800 22px " + FUN; g.fillStyle = INK; g.fillText("Vecka " + (tb.week + 1), PAD, y + 24); y += 40; }
+      g.fillStyle = "#4a2459"; g.beginPath();
+      if (g.roundRect) g.roundRect(PAD, y, W - PAD * 2, 36, 10); else g.rect(PAD, y, W - PAD * 2, 36);
+      g.fill();
+      g.font = F.day; g.fillStyle = "#ffffff";
+      days.forEach(function (d, i) { g.fillText(DAYS[d], PAD + HEAD + i * COL + 4, y + 24); });
+      y += 40;
+      tb.rows.forEach(function (r, ri) {
+        if (ri) { g.fillStyle = "#e2dbe5"; g.fillRect(PAD, y, W - PAD * 2, 1); }
+        put(r.head, PAD + 8, y + 10);
+        r.cells.forEach(function (c, i) { put(c, PAD + HEAD + i * COL + 4, y + 10); });
+        y += r.h;
+      });
+      y += 24;
+    });
+    return cv;
+  }
+  // Made without waiting, since sharing has to start straight from the tap.
+  function allImage() {
+    var ps = allPicked(), url = drawAll(ps).toDataURL("image/png"), bin = atob(url.split(",")[1]), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    var who = ps.length > 3 ? ps.length + " personer" : ps.map(function (p) { return p.name; }).join(" ");
+    return new File([b], "Schema " + who.replace(/[^\wÅÄÖåäöÉé -]/g, "").trim() + ".png", { type: "image/png" });
+  }
+  function exportAll(share) {
+    var f, say = function (ok, text) { if (state.all) { state.all.msg = { ok: ok, text: text }; render(); } };
+    try { f = allImage(); } catch (e) { say(false, "Bilden kunde inte skapas. Prova med färre personer."); return; }
+    if (share) { navigator.share({ files: [f] }).then(null, function (e) { if (!e || e.name !== "AbortError") say(false, "Bilden kunde inte delas. Spara den i stället."); }); return; }
+    if (window.claude && window.claude.use) {
+      window.claude.use("downloads").then(function (dl) { if (!dl) throw 0; return dl.save({ filename: f.name, data: f }); })
+        .then(function () { say(true, "Bilden är sparad."); }, function (e) { if (!e || e.code !== "declined") say(false, "Bilden kunde inte sparas här."); });
+      return;
+    }
+    var u = URL.createObjectURL(f), l = document.createElement("a");
+    l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    say(true, "Bilden finns bland dina hämtade filer.");
   }
 
   // ---------- Change editor (bottom sheet) ----------
@@ -2991,7 +3167,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       ABSENCE.map(function (a) { return '<button data-act="pabsent" data-w="' + a[0] + '" aria-pressed="' + (away === a[0]) + '">' + a[1] + "</button>"; }).join("") +
       '<button data-act="potherpop" aria-pressed="' + !!(away && !isAbsenceCode(away)) + '">Annat</button></div>' +
       (line ? '<div class="row">' + line + "</div>" : "") + (ex && !away ? '<div class="extra-line">' + esc(ex) + "</div>" : "") + subForBlock(p, t, away, sh) + "</section>" +
-      weekBlock(p, ps.week, "pweek", true) +
+      weekBlock(p, ps.week, "pweek", true) + allBtn(p) +
       "</div></div>";
   }
 
@@ -4276,8 +4452,8 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   function stepPersonWeek(n) { if (!state.person) return; state.person.week += n; slideDir = n; render(); buzz(); }
   // Closes the top sheet. An editor opened from a colleague's sheet goes back to that sheet.
   function closeSheet() {
-    if ((!state.edit && !state.person && !state.report && !state.weekOpen) || closing) return;
-    function done() { closing = false; if (state.edit) state.edit = null; else if (state.person) state.person = null; else if (state.weekOpen) state.weekOpen = false; else { state.report = false; state.absPop = false; } render(); }
+    if ((!state.all && !state.edit && !state.person && !state.report && !state.weekOpen) || closing) return;
+    function done() { closing = false; if (state.all) state.all = null; else if (state.edit) state.edit = null; else if (state.person) state.person = null; else if (state.weekOpen) state.weekOpen = false; else { state.report = false; state.absPop = false; } render(); }
     // The top sheet is the last one; an editor can lie over the week.
     var all = app.querySelectorAll(".sheet"), bgs = app.querySelectorAll(".sheet-bg"), sh = all[all.length - 1], bg = bgs[bgs.length - 1];
     if (reduceMotion || !sh || (state.edit && state.edit.back && state.person)) { done(); return; }
@@ -4330,7 +4506,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
   }
   app.addEventListener("touchstart", function (e) {
     swipe = null;
-    if (e.touches.length !== 1 || state.edit || state.picking || closing) return;
+    if (e.touches.length !== 1 || state.all || state.edit || state.picking || closing) return;
     if (glanceActive(state.profile && personByName(state.profile))) {
       var pg = e.target.closest(".page"), pages = pg ? Array.prototype.slice.call(app.querySelectorAll("#deck .page")) : [];
       var ck = ["cday", "cweek", "cteam"][pages.indexOf(pg)];
@@ -4417,7 +4593,7 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     if (!sh || closing) return;
     if (sh.scrollTop > 0 && !e.target.closest(".sheet-grab")) return;
     if (e.target.closest("input, textarea, .wheel")) return;
-    drag = { sh: sh, bg: app.querySelector(".sheet-bg"), x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dy: 0 };
+    drag = { sh: sh, bg: Array.prototype.slice.call(app.querySelectorAll(".sheet-bg")).pop(), x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dy: 0 };
   }, { passive: true });
   app.addEventListener("touchmove", function (e) {
     if (!drag) return;
@@ -4527,7 +4703,11 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
     else if (act === "choose") { state.profile = b.getAttribute("data-name"); state.picking = false; state.pickQ = ""; lsSet("skift.profile", state.profile); buzz(); render(); window.scrollTo(0, 0); }
     else if (act === "week") { slideWeek(+b.getAttribute("data-d")); }
     else if (act === "weekopen") { state.weekOffset = 0; state.weekOpen = true; state.weekFresh = true; weekFrom = b.getBoundingClientRect(); render(); growFrom(app.querySelector(".glass-sheet"), weekFrom); weekFrom = null; var wc = document.querySelector(".glass-sheet .icon-btn"); if (wc) wc.focus(); }
-    else if (act === "weekclose") { closeSheet(); }
+    else if (act === "weekclose" || act === "allclose") { closeSheet(); }
+    else if (act === "allopen") { var an = b.getAttribute("data-name"); state.all = { first: an, names: [an], fresh: true }; render(); var ac = app.querySelector(".all-sheet .icon-btn"); if (ac) ac.focus({ preventScroll: true }); }
+    else if (act === "allpick") { state.all.pick = !state.all.pick; state.all.q = ""; state.all.msg = null; render(); var as = app.querySelector(".all-sheet"); if (as) as.scrollTop = 0; }
+    else if (act === "alltoggle") { var tn = b.getAttribute("data-name"), ti2 = state.all.names.indexOf(tn); if (ti2 < 0) state.all.names.push(tn); else state.all.names.splice(ti2, 1); render(); }
+    else if (act === "allshare" || act === "allsave") { exportAll(act === "allshare"); }
     else if (act === "home0") { var hb = homeBase(); if (state.homeOff !== hb) { slideSel = ".home2"; slideDir = state.homeOff > hb ? -1 : 1; state.homeOff = hb; render(); buzz(); } }
     else if (act === "favweek") { slideWeek(+b.getAttribute("data-d"), "fav"); }
     else if (act === "fav0") { var f0 = ocDayFrom(0, 1); if (f0 != null && state.favOffset !== f0) { slideSel = "[data-favslide]"; slideDir = f0 < state.favOffset ? -1 : 1; state.favOffset = f0; render(); buzz(); } }
@@ -4819,11 +4999,13 @@ nav.tabs { background: rgba(255, 255, 255, 0.9); }
       var si = e.target.getAttribute("data-sc"), sd = state.schedDraft = state.schedDraft || {};
       (sd[si] = sd[si] || {})[e.target.getAttribute("data-f")] = e.target.value; state.schedErr = null; return;
     }
+    if (e.target.id === "all-q") { state.all.q = e.target.value; filterList(state.all.q, "#all-list", "all-none"); return; }
     if (e.target.id === "plan-q") { state.planQ = e.target.value; filterList(state.planQ, "#plan-list", "plan-none"); return; }
     if (e.target.id === "people-q") { var hadQ = !!state.peopleQ.trim(); state.peopleQ = e.target.value; if (hadQ !== !!state.peopleQ.trim()) render(); else filterList(state.peopleQ, "#people-list", "people-none"); return; }
   });
   app.addEventListener("keydown", function (e) {
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.classList && e.target.classList.contains("wheel")) { e.preventDefault(); e.target.scrollTop += (e.key === "ArrowDown" ? 1 : -1) * WHEEL_ROW; return; }
+    if (e.key === "Escape" && state.all) { if (state.all.pick) { closeTop(); render(); } else closeSheet(); return; }
     if (e.key === "Escape" && state.subTimePop) { state.subTimePop = false; render(); return; }
     if (e.key === "Escape" && state.subPop) { state.subPop = null; render(); return; }
     if (e.key === "Escape" && state.otherPop) { state.otherPop = null; render(); return; }
